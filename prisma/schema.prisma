@@ -1,0 +1,1426 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum BusinessCategory {
+  CLOTHING
+  JEWELLERY
+  FOOD
+  BEAUTY
+  OTHER
+}
+
+model Tenant {
+  id                  String           @id @default(uuid())
+  slug                String           @unique
+  name                String
+  category            BusinessCategory @default(OTHER)
+  onboardingCompleted Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  // Tenant-owned Relations
+  profile               BusinessProfile?
+  policies              BusinessPolicy[]
+  memberships           TenantMembership[]
+  products              Product[]
+  productVariants       ProductVariant[]
+  productImages         ProductImage[]
+  inventory             Inventory[]
+  inventoryMovements    InventoryMovement[]
+  inventoryReservations InventoryReservation[]
+  inventoryAlerts       InventoryAlert[]
+
+  // Order & Customer Relations
+  customers             Customer[]
+  customerAddresses     CustomerAddress[]
+  orders                Order[]
+  orderItems            OrderItem[]
+  orderStatusHistory    OrderStatusHistory[]
+  orderPayments         OrderPayment[]
+  orderReservationLinks OrderReservationLink[]
+
+  // Instagram Integration Relations
+  instagramAccounts      InstagramAccount[]
+  instagramWebhookEvents InstagramWebhookEvent[]
+  conversations          Conversation[]
+  messages               Message[]
+  conversationAssignments ConversationAssignment[]
+  conversationActivities  ConversationActivity[]
+  conversationCarts      ConversationCart[]
+  conversationCartItems  ConversationCartItem[]
+
+  // AI Engine Relations
+  aiSettings             WorkspaceAISettings?
+  aiUsageLogs            AIUsageLog[]
+
+  // Knowledge Base & RAG Relations
+  knowledgeDocuments     KnowledgeDocument[]
+  knowledgeChunks        KnowledgeChunk[]
+
+  // Logistics & Shipping Relations
+  shippingConfiguration ShippingConfiguration?
+  shippingZones         ShippingZone[]
+  shippingRates         ShippingRate[]
+  courierProviders      CourierProvider[]
+  shipments             Shipment[]
+  shipmentItems         ShipmentItem[]
+  shipmentTrackingEvents ShipmentTrackingEvent[]
+  shippingChargeOverrideLogs ShippingChargeOverrideLog[]
+
+  // Mobile App Push Notifications
+  mobileDeviceTokens         MobileDeviceToken[]
+
+  @@map("tenants")
+}
+
+model BusinessProfile {
+  id                  String           @id @default(uuid())
+  tenantId            String           @unique
+  businessName        String
+  businessDescription String?          @db.Text
+  businessCategory    BusinessCategory @default(OTHER)
+  businessEmail       String?
+  businessPhone       String?
+  website             String?
+  address             String?
+  city                String?
+  state               String?
+  country             String           @default("IN")
+  pincode             String?
+  currency            String           @default("INR")
+  timezone            String           @default("Asia/Kolkata")
+  defaultLanguage     String           @default("en")
+  createdAt           DateTime         @default(now())
+  updatedAt           DateTime         @updatedAt
+
+  // Relationships
+  tenant              Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("business_profiles")
+}
+
+enum PolicyType {
+  SHIPPING
+  RETURN
+  EXCHANGE
+  CANCELLATION
+  PAYMENT
+  CUSTOM
+}
+
+model BusinessPolicy {
+  id         String     @id @default(uuid())
+  tenantId   String
+  policyType PolicyType
+  title      String
+  content    String     @db.Text
+  isActive   Boolean    @default(true)
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  // Relationships
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([tenantId, policyType])
+  @@index([tenantId, isActive])
+  @@map("business_policies")
+}
+
+enum TenantRole {
+  OWNER
+  ADMIN
+  AGENT
+  VIEWER
+}
+
+model User {
+  id            String             @id @default(uuid())
+  email         String             @unique
+  name          String
+  passwordHash  String
+  emailVerified DateTime?
+  image         String?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  memberships   TenantMembership[]
+  assignedConversations Conversation[] @relation("AssignedAgent")
+  assignmentsReceived   ConversationAssignment[] @relation("AssignedToUser")
+  assignmentsGiven      ConversationAssignment[] @relation("AssignedByUser")
+  conversationActivities ConversationActivity[]
+  mobileDeviceTokens     MobileDeviceToken[]
+
+  @@map("users")
+}
+
+model MobileDeviceToken {
+  id          String   @id @default(uuid())
+  userId      String
+  tenantId    String
+  deviceToken String
+  platform    String   @default("ANDROID") // ANDROID | IOS
+  deviceName  String?
+  appVersion  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, deviceToken])
+  @@index([tenantId, userId])
+  @@map("mobile_device_tokens")
+}
+
+model TenantMembership {
+  id        String     @id @default(uuid())
+  userId    String
+  tenantId  String
+  role      TenantRole @default(OWNER)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, tenantId])
+  @@index([userId])
+  @@index([tenantId])
+  @@map("tenant_memberships")
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum ProductType {
+  STANDARD
+  VARIANT
+  MADE_TO_ORDER
+}
+
+model Product {
+  id          String        @id @default(uuid())
+  tenantId    String
+  name        String
+  slug        String
+  description String?       @db.Text
+  category    String
+  brand       String?
+  productType ProductType   @default(STANDARD)
+  status      ProductStatus @default(DRAFT)
+  attributes  Json?         @default("{}")
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  // Relationships
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  variants    ProductVariant[]
+  images      ProductImage[]
+  inventory   Inventory[]
+  orderItems  OrderItem[]
+  conversationCartItems ConversationCartItem[]
+
+  // Indexes and Constraints
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@index([tenantId, status])
+  @@index([tenantId, category])
+  @@map("products")
+}
+
+model ProductVariant {
+  id             String   @id @default(uuid())
+  tenantId       String
+  productId      String
+  sku            String
+  variantName    String
+  options        Json?    @default("{}")
+  price          Decimal  @db.Decimal(10, 2)
+  compareAtPrice Decimal? @db.Decimal(10, 2)
+  costPrice      Decimal? @db.Decimal(10, 2)
+  barcode        String?
+  isActive       Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relationships
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  images         ProductImage[]
+  inventory      Inventory?
+  orderItems     OrderItem[]
+  conversationCartItems ConversationCartItem[]
+
+  // Indexes and Constraints
+  @@unique([tenantId, sku])
+  @@index([tenantId])
+  @@index([productId])
+  @@index([tenantId, productId])
+  @@index([tenantId, barcode])
+  @@map("product_variants")
+}
+
+model ProductImage {
+  id           String          @id @default(uuid())
+  tenantId     String
+  productId    String
+  variantId    String?
+  imageUrl     String
+  storageKey   String
+  altText      String?
+  displayOrder Int             @default(0)
+  isPrimary    Boolean         @default(false)
+  createdAt    DateTime        @default(now())
+
+  // Relationships
+  tenant       Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product      Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant      ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([productId])
+  @@index([variantId])
+  @@index([tenantId, productId, displayOrder])
+  @@map("product_images")
+}
+
+enum InventoryTrackingMode {
+  TRACK_QUANTITY
+  MADE_TO_ORDER
+  NOT_TRACKED
+}
+
+enum InventoryMovementType {
+  OPENING_STOCK
+  STOCK_ADDED
+  STOCK_REMOVED
+  MANUAL_ADJUSTMENT
+  ORDER_RESERVED
+  ORDER_RELEASED
+  ORDER_COMMITTED
+  RETURNED
+  DAMAGED
+}
+
+enum ReservationStatus {
+  RESERVED
+  COMMITTED
+  RELEASED
+  EXPIRED
+}
+
+enum InventoryAlertType {
+  LOW_STOCK
+  OUT_OF_STOCK
+}
+
+enum InventoryAlertStatus {
+  ACTIVE
+  RESOLVED
+  ACKNOWLEDGED
+}
+
+enum OrderSource {
+  MANUAL
+  INSTAGRAM
+  WEBSITE
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  PROCESSING
+  READY_TO_SHIP
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  UNPAID
+  PENDING
+  PAID
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+model Inventory {
+  id                String                @id @default(uuid())
+  tenantId          String
+  productId         String
+  variantId         String?               @unique
+  trackingMode      InventoryTrackingMode @default(TRACK_QUANTITY)
+  physicalQuantity  Int                   @default(0)
+  reservedQuantity  Int                   @default(0)
+  lowStockThreshold Int?                  @default(5)
+  allowBackorders   Boolean               @default(false)
+
+  // V1 Made-to-Order Configuration
+  productionDurationDays     Int?                  @default(3)
+  preparationBufferDays      Int?                  @default(0)
+  weekendsCountAsWorkingDays Boolean               @default(false)
+  requiresManualApproval     Boolean               @default(false)
+  isAcceptingOrders          Boolean               @default(true)
+  productionNotes            String?               @db.Text
+
+  createdAt         DateTime              @default(now())
+  updatedAt         DateTime              @updatedAt
+
+  // Relationships
+  tenant            Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product           Product               @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant           ProductVariant?       @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  movements         InventoryMovement[]
+  reservations      InventoryReservation[]
+  alerts            InventoryAlert[]
+
+  // Indexes and Constraints
+  @@unique([tenantId, variantId])
+  @@index([tenantId])
+  @@index([productId])
+  @@index([tenantId, productId])
+  @@index([tenantId, trackingMode])
+  @@map("inventory")
+}
+
+model InventoryMovement {
+  id               String                @id @default(uuid())
+  tenantId         String
+  inventoryId      String
+  movementType     InventoryMovementType
+  quantity         Int
+  previousQuantity Int
+  newQuantity      Int
+  referenceType    String?
+  referenceId      String?
+  note             String?               @db.Text
+  performedBy      String?
+  createdAt        DateTime              @default(now())
+
+  // Relationships
+  tenant           Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  inventory        Inventory             @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([inventoryId])
+  @@index([tenantId, inventoryId])
+  @@index([tenantId, movementType])
+  @@index([tenantId, referenceType, referenceId])
+  @@index([createdAt])
+  @@map("inventory_movements")
+}
+
+model InventoryReservation {
+  id             String            @id @default(uuid())
+  tenantId       String
+  inventoryId    String
+  quantity       Int
+  status         ReservationStatus @default(RESERVED)
+  referenceType  String?
+  referenceId    String?
+  idempotencyKey String?
+  expiresAt      DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
+
+  // Relationships
+  tenant                Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  inventory             Inventory              @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+  orderReservationLinks OrderReservationLink[]
+
+  // Indexes and Constraints
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId])
+  @@index([inventoryId])
+  @@index([tenantId, inventoryId])
+  @@index([tenantId, status])
+  @@index([tenantId, referenceType, referenceId])
+  @@index([status, expiresAt])
+  @@map("inventory_reservations")
+}
+
+model InventoryAlert {
+  id          String               @id @default(uuid())
+  tenantId    String
+  inventoryId String
+  alertType   InventoryAlertType
+  message     String
+  status      InventoryAlertStatus @default(ACTIVE)
+  createdAt   DateTime             @default(now())
+  resolvedAt  DateTime?
+
+  // Relationships
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([inventoryId])
+  @@index([tenantId, inventoryId])
+  @@index([tenantId, status])
+  @@index([tenantId, alertType, status])
+  @@index([createdAt])
+  @@map("inventory_alerts")
+}
+
+// =========================================================================
+// Phase 5: Order Processing and Checkout Engine Models
+// =========================================================================
+
+model Customer {
+  id        String   @id @default(uuid())
+  tenantId  String
+  name      String
+  email     String?
+  phone     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relationships
+  tenant    Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  addresses CustomerAddress[]
+  orders    Order[]
+  conversations Conversation[]
+  conversationCarts ConversationCart[]
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([tenantId, email])
+  @@index([tenantId, phone])
+  @@index([tenantId, name])
+  @@map("customers")
+}
+
+model CustomerAddress {
+  id           String   @id @default(uuid())
+  tenantId     String
+  customerId   String
+  fullName     String
+  phone        String
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  state        String
+  country      String   @default("IN")
+  pincode      String
+  addressType  String?  @default("SHIPPING")
+  isDefault    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Relationships
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([customerId])
+  @@index([tenantId, customerId])
+  @@index([tenantId, pincode])
+  @@map("customer_addresses")
+}
+
+model Order {
+  id                      String        @id @default(uuid())
+  tenantId                String
+  orderNumber             String
+  customerId              String?
+  source                  OrderSource   @default(MANUAL)
+  orderStatus             OrderStatus   @default(DRAFT)
+  paymentStatus           PaymentStatus @default(UNPAID)
+  currency                String        @default("INR")
+  subtotal                Decimal       @db.Decimal(12, 2)
+  discountAmount          Decimal       @default(0) @db.Decimal(12, 2)
+  shippingAmount          Decimal       @default(0) @db.Decimal(12, 2)
+  taxAmount               Decimal       @default(0) @db.Decimal(12, 2)
+  totalAmount             Decimal       @db.Decimal(12, 2)
+  customerNote            String?       @db.Text
+  internalNote            String?       @db.Text
+  deliveryAddressSnapshot Json
+  idempotencyKey          String?
+  createdAt               DateTime      @default(now())
+  updatedAt               DateTime      @updatedAt
+
+  // Relationships
+  tenant           Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  customer         Customer?              @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items            OrderItem[]
+  statusHistory    OrderStatusHistory[]
+  payments         OrderPayment[]
+  reservationLinks OrderReservationLink[]
+  shipments        Shipment[]
+  shippingChargeOverrideLogs ShippingChargeOverrideLog[]
+
+  // Indexes and Constraints
+  @@unique([tenantId, orderNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId])
+  @@index([customerId])
+  @@index([tenantId, orderStatus])
+  @@index([tenantId, paymentStatus])
+  @@index([tenantId, source])
+  @@index([tenantId, createdAt])
+  @@map("orders")
+}
+
+model OrderItem {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  orderId             String
+  productId           String?
+  variantId           String?
+  productNameSnapshot String
+  variantNameSnapshot String?
+  skuSnapshot         String
+  optionsSnapshot     Json?    @default("{}")
+  quantity            Int
+  unitPrice           Decimal  @db.Decimal(12, 2)
+  discountAmount      Decimal  @default(0) @db.Decimal(12, 2)
+  lineTotal           Decimal  @db.Decimal(12, 2)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  // Relationships
+  tenant           Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order            Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product          Product?               @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variant          ProductVariant?        @relation(fields: [variantId], references: [id], onDelete: SetNull)
+  reservationLinks OrderReservationLink[]
+  shipmentItems    ShipmentItem[]
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+  @@index([tenantId, skuSnapshot])
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id             String       @id @default(uuid())
+  tenantId       String
+  orderId        String
+  previousStatus OrderStatus?
+  newStatus      OrderStatus
+  note           String?      @db.Text
+  changedBy      String?
+  createdAt      DateTime     @default(now())
+
+  // Relationships
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([tenantId, orderId])
+  @@index([createdAt])
+  @@map("order_status_history")
+}
+
+model OrderPayment {
+  id                   String        @id @default(uuid())
+  tenantId             String
+  orderId              String
+  provider             String
+  providerPaymentId    String?
+  amount               Decimal       @db.Decimal(12, 2)
+  currency             String        @default("INR")
+  status               PaymentStatus @default(PENDING)
+  paymentMethod        String?
+  transactionReference String?
+  paidAt               DateTime?
+  metadata             Json?         @default("{}")
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  // Relationships
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order  Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([tenantId, orderId])
+  @@index([tenantId, provider, providerPaymentId])
+  @@index([tenantId, status])
+  @@map("order_payments")
+}
+
+model OrderReservationLink {
+  id            String   @id @default(uuid())
+  tenantId      String
+  orderId       String
+  orderItemId   String
+  reservationId String
+  quantity      Int
+  createdAt     DateTime @default(now())
+
+  // Relationships
+  tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order       Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderItem   OrderItem            @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+  reservation InventoryReservation @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+
+  // Indexes and Constraints
+  @@unique([orderItemId, reservationId])
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([orderItemId])
+  @@index([reservationId])
+  @@index([tenantId, reservationId])
+  @@map("order_reservation_links")
+}
+
+// =========================================================================
+// Phase 6: Instagram Integration Models
+// =========================================================================
+
+enum InstagramAccountType {
+  BUSINESS
+  CREATOR
+}
+
+enum InstagramAccountStatus {
+  CONNECTED
+  DISCONNECTED
+  ACTION_REQUIRED
+  EXPIRED
+}
+
+enum ConversationStatus {
+  OPEN
+  PENDING
+  RESOLVED
+  ARCHIVED
+}
+
+enum ConversationControlMode {
+  AI_ACTIVE
+  HUMAN_ACTIVE
+  PAUSED
+}
+
+enum ConversationActivityType {
+  CONTROL_MODE_CHANGED
+  ASSIGNED
+  REASSIGNED
+  UNASSIGNED
+  TAKEOVER
+  STATUS_CHANGED
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MessageSenderType {
+  CUSTOMER
+  PAGE
+  SYSTEM
+}
+
+enum MessageType {
+  TEXT
+  IMAGE
+  VIDEO
+  AUDIO
+  FILE
+  STORY_REPLY
+  OTHER
+}
+
+enum MessageDeliveryStatus {
+  PENDING
+  SENT
+  DELIVERED
+  FAILED
+}
+
+enum WebhookProcessStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+  IGNORED
+}
+
+model InstagramAccount {
+  id                      String                 @id @default(uuid())
+  tenantId                String
+  instagramAccountId      String                 @unique // Instagram Scoped Account / Business ID
+  pageId                  String?                // Linked Facebook Page ID (if applicable)
+  username                String                 // Instagram @handle
+  displayName             String?                // Account profile display name
+  accountType             InstagramAccountType   @default(BUSINESS)
+  status                  InstagramAccountStatus @default(CONNECTED)
+  encryptedAccessToken   String                 @db.Text
+  tokenIV                 String
+  tokenAuthTag            String
+  tokenExpiresAt          DateTime?
+  grantedPermissions      String[]               @default([])
+  lastSyncAt              DateTime?
+  connectedAt             DateTime               @default(now())
+  disconnectedAt          DateTime?
+  createdAt               DateTime               @default(now())
+  updatedAt               DateTime               @updatedAt
+
+  // Relationships
+  tenant                  Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversations           Conversation[]
+  webhookEvents           InstagramWebhookEvent[]
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([instagramAccountId])
+  @@index([tenantId, status])
+  @@index([tenantId, username])
+  @@map("instagram_accounts")
+}
+
+model Conversation {
+  id                   String             @id @default(uuid())
+  tenantId             String
+  instagramAccountId   String
+  externalId           String?            // Instagram thread ID / conversation ID (if available from Graph API)
+  customerId           String?            // Confidently linked customer
+  participantId        String             // External participant identifier (IGSID)
+  participantUsername  String?            // Participant username (@handle)
+  participantName      String?            // Participant display name
+  status               ConversationStatus      @default(OPEN)
+  controlMode          ConversationControlMode @default(AI_ACTIVE)
+  assignedUserId       String?                 // Assigned workspace member
+  lastMessageAt        DateTime                @default(now())
+  unreadCount          Int                     @default(0)
+  isAiEnabled          Boolean                 @default(true) // AI conversation handling enabled / paused
+  detectedLanguage     String?                 @default("en") // Detected customer language code (e.g. en, hi, ta, te)
+  languageConfidence   Float?                  @default(1.0)
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+
+  // Relationships
+  tenant               Tenant                   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  instagramAccount     InstagramAccount         @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+  customer             Customer?                @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  assignedUser         User?                    @relation("AssignedAgent", fields: [assignedUserId], references: [id], onDelete: SetNull)
+  messages             Message[]
+  assignments          ConversationAssignment[]
+  activities           ConversationActivity[]
+  aiUsageLogs          AIUsageLog[]
+  cart                 ConversationCart?
+
+  // Indexes and Constraints
+  @@unique([tenantId, instagramAccountId, participantId])
+  @@index([tenantId])
+  @@index([instagramAccountId])
+  @@index([customerId])
+  @@index([assignedUserId])
+  @@index([tenantId, status])
+  @@index([tenantId, controlMode])
+  @@index([tenantId, lastMessageAt])
+  @@index([tenantId, assignedUserId])
+  @@index([tenantId, detectedLanguage])
+  @@map("conversations")
+}
+
+model Message {
+  id                  String                @id @default(uuid())
+  tenantId            String
+  conversationId      String
+  externalMessageId   String?               // Meta message ID (mid)
+  senderExternalId    String                // External ID of sender (IGSID or Page/Account ID)
+  senderType          MessageSenderType     @default(CUSTOMER)
+  direction           MessageDirection      @default(INBOUND)
+  messageType         MessageType           @default(TEXT)
+  content             String?               @db.Text
+  attachments         Json?                 @default("[]") // Array of attachment metadata (type, url, mime, etc.)
+  externalTimestamp   DateTime?             // Timestamp provided by Meta webhook/API
+  deliveryStatus      MessageDeliveryStatus @default(SENT)
+  errorMessage        String?               @db.Text
+  metadata            Json?                 @default("{}") // Additional debug / protocol metadata
+  createdAt           DateTime              @default(now())
+  updatedAt           DateTime              @updatedAt
+
+  // Relationships
+  tenant              Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation        Conversation          @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@unique([tenantId, externalMessageId])
+  @@index([tenantId])
+  @@index([conversationId])
+  @@index([conversationId, createdAt])
+  @@index([tenantId, externalMessageId])
+  @@map("messages")
+}
+
+model InstagramWebhookEvent {
+  id                  String               @id @default(uuid())
+  tenantId            String?              // Resolved tenant, nullable if unmapped at receipt
+  instagramAccountId  String?              // Resolved Instagram account, nullable if unmapped at receipt
+  externalEventId     String?              // Meta message id or event id if present
+  eventType           String               // e.g. "messages", "messaging_postbacks"
+  payloadHash         String               // SHA-256 hash of payload or deduplication key
+  processingStatus    WebhookProcessStatus @default(RECEIVED)
+  retryCount          Int                  @default(0)
+  errorMessage        String?              @db.Text
+  metadata            Json?                @default("{}") // Sanitized payload metadata
+  receivedAt          DateTime             @default(now())
+  processedAt         DateTime?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  // Relationships
+  tenant              Tenant?              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  instagramAccount    InstagramAccount?    @relation(fields: [instagramAccountId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@unique([payloadHash])
+  @@index([tenantId])
+  @@index([instagramAccountId])
+  @@index([externalEventId])
+  @@index([processingStatus, receivedAt])
+  @@index([processingStatus, retryCount])
+  @@map("instagram_webhook_events")
+}
+
+model ConversationAssignment {
+  id             String    @id @default(uuid())
+  tenantId       String
+  conversationId String
+  assignedToId   String    // User assigned
+  assignedById   String?   // User who performed the assignment
+  notes          String?   @db.Text
+  assignedAt     DateTime  @default(now())
+  unassignedAt   DateTime?
+  createdAt      DateTime  @default(now())
+
+  // Relationships
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  assignedTo     User         @relation("AssignedToUser", fields: [assignedToId], references: [id], onDelete: Cascade)
+  assignedBy     User?        @relation("AssignedByUser", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([conversationId])
+  @@index([assignedToId])
+  @@index([tenantId, assignedToId])
+  @@map("conversation_assignments")
+}
+
+model ConversationActivity {
+  id             String                   @id @default(uuid())
+  tenantId       String
+  conversationId String
+  actorUserId    String?                  // User who performed the action (null if automated/system)
+  activityType   ConversationActivityType
+  previousValue  String?
+  newValue       String?
+  metadata       Json?                    @default("{}")
+  createdAt      DateTime                 @default(now())
+
+  // Relationships
+  tenant         Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  actorUser      User?        @relation(fields: [actorUserId], references: [id], onDelete: SetNull)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([conversationId])
+  @@index([conversationId, createdAt])
+  @@index([tenantId, activityType])
+  @@map("conversation_activities")
+}
+
+enum CartStatus {
+  ACTIVE
+  ORDERED
+  ABANDONED
+}
+
+model ConversationCart {
+  id                   String                 @id @default(uuid())
+  tenantId             String
+  conversationId       String                 @unique
+  customerId           String?
+  customerName         String?
+  customerPhone        String?
+  customerEmail        String?
+  shippingFullName     String?
+  shippingPhone        String?
+  shippingAddressLine1 String?
+  shippingAddressLine2 String?
+  shippingCity         String?
+  shippingState        String?
+  shippingPincode      String?
+  shippingCountry      String                 @default("IN")
+  customerNote         String?                @db.Text
+  status               CartStatus             @default(ACTIVE)
+  createdOrderId       String?
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+
+  // Relationships
+  tenant               Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation         Conversation           @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  customer             Customer?              @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items                ConversationCartItem[]
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([conversationId])
+  @@index([customerId])
+  @@index([tenantId, status])
+  @@map("conversation_carts")
+}
+
+model ConversationCartItem {
+  id          String           @id @default(uuid())
+  tenantId    String
+  cartId      String
+  productId   String
+  variantId   String?
+  quantity    Int              @default(1)
+  unitPrice   Decimal          @db.Decimal(12, 2)
+  productName String
+  variantName String?
+  sku         String
+  createdAt   DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  // Relationships
+  tenant      Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  cart        ConversationCart @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  product     Product          @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variant     ProductVariant?  @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([cartId])
+  @@index([productId])
+  @@index([variantId])
+  @@map("conversation_cart_items")
+}
+
+// ==========================================
+// Phase 6 – AI Engine Foundation
+// ==========================================
+
+enum AITone {
+  FRIENDLY
+  PROFESSIONAL
+  CASUAL
+  ENTHUSIASTIC
+  CONCISE
+}
+
+enum AIRequestStatus {
+  SUCCESS
+  FAILED
+  BLOCKED
+}
+
+model WorkspaceAISettings {
+  id                    String    @id @default(uuid())
+  tenantId              String    @unique
+  isEnabled             Boolean   @default(true)
+  tone                  AITone    @default(FRIENDLY)
+  language              String    @default("en") // Primary business communication language
+  appLanguage           String    @default("en") // Seller dashboard UI language
+  welcomeMessage        String?   @db.Text
+  customInstructions    String?   @db.Text
+  autoReplyEnabled      Boolean   @default(false)
+  requireHumanApproval  Boolean   @default(true)
+  allowedResponseTypes  String[]  @default(["TEXT_REPLY", "CLARIFICATION", "TOOL_REQUEST", "HUMAN_HANDOFF", "NO_REPLY"])
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  // Relationships
+  tenant                Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("workspace_ai_settings")
+}
+
+model AIUsageLog {
+  id               String          @id @default(uuid())
+  tenantId         String
+  conversationId   String?
+  provider         String          @default("gemini")
+  model            String
+  status           AIRequestStatus @default(SUCCESS)
+  responseType     String?
+  intent           String?
+  promptTokens     Int             @default(0)
+  completionTokens Int             @default(0)
+  totalTokens      Int             @default(0)
+  durationMs       Int             @default(0)
+  errorMessage     String?         @db.Text
+  metadata         Json?           @default("{}")
+  createdAt        DateTime        @default(now())
+
+  // Relationships
+  tenant           Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation     Conversation?   @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([conversationId])
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+  @@map("ai_usage_logs")
+}
+
+// ==========================================
+// Phase 6 – Knowledge Base & RAG System
+// ==========================================
+
+enum KnowledgeDocumentType {
+  FAQ
+  POLICY
+  CUSTOM_TEXT
+  PRODUCT_DESCRIPTION
+  SIZE_GUIDE
+  CARE_INSTRUCTIONS
+  INGREDIENTS_INFO
+  UPLOADED_DOC
+}
+
+enum KnowledgeDocumentStatus {
+  PENDING
+  PROCESSING
+  READY
+  FAILED
+}
+
+model KnowledgeDocument {
+  id             String                  @id @default(uuid())
+  tenantId       String
+  title          String
+  documentType   KnowledgeDocumentType   @default(CUSTOM_TEXT)
+  content        String                  @db.Text
+  sourceUrl      String?
+  status         KnowledgeDocumentStatus @default(PENDING)
+  errorMessage   String?                 @db.Text
+  embeddingModel String                  @default("text-embedding-004")
+  chunkCount     Int                     @default(0)
+  metadata       Json?                   @default("{}")
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+
+  // Relationships
+  tenant         Tenant                  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  chunks         KnowledgeChunk[]
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([tenantId, documentType])
+  @@index([tenantId, status])
+  @@map("knowledge_documents")
+}
+
+model KnowledgeChunk {
+  id             String             @id @default(uuid())
+  tenantId       String
+  documentId     String
+  chunkIndex     Int
+  content        String             @db.Text
+  tokenCount     Int                @default(0)
+  embedding      Float[]
+  metadata       Json?              @default("{}")
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+
+  // Relationships
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  document       KnowledgeDocument  @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  // Indexes and Constraints
+  @@index([tenantId])
+  @@index([documentId])
+  @@index([tenantId, documentId])
+  @@map("knowledge_chunks")
+}
+
+// ==========================================
+// Phase 7 – Logistics & Courier Management Models
+// ==========================================
+
+enum ShipmentStatus {
+  DRAFT
+  PENDING_BOOKING
+  BOOKED
+  MANIFESTED
+  DISPATCHED
+  IN_TRANSIT
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+  BOOKING_FAILED
+  EXCEPTION
+  RTO_INITIATED
+  RTO_DELIVERED
+}
+
+enum CourierProviderType {
+  MANUAL
+  SHIPROCKET
+  CUSTOM
+}
+
+enum TrackingSource {
+  MANUAL
+  PROVIDER
+  WEBHOOK
+}
+
+enum RateCalculationType {
+  FLAT
+  WEIGHT_BASED
+  ZONE_BASED
+}
+
+model ShippingConfiguration {
+  id                    String              @id @default(uuid())
+  tenantId              String              @unique
+  enabledProviders      String[]            @default(["MANUAL"])
+  defaultProvider       CourierProviderType @default(MANUAL)
+  defaultWeightGrams    Int                 @default(500)
+  defaultLengthCm       Float               @default(15)
+  defaultWidthCm        Float               @default(10)
+  defaultHeightCm       Float               @default(5)
+  flatRate              Decimal             @default(0) @db.Decimal(10, 2)
+  freeShippingThreshold Decimal?            @db.Decimal(10, 2)
+  enableFreeShipping    Boolean             @default(false)
+  enableWeightTiers     Boolean             @default(false)
+  enableZones           Boolean             @default(false)
+  pickupAddress         Json?
+  shiprocketEmail       String?
+  shiprocketPassword    String?
+  shiprocketToken       String?             @db.Text
+  shiprocketTokenExpiry DateTime?
+  isSandbox             Boolean             @default(true)
+  createdAt             DateTime            @default(now())
+  updatedAt             DateTime            @updatedAt
+
+  // Relationships
+  tenant                Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@map("shipping_configurations")
+}
+
+model ShippingZone {
+  id          String         @id @default(uuid())
+  tenantId    String
+  name        String
+  code        String
+  pincodes    String[]       @default([])
+  states      String[]       @default([])
+  description String?
+  isActive    Boolean        @default(true)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  // Relationships
+  tenant      Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  rates       ShippingRate[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([tenantId, isActive])
+  @@map("shipping_zones")
+}
+
+model ShippingRate {
+  id                       String              @id @default(uuid())
+  tenantId                 String
+  zoneId                   String?
+  calculationType          RateCalculationType @default(FLAT)
+  name                     String
+  minOrderValue            Decimal?            @db.Decimal(10, 2)
+  maxOrderValue            Decimal?            @db.Decimal(10, 2)
+  baseWeightGrams          Int                 @default(500)
+  baseRate                 Decimal             @db.Decimal(10, 2)
+  incrementalWeightGrams   Int                 @default(500)
+  incrementalRate          Decimal             @default(0) @db.Decimal(10, 2)
+  estimatedDeliveryDaysMin Int?                @default(2)
+  estimatedDeliveryDaysMax Int?                @default(5)
+  isActive                 Boolean             @default(true)
+  createdAt                DateTime            @default(now())
+  updatedAt                DateTime            @updatedAt
+
+  // Relationships
+  tenant                   Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  zone                     ShippingZone?       @relation(fields: [zoneId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([zoneId])
+  @@index([tenantId, isActive])
+  @@map("shipping_rates")
+}
+
+model CourierProvider {
+  id          String              @id @default(uuid())
+  tenantId    String
+  providerType CourierProviderType
+  code        String
+  displayName String
+  isActive    Boolean             @default(true)
+  isDefault   Boolean             @default(false)
+  settings    Json?               @default("{}")
+  createdAt   DateTime            @default(now())
+  updatedAt   DateTime            @updatedAt
+
+  // Relationships
+  tenant      Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipments   Shipment[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId])
+  @@index([tenantId, isActive])
+  @@map("courier_providers")
+}
+
+model Shipment {
+  id                     String              @id @default(uuid())
+  tenantId               String
+  shipmentNumber         String
+  orderId                String
+  courierProviderId      String?
+  providerType           CourierProviderType @default(MANUAL)
+  providerCourierName    String?
+  providerShipmentId     String?
+  providerOrderId        String?
+  trackingNumber         String?
+  trackingUrl            String?
+  labelUrl               String?
+  manifestUrl            String?
+  status                 ShipmentStatus      @default(PENDING_BOOKING)
+  source                 TrackingSource      @default(MANUAL)
+  shippingCharge         Decimal             @default(0) @db.Decimal(10, 2)
+  weightGrams            Int                 @default(500)
+  lengthCm               Float               @default(10)
+  widthCm                Float               @default(10)
+  heightCm               Float               @default(10)
+  volumetricWeightGrams  Int?
+  pickupDetails          Json?
+  deliveryAddressSnapshot Json
+  orderSnapshot          Json?
+  idempotencyKey         String?
+  failureReason          String?
+  cancellationReason     String?
+  bookedAt               DateTime?
+  dispatchedAt           DateTime?
+  deliveredAt            DateTime?
+  cancelledAt            DateTime?
+  metadata               Json?               @default("{}")
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+
+  // Relationships
+  tenant                 Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order                  Order                  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  courierProvider        CourierProvider?       @relation(fields: [courierProviderId], references: [id], onDelete: SetNull)
+  items                  ShipmentItem[]
+  trackingEvents         ShipmentTrackingEvent[]
+
+  @@unique([tenantId, shipmentNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([tenantId, status])
+  @@index([tenantId, trackingNumber])
+  @@index([tenantId, createdAt])
+  @@map("shipments")
+}
+
+model ShipmentItem {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  shipmentId          String
+  orderItemId         String
+  productNameSnapshot String
+  skuSnapshot         String
+  quantity            Int
+  priceSnapshot       Decimal  @db.Decimal(10, 2)
+  createdAt           DateTime @default(now())
+
+  // Relationships
+  tenant              Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipment            Shipment  @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+  orderItem           OrderItem @relation(fields: [orderItemId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([shipmentId])
+  @@index([orderItemId])
+  @@map("shipment_items")
+}
+
+model ShipmentTrackingEvent {
+  id             String         @id @default(uuid())
+  tenantId       String
+  shipmentId     String
+  status         ShipmentStatus
+  rawStatus      String?
+  location       String?
+  activity       String
+  source         TrackingSource @default(MANUAL)
+  eventTimestamp DateTime       @default(now())
+  performedBy    String?
+  metadata       Json?          @default("{}")
+  createdAt      DateTime       @default(now())
+
+  // Relationships
+  tenant         Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  shipment       Shipment       @relation(fields: [shipmentId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([shipmentId])
+  @@index([tenantId, shipmentId])
+  @@index([eventTimestamp])
+  @@map("shipment_tracking_events")
+}
+
+model ShippingChargeOverrideLog {
+  id             String   @id @default(uuid())
+  tenantId       String
+  orderId        String
+  previousAmount Decimal  @db.Decimal(10, 2)
+  newAmount      Decimal  @db.Decimal(10, 2)
+  reason         String
+  overriddenBy   String
+  createdAt      DateTime @default(now())
+
+  // Relationships
+  tenant         Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([orderId])
+  @@index([tenantId, orderId])
+  @@index([createdAt])
+  @@map("shipping_charge_override_logs")
+}
+
+
