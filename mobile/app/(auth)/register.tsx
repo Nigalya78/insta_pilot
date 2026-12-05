@@ -8,11 +8,11 @@ import {
   Platform,
   ScrollView,
   Pressable,
-  TouchableWithoutFeedback,
   Keyboard,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { Eye, EyeOff, User, Mail, Lock, Sparkles, AlertCircle } from "lucide-react-native";
 import { Colors, Spacing, Typography, BorderRadius } from "../../src/theme";
 import { PrimaryButton } from "../../src/components/PrimaryButton";
 import { authApi } from "../../src/services/api/auth";
@@ -22,6 +22,7 @@ export default function RegisterScreen() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -38,6 +39,21 @@ export default function RegisterScreen() {
 
     if (password.length < 8) {
       setErrorMessage("Password must be at least 8 characters long");
+      return;
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      setErrorMessage("Password must contain at least one uppercase letter");
+      return;
+    }
+
+    if (!/[a-z]/.test(password)) {
+      setErrorMessage("Password must contain at least one lowercase letter");
+      return;
+    }
+
+    if (!/[0-9]/.test(password)) {
+      setErrorMessage("Password must contain at least one number");
       return;
     }
 
@@ -65,35 +81,41 @@ export default function RegisterScreen() {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <TouchableWithoutFeedback onPress={Keyboard.dismiss} accessible={false}>
-        <KeyboardAvoidingView
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
-          keyboardVerticalOffset={Platform.OS === "ios" ? 40 : 0}
-          style={styles.keyboardView}
+      <KeyboardAvoidingView
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 16 : 0}
+        style={styles.keyboardView}
+      >
+        <ScrollView
+          contentContainerStyle={styles.scrollContainer}
+          keyboardShouldPersistTaps="handled"
+          automaticallyAdjustKeyboardInsets={true}
+          showsVerticalScrollIndicator={false}
         >
-          <ScrollView
-            contentContainerStyle={styles.scrollContainer}
-            keyboardShouldPersistTaps="handled"
-            showsVerticalScrollIndicator={false}
-          >
-            {/* Header */}
-            <View style={styles.header}>
-              <Text style={styles.title}>Create Seller Account</Text>
-              <Text style={styles.subtitle}>
-                Start automating orders and Instagram DMs with InstaPilot.
-              </Text>
+          {/* Brand Header */}
+          <View style={styles.header}>
+            <View style={styles.logoBadge}>
+              <Sparkles size={26} color="#ffffff" />
             </View>
+            <Text style={styles.title}>Create Seller Account</Text>
+            <Text style={styles.subtitle}>
+              Automate Instagram DMs, orders, and inventory with InstaPilot.
+            </Text>
+          </View>
 
-            {/* Form */}
-            <View style={styles.formCard}>
-              {errorMessage && (
-                <View style={styles.errorBanner}>
-                  <Text style={styles.errorText}>⚠️ {errorMessage}</Text>
-                </View>
-              )}
+          {/* Form Card */}
+          <View style={styles.formCard}>
+            {errorMessage && (
+              <View style={[styles.errorBanner, { flexDirection: "row", alignItems: "center", gap: 6 }]}>
+                <AlertCircle size={15} color={Colors.rose[600]} />
+                <Text style={styles.errorText}>{errorMessage}</Text>
+              </View>
+            )}
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Full Name / Brand Representative</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Full Name</Text>
+              <View style={styles.inputWrapper}>
+                <User size={18} color={Colors.slate[400]} style={styles.leadingIcon} />
                 <TextInput
                   value={name}
                   onChangeText={(text) => {
@@ -106,12 +128,15 @@ export default function RegisterScreen() {
                   returnKeyType="next"
                   onSubmitEditing={() => emailRef.current?.focus()}
                   blurOnSubmit={false}
-                  style={styles.input}
+                  style={styles.inputField}
                 />
               </View>
+            </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Email Address</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Email Address</Text>
+              <View style={styles.inputWrapper}>
+                <Mail size={18} color={Colors.slate[400]} style={styles.leadingIcon} />
                 <TextInput
                   ref={emailRef}
                   value={email}
@@ -127,12 +152,15 @@ export default function RegisterScreen() {
                   returnKeyType="next"
                   onSubmitEditing={() => passwordRef.current?.focus()}
                   blurOnSubmit={false}
-                  style={styles.input}
+                  style={styles.inputField}
                 />
               </View>
+            </View>
 
-              <View style={styles.inputGroup}>
-                <Text style={styles.inputLabel}>Password (min 8 chars)</Text>
+            <View style={styles.inputGroup}>
+              <Text style={styles.inputLabel}>Password</Text>
+              <View style={styles.inputWrapper}>
+                <Lock size={18} color={Colors.slate[400]} style={styles.leadingIcon} />
                 <TextInput
                   ref={passwordRef}
                   value={password}
@@ -140,36 +168,51 @@ export default function RegisterScreen() {
                     setPassword(text);
                     setErrorMessage(null);
                   }}
-                  placeholder="••••••••"
+                  placeholder="Create a strong password"
                   placeholderTextColor={Colors.slate[400]}
-                  secureTextEntry
+                  secureTextEntry={!showPassword}
                   returnKeyType="go"
                   onSubmitEditing={handleRegister}
-                  style={styles.input}
+                  style={styles.inputField}
                 />
+                <Pressable
+                  onPress={() => setShowPassword((prev) => !prev)}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityLabel={showPassword ? "Hide password" : "Show password"}
+                  style={styles.eyeButton}
+                >
+                  {showPassword ? (
+                    <EyeOff size={18} color={Colors.slate[500]} />
+                  ) : (
+                    <Eye size={18} color={Colors.slate[500]} />
+                  )}
+                </Pressable>
               </View>
-
-              <PrimaryButton
-                title="Create Account"
-                onPress={handleRegister}
-                loading={loading}
-                style={styles.registerButton}
-              />
+              <Text style={styles.helperText}>
+                Min 8 characters with uppercase, lowercase, and a number.
+              </Text>
             </View>
 
-            {/* Back to Login link */}
-            <View style={styles.footerRow}>
-              <Text style={styles.footerText}>Already have an account? </Text>
-              <Pressable
-                onPress={() => router.back()}
-                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-              >
-                <Text style={styles.footerLink}>Sign in</Text>
-              </Pressable>
-            </View>
-          </ScrollView>
-        </KeyboardAvoidingView>
-      </TouchableWithoutFeedback>
+            <PrimaryButton
+              title="Create Account"
+              onPress={handleRegister}
+              loading={loading}
+              style={styles.submitButton}
+            />
+          </View>
+
+          {/* Footer Link */}
+          <View style={styles.footerRow}>
+            <Text style={styles.footerText}>Already have an account? </Text>
+            <Pressable
+              onPress={() => router.back()}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            >
+              <Text style={styles.footerLink}>Sign in</Text>
+            </Pressable>
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
     </SafeAreaView>
   );
 }
@@ -184,15 +227,32 @@ const styles = StyleSheet.create({
   },
   scrollContainer: {
     flexGrow: 1,
+    justifyContent: "center",
     paddingHorizontal: Spacing.xl,
-    paddingTop: Spacing.xl,
-    paddingBottom: Platform.OS === "android" ? 100 : Spacing.xxl,
-    justifyContent: "space-between",
+    paddingVertical: Spacing.xxl,
   },
   header: {
     alignItems: "center",
-    marginBottom: Spacing.xl,
-    marginTop: Spacing.sm,
+    marginBottom: Spacing.xxl,
+  },
+  logoBadge: {
+    width: 56,
+    height: 56,
+    borderRadius: BorderRadius.xl,
+    backgroundColor: Colors.primary[600],
+    borderWidth: 1,
+    borderColor: Colors.primary[700],
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: Spacing.md,
+    shadowColor: Colors.primary[600],
+    shadowOffset: { width: 0, height: 6 },
+    shadowOpacity: 0.22,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+  logoText: {
+    fontSize: 28,
   },
   title: {
     ...Typography.h1,
@@ -200,11 +260,12 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   subtitle: {
-    ...Typography.caption,
+    ...Typography.body,
     color: Colors.slate[500],
     textAlign: "center",
     marginTop: Spacing.xs,
-    maxWidth: 280,
+    maxWidth: 290,
+    lineHeight: 20,
   },
   formCard: {
     backgroundColor: Colors.card,
@@ -213,18 +274,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: Colors.border,
     shadowColor: Colors.slate[900],
-    shadowOffset: { width: 0, height: 2 },
+    shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.05,
-    shadowRadius: 8,
+    shadowRadius: 12,
     elevation: 2,
   },
   errorBanner: {
     backgroundColor: Colors.rose[50],
-    borderColor: Colors.rose[100],
+    borderColor: Colors.rose[200],
     borderWidth: 1,
     borderRadius: BorderRadius.md,
-    padding: Spacing.sm,
-    marginBottom: Spacing.md,
+    padding: Spacing.md,
+    marginBottom: Spacing.lg,
   },
   errorText: {
     ...Typography.captionBold,
@@ -238,24 +299,44 @@ const styles = StyleSheet.create({
     color: Colors.slate[700],
     marginBottom: Spacing.xs,
   },
-  input: {
+  inputWrapper: {
     height: 48,
     borderRadius: BorderRadius.md,
     borderWidth: 1,
     borderColor: Colors.border,
+    backgroundColor: Colors.slate[50],
+    flexDirection: "row",
+    alignItems: "center",
     paddingHorizontal: Spacing.md,
+  },
+  leadingIcon: {
+    marginRight: Spacing.sm,
+  },
+  inputField: {
+    flex: 1,
+    height: "100%",
     ...Typography.body,
     color: Colors.slate[900],
-    backgroundColor: Colors.slate[50],
   },
-  registerButton: {
+  eyeButton: {
+    padding: Spacing.xs,
+    marginLeft: Spacing.xs,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  helperText: {
+    ...Typography.caption,
+    color: Colors.slate[500],
+    marginTop: Spacing.xs,
+  },
+  submitButton: {
     marginTop: Spacing.sm,
   },
   footerRow: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    marginVertical: Spacing.xl,
+    marginTop: Spacing.xxl,
   },
   footerText: {
     ...Typography.body,

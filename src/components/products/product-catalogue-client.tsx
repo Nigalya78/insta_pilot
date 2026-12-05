@@ -227,7 +227,7 @@ export function ProductCatalogueClient({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+    <div className="min-h-screen bg-[var(--ip-bg-secondary)] text-[var(--ip-text)] flex">
       {/* 1. Dashboard Sidebar */}
       <DashboardSidebar
         currentWorkspace={activeWorkspace}
@@ -250,15 +250,15 @@ export function ProductCatalogueClient({
         {/* Workspace Not Available State */}
         {workspaces.length === 0 ? (
           <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-12">
-            <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs">
-              <h2 className="text-xl font-bold text-slate-900">No Business Workspace Found</h2>
-              <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
+            <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-12 text-center shadow-xs">
+              <h2 className="text-xl font-bold text-[var(--ip-text)]">No Business Workspace Found</h2>
+              <p className="mt-2 text-sm text-[var(--ip-text-secondary)] max-w-md mx-auto">
                 You must create or join a business workspace before managing products.
               </p>
               <div className="mt-6">
                 <button
                   onClick={() => router.push("/onboarding")}
-                  className="px-5 py-2.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700 transition"
+                  className="px-5 py-2.5 rounded-lg bg-[#833AB4] text-white font-medium hover:bg-[#712F9D] transition"
                 >
                   Start Business Onboarding
                 </button>
@@ -275,7 +275,7 @@ export function ProductCatalogueClient({
                     ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                     : toast.type === "error"
                     ? "bg-rose-50 border-rose-200 text-rose-800"
-                    : "bg-blue-50 border-blue-200 text-blue-800"
+                    : "bg-[var(--ip-lavender)] border-[#833AB4]/25 text-blue-800"
                 }`}
               >
                 <span>{toast.message}</span>
@@ -291,10 +291,10 @@ export function ProductCatalogueClient({
             {/* Page Header Section: Title, Description & Add Product Button */}
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ip-text)]">
                   Products
                 </h1>
-                <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+                <p className="mt-1 text-sm text-[var(--ip-text-secondary)] max-w-2xl">
                   Manage your Instagram merchandise catalogue, variants, pricing, and availability.
                 </p>
               </div>
@@ -306,9 +306,9 @@ export function ProductCatalogueClient({
                       `/dashboard/products/import?workspace=${encodeURIComponent(activeSlug)}`
                     )
                   }
-                  className="inline-flex items-center px-3.5 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs transition shrink-0"
+                  className="inline-flex items-center px-3.5 py-2.5 rounded-lg text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)] shadow-xs transition shrink-0"
                 >
-                  <svg className="w-4 h-4 mr-2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <svg className="w-4 h-4 mr-2 text-[var(--ip-text-secondary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -325,7 +325,7 @@ export function ProductCatalogueClient({
                       `/dashboard/products/new?workspace=${encodeURIComponent(activeSlug)}`
                     )
                   }
-                  className="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-sm transition shrink-0"
+                  className="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#833AB4] hover:bg-[#712F9D] shadow-sm transition shrink-0"
                 >
                   <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -358,13 +358,13 @@ export function ProductCatalogueClient({
             {loading ? (
               <ProductTableSkeleton />
             ) : error ? (
-              <div className="bg-white rounded-xl border border-rose-200 p-8 text-center shadow-xs">
+              <div className="bg-[var(--ip-surface)] rounded-xl border border-rose-200 p-8 text-center shadow-xs">
                 <div className="w-12 h-12 rounded-full bg-rose-50 text-rose-600 mx-auto flex items-center justify-center mb-3">
                   <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>
-                <h3 className="text-base font-bold text-slate-900">Failed to load products</h3>
+                <h3 className="text-base font-bold text-[var(--ip-text)]">Failed to load products</h3>
                 <p className="mt-1 text-sm text-rose-600 max-w-md mx-auto">{error}</p>
                 <div className="mt-5">
                   <button

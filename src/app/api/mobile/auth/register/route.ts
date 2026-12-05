@@ -1,22 +1,20 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
+import { ZodError } from "zod";
 import { registerUser, AuthError } from "@/lib/auth/service";
+import { registerSchema } from "@/lib/auth/validation";
 import { createMobileToken } from "@/lib/auth/mobile-token";
-
-const mobileRegisterSchema = z.object({
-  name: z.string().min(2, "Name must be at least 2 characters"),
-  email: z.string().email("Please provide a valid email address"),
-  password: z.string().min(8, "Password must be at least 8 characters"),
-});
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const parsed = mobileRegisterSchema.safeParse(body);
+    const parsed = registerSchema.safeParse(body);
 
     if (!parsed.success) {
+      const flat = parsed.error.flatten().fieldErrors;
+      const firstError =
+        flat.name?.[0] || flat.email?.[0] || flat.password?.[0] || "Validation failed";
       return NextResponse.json(
-        { error: "Validation failed", details: parsed.error.flatten().fieldErrors },
+        { error: firstError, details: flat },
         { status: 400 }
       );
     }
@@ -50,6 +48,13 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { error: error.message },
         { status: error.statusCode }
+      );
+    }
+    if (error instanceof ZodError) {
+      const firstError = error.issues[0]?.message || "Validation failed";
+      return NextResponse.json(
+        { error: firstError, details: error.flatten().fieldErrors },
+        { status: 400 }
       );
     }
     console.error("Mobile registration error:", error);

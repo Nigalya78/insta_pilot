@@ -1,10 +1,12 @@
 import NextAuth from "next-auth";
+import type { Session } from "next-auth";
 import { authConfig } from "@/auth.config";
 import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
 
 const { auth } = NextAuth(authConfig);
 
-export default auth((req) => {
+export default auth((req: NextRequest & { auth?: Session | null }) => {
   const isAuth = !!req.auth;
   const isAuthRoute =
     req.nextUrl.pathname.startsWith("/login") ||

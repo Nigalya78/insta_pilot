@@ -1,26 +1,86 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Brand Palette – Instagram-inspired */
+  --ip-ig-purple: #833AB4;
+  --ip-ig-pink: #C13584;
+  --ip-ig-magenta: #E1306C;
+  --ip-ig-orange: #F77737;
+  --ip-lavender: #F5EEFA;
+  --ip-gradient: linear-gradient(90deg, #833AB4, #C13584, #E1306C, #F77737);
+
+  /* Neutral Palette – Light Mode (Default) */
+  --ip-bg: #FFFFFF;
+  --ip-bg-secondary: #FAF8FC;
+  --ip-surface: #FFFFFF;
+  --ip-text: #20212A;
+  --ip-text-secondary: #77717F;
+  --ip-text-muted: #A19AA8;
+  --ip-border: #EEEAF1;
+  --ip-divider: #F1EDF3;
+
+  /* Semantic */
+  --ip-success: #16A34A;
+  --ip-warning: #F59E0B;
+  --ip-error: #DC2626;
+  --ip-info: #2563EB;
+
+  --background: var(--ip-bg);
+  --foreground: var(--ip-text);
+}
+
+.dark {
+  --ip-bg: #111116;
+  --ip-bg-secondary: #16151D;
+  --ip-surface: #1B1A24;
+  --ip-lavender: rgba(131, 58, 180, 0.18);
+  --ip-text: #F4F2F7;
+  --ip-text-secondary: #B4AEC0;
+  --ip-text-muted: #7C7589;
+  --ip-border: #2A2736;
+  --ip-divider: #23202E;
+
+  --background: var(--ip-bg);
+  --foreground: var(--ip-text);
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--ip-bg);
+  color: var(--ip-text);
+  font-family: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.ip-brand-gradient {
+  background: var(--ip-gradient);
+}
+
+.ip-brand-gradient-text {
+  background: var(--ip-gradient);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

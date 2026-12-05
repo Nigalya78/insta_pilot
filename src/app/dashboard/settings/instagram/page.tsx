@@ -1,24 +1,25 @@
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
 import { InstagramSettingsClient } from "@/components/settings/instagram-settings-client";
-import { prisma } from "@/lib/prisma";
+import { AppShell } from "@/components/dashboard/app-shell";
+import { requireDashboardShellContext } from "@/lib/tenant/shell-context";
 
 export const instant = false;
 
-export default async function InstagramSettingsPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
+export default async function InstagramSettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ workspace?: string }>;
+}) {
+  const { workspace } = await searchParams;
+  const { user, workspaces, currentWorkspace } = await requireDashboardShellContext(workspace);
 
-  const membership = await prisma.tenantMembership.findFirst({
-    where: { userId: session.user.id },
-    include: { tenant: true },
-  });
-
-  if (!membership?.tenant) {
-    redirect("/onboarding");
-  }
-
-  return <InstagramSettingsClient slug={membership.tenant.slug} />;
+  return (
+    <AppShell
+      workspaces={workspaces}
+      currentWorkspace={currentWorkspace}
+      user={user}
+      pageTitle="Connected Accounts"
+    >
+      <InstagramSettingsClient slug={currentWorkspace.slug} />
+    </AppShell>
+  );
 }

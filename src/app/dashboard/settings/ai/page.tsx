@@ -1,25 +1,25 @@
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
 import { AISettingsClient } from "@/components/settings/ai-settings-client";
-import { prisma } from "@/lib/prisma";
+import { AppShell } from "@/components/dashboard/app-shell";
+import { requireDashboardShellContext } from "@/lib/tenant/shell-context";
 
 export const instant = false;
 
-export default async function AISettingsPage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
+export default async function AISettingsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ workspace?: string }>;
+}) {
+  const { workspace } = await searchParams;
+  const { user, workspaces, currentWorkspace } = await requireDashboardShellContext(workspace);
 
-  const membership = await prisma.tenantMembership.findFirst({
-    where: { userId: session.user.id },
-    include: { tenant: true },
-  });
-
-  if (!membership?.tenant) {
-    redirect("/onboarding");
-  }
-
-  return <AISettingsClient slug={membership.tenant.slug} />;
+  return (
+    <AppShell
+      workspaces={workspaces}
+      currentWorkspace={currentWorkspace}
+      user={user}
+      pageTitle="AI Control Centre"
+    >
+      <AISettingsClient slug={currentWorkspace.slug} />
+    </AppShell>
+  );
 }
-

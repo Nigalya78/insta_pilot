@@ -43,10 +43,10 @@ export function ProductTable({
   onArchiveProduct,
 }: ProductTableProps) {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+    <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] overflow-hidden shadow-xs">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm text-slate-600">
-          <thead className="bg-slate-50/80 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider">
+        <table className="w-full text-left text-sm text-[var(--ip-text-secondary)]">
+          <thead className="bg-[var(--ip-bg-secondary)]/80 border-b border-[var(--ip-border)] text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
             <tr>
               <th className="py-3.5 px-4 w-14">Image</th>
               <th className="py-3.5 px-4 min-w-[200px]">Product Name</th>
@@ -59,17 +59,17 @@ export function ProductTable({
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[var(--ip-divider)]">
             {products.map((product) => {
               const primaryImage = product.images.find((img) => img.isPrimary) || product.images[0];
               const priceRange = calculatePriceRange(product.variants, currency);
               const isArchived = product.status === "ARCHIVED";
 
               return (
-                <tr key={product.id} className="hover:bg-slate-50/60 transition group">
+                <tr key={product.id} className="hover:bg-[var(--ip-bg-secondary)]/60 transition group">
                   {/* Thumbnail */}
                   <td className="py-3 px-4">
-                    <div className="w-11 h-11 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                    <div className="w-11 h-11 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] overflow-hidden flex items-center justify-center shrink-0">
                       {primaryImage ? (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
@@ -78,7 +78,7 @@ export function ProductTable({
                           className="w-full h-full object-cover"
                         />
                       ) : (
-                        <svg className="w-5 h-5 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-5 h-5 text-[var(--ip-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                         </svg>
                       )}
@@ -87,11 +87,11 @@ export function ProductTable({
 
                   {/* Product Name & Brand */}
                   <td className="py-3 px-4">
-                    <div className="font-semibold text-slate-900 group-hover:text-blue-600 transition">
+                    <div className="font-semibold text-[var(--ip-text)] group-hover:text-[#833AB4] transition">
                       {product.name}
                     </div>
-                    <div className="flex items-center space-x-2 text-xs text-slate-500">
-                      <span className="font-mono text-slate-400">/{product.slug}</span>
+                    <div className="flex items-center space-x-2 text-xs text-[var(--ip-text-secondary)]">
+                      <span className="font-mono text-[var(--ip-text-muted)]">/{product.slug}</span>
                       {product.brand && (
                         <>
                           <span className="text-slate-300">•</span>
@@ -103,7 +103,7 @@ export function ProductTable({
 
                   {/* Category */}
                   <td className="py-3 px-4">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]">
                       {product.category}
                     </span>
                   </td>
@@ -116,7 +116,7 @@ export function ProductTable({
                           ? "bg-blue-50 text-blue-700 border border-blue-200"
                           : product.productType === "VARIANT"
                           ? "bg-purple-50 text-purple-700 border border-purple-200"
-                          : "bg-indigo-50 text-indigo-700 border border-indigo-200"
+                          : "bg-[var(--ip-lavender)] text-[#833AB4] border border-[#833AB4]/25"
                       }`}
                     >
                       {product.productType === "STANDARD"
@@ -129,13 +129,13 @@ export function ProductTable({
 
                   {/* Variants Count */}
                   <td className="py-3 px-4 text-center">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-slate-100 text-slate-700">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-semibold bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]">
                       {product.variants.length}
                     </span>
                   </td>
 
                   {/* Price Range */}
-                  <td className="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">
+                  <td className="py-3 px-4 font-medium text-[var(--ip-text)] whitespace-nowrap">
                     {priceRange}
                   </td>
 
@@ -147,7 +147,7 @@ export function ProductTable({
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                           : product.status === "DRAFT"
                           ? "bg-amber-50 text-amber-700 border border-amber-200"
-                          : "bg-slate-100 text-slate-600 border border-slate-200"
+                          : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border border-[var(--ip-border)]"
                       }`}
                     >
                       <span
@@ -168,7 +168,7 @@ export function ProductTable({
                   </td>
 
                   {/* Last Updated */}
-                  <td className="py-3 px-4 text-xs text-slate-500 whitespace-nowrap">
+                  <td className="py-3 px-4 text-xs text-[var(--ip-text-secondary)] whitespace-nowrap">
                     {new Date(product.updatedAt).toLocaleDateString("en-IN", {
                       month: "short",
                       day: "numeric",
@@ -183,7 +183,7 @@ export function ProductTable({
                       <button
                         onClick={() => onViewProduct(product)}
                         title="View details"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"
+                        className="p-1.5 rounded-lg text-[var(--ip-text-secondary)] hover:text-[#833AB4] hover:bg-blue-50 transition"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -195,7 +195,7 @@ export function ProductTable({
                       <button
                         onClick={() => onEditProduct(product)}
                         title="Edit product"
-                        className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition"
+                        className="p-1.5 rounded-lg text-[var(--ip-text-secondary)] hover:text-[#833AB4] hover:bg-[var(--ip-lavender)] transition"
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -210,7 +210,7 @@ export function ProductTable({
                         className={`p-1.5 rounded-lg transition ${
                           isArchived
                             ? "text-slate-300 cursor-not-allowed"
-                            : "text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                            : "text-[var(--ip-text-secondary)] hover:text-rose-600 hover:bg-rose-50"
                         }`}
                       >
                         <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">

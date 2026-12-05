@@ -129,21 +129,21 @@ export function ShippingConfigModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-xl w-full overflow-hidden border border-slate-200">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900">
+      <div className="bg-[var(--ip-surface)] rounded-xl shadow-2xl max-w-xl w-full overflow-hidden border border-[var(--ip-border)]">
+        <div className="px-6 py-4 border-b border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] flex items-center justify-between">
+          <h3 className="text-base font-bold text-[var(--ip-text)]">
             Logistics & Shipping Configuration
           </h3>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition"
+            className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] transition"
           >
-            ✕
+            ×
           </button>
         </div>
 
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">
+          <div className="p-8 text-center text-sm text-[var(--ip-text-secondary)]">
             Loading shipping configuration...
           </div>
         ) : (
@@ -156,12 +156,12 @@ export function ShippingConfigModal({
 
             {/* Delivery Charge Rules */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+              <h4 className="text-xs font-bold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                 Authoritative Delivery Charges
               </h4>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                     Standard Flat Rate (₹)
                   </label>
                   <input
@@ -169,47 +169,47 @@ export function ShippingConfigModal({
                     step="0.01"
                     value={flatRate}
                     onChange={(e) => setFlatRate(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                     required
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                     Default Package Weight (g)
                   </label>
                   <input
                     type="number"
                     value={defaultWeightGrams}
                     onChange={(e) => setDefaultWeightGrams(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                     required
                   />
                 </div>
               </div>
 
               {/* Free Shipping Toggle */}
-              <div className="pt-2 border-t border-slate-100">
+              <div className="pt-2 border-t border-[var(--ip-divider)]">
                 <label className="flex items-center space-x-2 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={enableFreeShipping}
                     onChange={(e) => setEnableFreeShipping(e.target.checked)}
-                    className="rounded text-blue-600 focus:ring-blue-500"
+                    className="rounded text-[#833AB4] focus:ring-[#833AB4]/20"
                   />
-                  <span className="text-sm font-medium text-slate-800">
+                  <span className="text-sm font-medium text-[var(--ip-text)]">
                     Enable Free Shipping Threshold
                   </span>
                 </label>
                 {enableFreeShipping && (
                   <div className="mt-2 pl-6">
-                    <label className="block text-xs text-slate-500 mb-1">
+                    <label className="block text-xs text-[var(--ip-text-secondary)] mb-1">
                       Orders Above (₹) get free shipping:
                     </label>
                     <input
                       type="number"
                       value={freeShippingThreshold}
                       onChange={(e) => setFreeShippingThreshold(e.target.value)}
-                      className="w-48 px-3 py-1.5 border border-slate-300 rounded-lg text-sm"
+                      className="w-48 px-3 py-1.5 border border-[var(--ip-border)] rounded-lg text-sm"
                     />
                   </div>
                 )}
@@ -217,17 +217,17 @@ export function ShippingConfigModal({
             </div>
 
             {/* Shiprocket Integration */}
-            <div className="pt-4 border-t border-slate-200 space-y-3">
+            <div className="pt-4 border-t border-[var(--ip-border)] space-y-3">
               <div className="flex items-center justify-between">
-                <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+                <h4 className="text-xs font-bold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                   Shiprocket API Integration
                 </h4>
-                <label className="flex items-center space-x-2 text-xs text-slate-600 cursor-pointer">
+                <label className="flex items-center space-x-2 text-xs text-[var(--ip-text-secondary)] cursor-pointer">
                   <input
                     type="checkbox"
                     checked={isSandbox}
                     onChange={(e) => setIsSandbox(e.target.checked)}
-                    className="rounded text-blue-600"
+                    className="rounded text-[#833AB4]"
                   />
                   <span>Sandbox / Simulation Mode</span>
                 </label>
@@ -235,7 +235,7 @@ export function ShippingConfigModal({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                     Shiprocket Email
                   </label>
                   <input
@@ -243,11 +243,11 @@ export function ShippingConfigModal({
                     placeholder="account@seller.com"
                     value={shiprocketEmail}
                     onChange={(e) => setShiprocketEmail(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                     Shiprocket Password {hasShiprocketPassword && "(Saved)"}
                   </label>
                   <input
@@ -255,20 +255,20 @@ export function ShippingConfigModal({
                     placeholder={hasShiprocketPassword ? "•••••••• (unchanged)" : "Enter password"}
                     value={shiprocketPassword}
                     onChange={(e) => setShiprocketPassword(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
               </div>
             </div>
 
             {/* Default Warehouse / Pickup Address */}
-            <div className="pt-4 border-t border-slate-200 space-y-3">
-              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-wider">
+            <div className="pt-4 border-t border-[var(--ip-border)] space-y-3">
+              <h4 className="text-xs font-bold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                 Default Warehouse / Pickup Address
               </h4>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                     Company / Brand Name
                   </label>
                   <input
@@ -276,11 +276,11 @@ export function ShippingConfigModal({
                     placeholder="InstaPilot Store"
                     value={companyName}
                     onChange={(e) => setCompanyName(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                     Warehouse Contact Phone
                   </label>
                   <input
@@ -288,12 +288,12 @@ export function ShippingConfigModal({
                     placeholder="9876543210"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-700 mb-1">
+                <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">
                   Address Line 1
                 </label>
                 <input
@@ -301,55 +301,55 @@ export function ShippingConfigModal({
                   placeholder="Plot 42, Industrial Area"
                   value={addressLine1}
                   onChange={(e) => setAddressLine1(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">City</label>
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">City</label>
                   <input
                     type="text"
                     placeholder="Bengaluru"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">State</label>
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">State</label>
                   <input
                     type="text"
                     placeholder="Karnataka"
                     value={state}
                     onChange={(e) => setState(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">Pincode</label>
+                  <label className="block text-xs font-medium text-[var(--ip-text-secondary)] mb-1">Pincode</label>
                   <input
                     type="text"
                     placeholder="560001"
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-mono"
                   />
                 </div>
               </div>
             </div>
 
-            <div className="pt-4 border-t border-slate-200 flex justify-end space-x-2">
+            <div className="pt-4 border-t border-[var(--ip-border)] flex justify-end space-x-2">
               <button
                 type="button"
                 onClick={onClose}
-                className="px-4 py-2 text-sm text-slate-600 hover:text-slate-800"
+                className="px-4 py-2 text-sm text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"
+                className="px-5 py-2 bg-[#833AB4] text-white rounded-lg text-sm font-semibold hover:bg-[#712F9D] transition"
               >
                 {saving ? "Saving..." : "Save Settings"}
               </button>

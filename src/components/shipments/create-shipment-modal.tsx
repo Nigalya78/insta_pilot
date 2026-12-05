@@ -118,16 +118,16 @@ export function CreateShipmentModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-          <h3 className="text-base font-bold text-slate-900">
+      <div className="bg-[var(--ip-surface)] rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-[var(--ip-border)]">
+        <div className="px-6 py-4 border-b border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] flex items-center justify-between">
+          <h3 className="text-base font-bold text-[var(--ip-text)]">
             Create Order Shipment
           </h3>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition"
+            className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] transition"
           >
-            ✕
+            ×
           </button>
         </div>
 
@@ -140,11 +140,11 @@ export function CreateShipmentModal({
 
           {/* Select Order */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Select Ready Order *
             </label>
             {loadingOrders ? (
-              <div className="text-xs text-slate-500 py-2">Loading eligible orders...</div>
+              <div className="text-xs text-[var(--ip-text-secondary)] py-2">Loading eligible orders...</div>
             ) : orders.length === 0 ? (
               <div className="text-xs text-amber-700 bg-amber-50 p-2.5 rounded border border-amber-200">
                 No orders currently in APPROVED, PROCESSING, or READY_TO_SHIP status.
@@ -153,7 +153,7 @@ export function CreateShipmentModal({
               <select
                 value={selectedOrderId}
                 onChange={(e) => setSelectedOrderId(e.target.value)}
-                className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm bg-[var(--ip-surface)]"
                 required
               >
                 {orders.map((o) => (
@@ -167,55 +167,55 @@ export function CreateShipmentModal({
           </div>
 
           {selectedOrder && (
-            <div className="bg-slate-50 p-3 rounded-lg border border-slate-200 text-xs text-slate-600">
-              <span className="font-semibold text-slate-800">Order Items: </span>
+            <div className="bg-[var(--ip-bg-secondary)] p-3 rounded-lg border border-[var(--ip-border)] text-xs text-[var(--ip-text-secondary)]">
+              <span className="font-semibold text-[var(--ip-text)]">Order Items: </span>
               {selectedOrder.items?.map((i) => `${i.productNameSnapshot} (x${i.quantity})`).join(", ") || "All order items"}
             </div>
           )}
 
           {/* Package Dimensions */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Package Weight & Dimensions
             </label>
             <div className="grid grid-cols-4 gap-2">
               <div>
-                <span className="text-[10px] text-slate-500 block">Weight (g)</span>
+                <span className="text-[10px] text-[var(--ip-text-secondary)] block">Weight (g)</span>
                 <input
                   type="number"
                   value={weightGrams}
                   onChange={(e) => setWeightGrams(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm"
+                  className="w-full px-2.5 py-1.5 border border-[var(--ip-border)] rounded text-sm"
                   required
                 />
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 block">Length (cm)</span>
+                <span className="text-[10px] text-[var(--ip-text-secondary)] block">Length (cm)</span>
                 <input
                   type="number"
                   value={lengthCm}
                   onChange={(e) => setLengthCm(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm"
+                  className="w-full px-2.5 py-1.5 border border-[var(--ip-border)] rounded text-sm"
                   required
                 />
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 block">Width (cm)</span>
+                <span className="text-[10px] text-[var(--ip-text-secondary)] block">Width (cm)</span>
                 <input
                   type="number"
                   value={widthCm}
                   onChange={(e) => setWidthCm(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm"
+                  className="w-full px-2.5 py-1.5 border border-[var(--ip-border)] rounded text-sm"
                   required
                 />
               </div>
               <div>
-                <span className="text-[10px] text-slate-500 block">Height (cm)</span>
+                <span className="text-[10px] text-[var(--ip-text-secondary)] block">Height (cm)</span>
                 <input
                   type="number"
                   value={heightCm}
                   onChange={(e) => setHeightCm(e.target.value)}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded text-sm"
+                  className="w-full px-2.5 py-1.5 border border-[var(--ip-border)] rounded text-sm"
                   required
                 />
               </div>
@@ -224,35 +224,35 @@ export function CreateShipmentModal({
 
           {/* Courier Provider Choice */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Initial Courier Preference
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <label className="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+              <label className="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-[var(--ip-bg-secondary)]">
                 <input
                   type="radio"
                   name="provider"
                   checked={providerType === CourierProviderType.MANUAL}
                   onChange={() => setProviderType(CourierProviderType.MANUAL)}
-                  className="text-blue-600"
+                  className="text-[#833AB4]"
                 />
-                <span className="text-xs font-medium text-slate-800">Manual / Self Ship</span>
+                <span className="text-xs font-medium text-[var(--ip-text)]">Manual / Self Ship</span>
               </label>
-              <label className="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-slate-50">
+              <label className="flex items-center space-x-2 p-2.5 border rounded-lg cursor-pointer hover:bg-[var(--ip-bg-secondary)]">
                 <input
                   type="radio"
                   name="provider"
                   checked={providerType === CourierProviderType.SHIPROCKET}
                   onChange={() => setProviderType(CourierProviderType.SHIPROCKET)}
-                  className="text-blue-600"
+                  className="text-[#833AB4]"
                 />
-                <span className="text-xs font-medium text-slate-800">Shiprocket</span>
+                <span className="text-xs font-medium text-[var(--ip-text)]">Shiprocket</span>
               </label>
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Courier Partner / Label
             </label>
             <input
@@ -260,22 +260,22 @@ export function CreateShipmentModal({
               placeholder="e.g. Delhivery Surface"
               value={courierName}
               onChange={(e) => setCourierName(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end space-x-2">
+          <div className="pt-3 border-t border-[var(--ip-border)] flex justify-end space-x-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm text-slate-600 hover:text-slate-800"
+              className="px-4 py-2 text-sm text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || orders.length === 0}
-              className="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"
+              className="px-5 py-2 bg-[#833AB4] text-white rounded-lg text-sm font-semibold hover:bg-[#712F9D] transition"
             >
               {submitting ? "Creating..." : "Create Shipment"}
             </button>

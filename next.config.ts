@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import "./scripts/fat32-shim.js";
 
 const nextConfig: NextConfig = {
   /* config options here */
@@ -11,6 +12,11 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  webpack: (config) => {
+    config.resolve = config.resolve || {};
+    config.resolve.symlinks = false;
+    return config;
   },
 };
 

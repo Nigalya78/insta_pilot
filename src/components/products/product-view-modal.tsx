@@ -85,12 +85,12 @@ export function ProductViewModal({
       />
 
       <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-6">
-        <div className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-2xl transition-all w-full max-w-3xl border border-slate-200">
+        <div className="relative transform overflow-hidden rounded-2xl bg-[var(--ip-surface)] text-left shadow-2xl transition-all w-full max-w-3xl border border-[var(--ip-border)]">
           {/* Header */}
-          <div className="bg-slate-50 px-6 py-5 border-b border-slate-200 flex items-start justify-between">
+          <div className="bg-[var(--ip-bg-secondary)] px-6 py-5 border-b border-[var(--ip-border)] flex items-start justify-between">
             <div className="space-y-1">
               <div className="flex items-center space-x-2.5">
-                <h3 className="text-xl font-bold text-slate-900">
+                <h3 className="text-xl font-bold text-[var(--ip-text)]">
                   {product.name}
                 </h3>
                 <span
@@ -99,19 +99,19 @@ export function ProductViewModal({
                       ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                       : product.status === "DRAFT"
                       ? "bg-amber-50 text-amber-700 border border-amber-200"
-                      : "bg-slate-100 text-slate-600 border border-slate-200"
+                      : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border border-[var(--ip-border)]"
                   }`}
                 >
                   {product.status}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 font-mono">
+              <p className="text-xs text-[var(--ip-text-secondary)] font-mono">
                 Slug: /{product.slug} | ID: {product.id}
               </p>
             </div>
             <button
               onClick={onClose}
-              className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 transition"
+              className="p-1.5 rounded-lg text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] hover:bg-[var(--ip-border)]/60 transition"
               aria-label="Close dialog"
             >
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -126,7 +126,7 @@ export function ProductViewModal({
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Image Preview */}
               <div className="space-y-2">
-                <div className="aspect-square rounded-xl bg-slate-100 border border-slate-200 overflow-hidden flex items-center justify-center">
+                <div className="aspect-square rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] overflow-hidden flex items-center justify-center">
                   {primaryImage ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
@@ -135,7 +135,7 @@ export function ProductViewModal({
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <div className="text-slate-400 flex flex-col items-center">
+                    <div className="text-[var(--ip-text-muted)] flex flex-col items-center">
                       <svg className="w-12 h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                       </svg>
@@ -150,7 +150,7 @@ export function ProductViewModal({
                     {product.images.map((img) => (
                       <div
                         key={img.id}
-                        className="w-12 h-12 rounded-lg border border-slate-200 overflow-hidden shrink-0"
+                        className="w-12 h-12 rounded-lg border border-[var(--ip-border)] overflow-hidden shrink-0"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
@@ -167,29 +167,29 @@ export function ProductViewModal({
               {/* Product Info */}
               <div className="md:col-span-2 space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <span className="text-xs text-slate-500 font-medium block">Category</span>
-                    <span className="font-semibold text-slate-900">{product.category}</span>
+                  <div className="bg-[var(--ip-bg-secondary)] p-3 rounded-lg border border-[var(--ip-divider)]">
+                    <span className="text-xs text-[var(--ip-text-secondary)] font-medium block">Category</span>
+                    <span className="font-semibold text-[var(--ip-text)]">{product.category}</span>
                   </div>
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <span className="text-xs text-slate-500 font-medium block">Product Type</span>
-                    <span className="font-semibold text-slate-900">{product.productType}</span>
+                  <div className="bg-[var(--ip-bg-secondary)] p-3 rounded-lg border border-[var(--ip-divider)]">
+                    <span className="text-xs text-[var(--ip-text-secondary)] font-medium block">Product Type</span>
+                    <span className="font-semibold text-[var(--ip-text)]">{product.productType}</span>
                   </div>
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <span className="text-xs text-slate-500 font-medium block">Brand</span>
-                    <span className="font-semibold text-slate-900">{product.brand || "—"}</span>
+                  <div className="bg-[var(--ip-bg-secondary)] p-3 rounded-lg border border-[var(--ip-divider)]">
+                    <span className="text-xs text-[var(--ip-text-secondary)] font-medium block">Brand</span>
+                    <span className="font-semibold text-[var(--ip-text)]">{product.brand || "—"}</span>
                   </div>
-                  <div className="bg-slate-50 p-3 rounded-lg border border-slate-100">
-                    <span className="text-xs text-slate-500 font-medium block">Total Variants</span>
-                    <span className="font-semibold text-slate-900">{product.variants.length}</span>
+                  <div className="bg-[var(--ip-bg-secondary)] p-3 rounded-lg border border-[var(--ip-divider)]">
+                    <span className="text-xs text-[var(--ip-text-secondary)] font-medium block">Total Variants</span>
+                    <span className="font-semibold text-[var(--ip-text)]">{product.variants.length}</span>
                   </div>
                 </div>
 
                 <div>
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1">
                     Description
                   </h4>
-                  <p className="text-sm text-slate-700 bg-slate-50 p-3.5 rounded-lg border border-slate-100 leading-relaxed">
+                  <p className="text-sm text-[var(--ip-text-secondary)] bg-[var(--ip-bg-secondary)] p-3.5 rounded-lg border border-[var(--ip-divider)] leading-relaxed">
                     {product.description || "No description provided."}
                   </p>
                 </div>
@@ -198,16 +198,16 @@ export function ProductViewModal({
 
             {/* Variants Section */}
             <div className="space-y-3">
-              <h4 className="text-sm font-bold text-slate-900 flex items-center justify-between">
+              <h4 className="text-sm font-bold text-[var(--ip-text)] flex items-center justify-between">
                 <span>Product Variants ({product.variants.length})</span>
               </h4>
 
               {product.variants.length === 0 ? (
-                <p className="text-xs text-slate-500 italic">No variants configured for this product.</p>
+                <p className="text-xs text-[var(--ip-text-secondary)] italic">No variants configured for this product.</p>
               ) : (
-                <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <div className="overflow-x-auto rounded-xl border border-[var(--ip-border)]">
                   <table className="w-full text-left text-xs">
-                    <thead className="bg-slate-50 border-b border-slate-200 font-semibold text-slate-600">
+                    <thead className="bg-[var(--ip-bg-secondary)] border-b border-[var(--ip-border)] font-semibold text-[var(--ip-text-secondary)]">
                       <tr>
                         <th className="py-2.5 px-3">SKU</th>
                         <th className="py-2.5 px-3">Variant Name</th>
@@ -218,22 +218,22 @@ export function ProductViewModal({
                         <th className="py-2.5 px-3">Status</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-100">
+                    <tbody className="divide-y divide-[var(--ip-divider)]">
                       {product.variants.map((v) => (
-                        <tr key={v.id} className="hover:bg-slate-50/50">
-                          <td className="py-2.5 px-3 font-mono font-medium text-slate-800">
+                        <tr key={v.id} className="hover:bg-[var(--ip-bg-secondary)]/50">
+                          <td className="py-2.5 px-3 font-mono font-medium text-[var(--ip-text)]">
                             {v.sku}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-700 font-medium">
+                          <td className="py-2.5 px-3 text-[var(--ip-text-secondary)] font-medium">
                             {v.variantName}
                           </td>
-                          <td className="py-2.5 px-3 font-semibold text-slate-900">
+                          <td className="py-2.5 px-3 font-semibold text-[var(--ip-text)]">
                             {formatMoney(v.price, currency)}
                           </td>
-                          <td className="py-2.5 px-3 text-slate-500 line-through">
+                          <td className="py-2.5 px-3 text-[var(--ip-text-secondary)] line-through">
                             {formatMoney(v.compareAtPrice, currency)}
                           </td>
-                          <td className="py-2.5 px-3 font-medium text-slate-900">
+                          <td className="py-2.5 px-3 font-medium text-[var(--ip-text)]">
                             {(() => {
                               const inv = v.inventory;
                               if (!inv) return "—";
@@ -250,21 +250,21 @@ export function ProductViewModal({
                               const inv = v.inventory;
                               if (!inv) {
                                 return (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-500">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]">
                                     Not tracked
                                   </span>
                                 );
                               }
                               if (inv.trackingMode === "MADE_TO_ORDER") {
                                 return (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--ip-lavender)] text-[#833AB4] border border-[#833AB4]/25">
                                     Made to order
                                   </span>
                                 );
                               }
                               if (inv.trackingMode === "NOT_TRACKED") {
                                 return (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border border-[var(--ip-border)]">
                                     Stock tracking disabled
                                   </span>
                                 );
@@ -299,7 +299,7 @@ export function ProductViewModal({
                               className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                                 v.isActive
                                   ? "bg-emerald-50 text-emerald-700"
-                                  : "bg-slate-100 text-slate-500"
+                                  : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
                               }`}
                             >
                               {v.isActive ? "Active" : "Inactive"}
@@ -314,17 +314,17 @@ export function ProductViewModal({
             </div>
 
             {/* Timestamps */}
-            <div className="pt-2 border-t border-slate-100 text-xs text-slate-400 flex flex-col sm:flex-row justify-between gap-1">
+            <div className="pt-2 border-t border-[var(--ip-divider)] text-xs text-[var(--ip-text-muted)] flex flex-col sm:flex-row justify-between gap-1">
               <span>Created: {new Date(product.createdAt).toLocaleString()}</span>
               <span>Last Updated: {new Date(product.updatedAt).toLocaleString()}</span>
             </div>
           </div>
 
           {/* Footer */}
-          <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex justify-end">
+          <div className="bg-[var(--ip-bg-secondary)] px-6 py-4 border-t border-[var(--ip-border)] flex justify-end">
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition"
+              className="px-4 py-2 text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg hover:bg-[var(--ip-bg-secondary)] transition"
             >
               Close
             </button>

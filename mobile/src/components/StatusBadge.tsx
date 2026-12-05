@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { Bot, User, PauseCircle, Globe } from "lucide-react-native";
 import { Colors, Spacing, Typography, BorderRadius } from "../theme";
 
 interface StatusBadgeProps {
@@ -12,20 +13,24 @@ export function StatusBadge({ status, type = "order" }: StatusBadgeProps) {
   let bgColor = Colors.slate[100];
   let textColor = Colors.slate[700];
   let label = safeStatus ? safeStatus.replace(/_/g, " ") : "—";
+  let iconNode: React.ReactNode = null;
 
   if (type === "control_mode") {
     if (safeStatus === "AI_ACTIVE") {
       bgColor = Colors.primary[50];
       textColor = Colors.primary[700];
-      label = "🤖 AI Active";
+      label = "AI Active";
+      iconNode = <Bot size={11} color={textColor} />;
     } else if (safeStatus === "HUMAN_ACTIVE") {
       bgColor = Colors.emerald[50];
       textColor = Colors.emerald[700];
-      label = "👤 Team Takeover";
+      label = "Team Takeover";
+      iconNode = <User size={11} color={textColor} />;
     } else {
       bgColor = Colors.amber[50];
       textColor = Colors.amber[600];
-      label = "⏸️ Paused";
+      label = "Paused";
+      iconNode = <PauseCircle size={11} color={textColor} />;
     }
   } else if (type === "payment") {
     if (safeStatus === "PAID") {
@@ -41,7 +46,8 @@ export function StatusBadge({ status, type = "order" }: StatusBadgeProps) {
   } else if (type === "language") {
     bgColor = "#f0f9ff";
     textColor = "#0369a1";
-    label = `🌐 ${safeStatus.toUpperCase()}`;
+    label = safeStatus.toUpperCase();
+    iconNode = <Globe size={11} color={textColor} />;
   } else {
     // Default Order Status
     switch (safeStatus) {
@@ -70,7 +76,8 @@ export function StatusBadge({ status, type = "order" }: StatusBadgeProps) {
   }
 
   return (
-    <View style={[styles.badge, { backgroundColor: bgColor }]}>
+    <View style={[styles.badge, { backgroundColor: bgColor, flexDirection: "row", alignItems: "center", gap: 4 }]}>
+      {iconNode}
       <Text style={[styles.text, { color: textColor }]}>{label}</Text>
     </View>
   );

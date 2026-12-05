@@ -9,6 +9,13 @@ import {
   InstagramAccountStatus,
 } from "@prisma/client";
 import type { NormalizedWebhookEntry } from "./webhook-ingest";
+import { enqueueAutoReplyJob } from "@/lib/ai/auto-reply-worker";
+
+const STALE_PROCESSING_MS = 5 * 60 * 1000;
+
+function isUniqueViolation(err: unknown): boolean {
+  return typeof err === "object" && err !== null && (err as { code?: string }).code === "P2002";
+}
 
 export interface SyncProcessorResult {
   processedCount: number;
@@ -34,12 +41,23 @@ export async function processPendingWebhookEvents(options?: {
   const startTime = Date.now();
   const batchSize = options?.batchSize || 20;
 
+  // Events stuck in PROCESSING (e.g. serverless timeout mid-run) become claimable again
+  const staleBefore = new Date(Date.now() - STALE_PROCESSING_MS);
+
   const pendingEvents = await prisma.instagramWebhookEvent.findMany({
     where: {
-      processingStatus: {
-        in: [WebhookProcessStatus.RECEIVED, WebhookProcessStatus.FAILED],
-      },
       retryCount: { lt: 5 },
+      OR: [
+        {
+          processingStatus: {
+            in: [WebhookProcessStatus.RECEIVED, WebhookProcessStatus.FAILED],
+          },
+        },
+        {
+          processingStatus: WebhookProcessStatus.PROCESSING,
+          updatedAt: { lt: staleBefore },
+        },
+      ],
     },
     take: batchSize,
     orderBy: { receivedAt: "asc" },
@@ -51,11 +69,31 @@ export async function processPendingWebhookEvents(options?: {
 
   for (const event of pendingEvents) {
     try {
-      // Mark as PROCESSING
-      await prisma.instagramWebhookEvent.update({
-        where: { id: event.id },
+      // Atomically claim the event so the webhook request and the cron sweep
+      // can never process the same event twice.
+      const claim = await prisma.instagramWebhookEvent.updateMany({
+        where: {
+          id: event.id,
+          OR: [
+            {
+              processingStatus: {
+                in: [WebhookProcessStatus.RECEIVED, WebhookProcessStatus.FAILED],
+              },
+            },
+            {
+              processingStatus: WebhookProcessStatus.PROCESSING,
+              updatedAt: { lt: staleBefore },
+            },
+          ],
+        },
         data: { processingStatus: WebhookProcessStatus.PROCESSING },
       });
+      if (claim.count === 0) {
+        continue; // another worker owns it
+      }
+
+      let handledAny = false;
+      let ignoredReason: string | null = null;
 
       const payload = event.metadata as unknown as NormalizedWebhookEntry;
       if (!payload?.entry || !Array.isArray(payload.entry)) {
@@ -93,16 +131,10 @@ export async function processPendingWebhookEvents(options?: {
 
           if (!account) {
             // Cannot associate without active connected account
-            await prisma.instagramWebhookEvent.update({
-              where: { id: event.id },
-              data: {
-                processingStatus: WebhookProcessStatus.IGNORED,
-                errorMessage: `No active connected Instagram account found for recipient: ${recipientId}`,
-              },
-            });
-            skippedCount++;
+            ignoredReason = `No active connected Instagram account found for recipient: ${recipientId}`;
             continue;
           }
+          handledAny = true;
 
           // Handle message delivery/read receipts
           if (msgItem.delivery || msgItem.read) {
@@ -140,42 +172,43 @@ export async function processPendingWebhookEvents(options?: {
               else messageType = MessageType.OTHER;
             }
 
-            // Database transaction to upsert conversation and insert message safely
-            await prisma.$transaction(async (tx) => {
-              // 1. Upsert Conversation for participant
-              const conversation = await tx.conversation.upsert({
-                where: {
-                  tenantId_instagramAccountId_participantId: {
+            // Skip duplicates BEFORE touching the conversation, so a retried event
+            // never double-counts unread messages or re-opens a resolved thread.
+            const alreadyStored = await prisma.message.findFirst({
+              where: { tenantId: account.tenantId, externalMessageId: externalMid },
+              select: { id: true },
+            });
+            if (alreadyStored) {
+              continue;
+            }
+
+            let createdInbound: { conversationId: string; messageId: string } | null = null;
+            try {
+              createdInbound = await prisma.$transaction(async (tx) => {
+                const conversation = await tx.conversation.upsert({
+                  where: {
+                    tenantId_instagramAccountId_participantId: {
+                      tenantId: account.tenantId,
+                      instagramAccountId: account.id,
+                      participantId: senderId,
+                    },
+                  },
+                  update: {
+                    lastMessageAt: timestamp,
+                    status: ConversationStatus.OPEN,
+                    unreadCount: { increment: 1 },
+                  },
+                  create: {
                     tenantId: account.tenantId,
                     instagramAccountId: account.id,
                     participantId: senderId,
+                    status: ConversationStatus.OPEN,
+                    lastMessageAt: timestamp,
+                    unreadCount: 1,
                   },
-                },
-                update: {
-                  lastMessageAt: timestamp,
-                  status: ConversationStatus.OPEN,
-                  unreadCount: { increment: 1 },
-                },
-                create: {
-                  tenantId: account.tenantId,
-                  instagramAccountId: account.id,
-                  participantId: senderId,
-                  status: ConversationStatus.OPEN,
-                  lastMessageAt: timestamp,
-                  unreadCount: 1,
-                },
-              });
+                });
 
-              // 2. Insert Message if not already persisted
-              const existingMsg = await tx.message.findFirst({
-                where: {
-                  tenantId: account.tenantId,
-                  externalMessageId: externalMid,
-                },
-              });
-
-              if (!existingMsg) {
-                await tx.message.create({
+                const inserted = await tx.message.create({
                   data: {
                     tenantId: account.tenantId,
                     conversationId: conversation.id,
@@ -190,13 +223,40 @@ export async function processPendingWebhookEvents(options?: {
                     deliveryStatus: MessageDeliveryStatus.SENT,
                   },
                 });
-              }
-            });
+                return { conversationId: conversation.id, messageId: inserted.id };
+              });
+            } catch (txErr) {
+              // Concurrent worker inserted the same mid first: the unique constraint
+              // rolled our transaction back (including the unread increment). Safe to skip.
+              if (!isUniqueViolation(txErr)) throw txErr;
+            }
+
+            if (createdInbound) {
+              await enqueueAutoReplyJob({
+                tenantId: account.tenantId,
+                conversationId: createdInbound.conversationId,
+                inboundMessageId: createdInbound.messageId,
+              }).catch((enqueueErr) => {
+                console.error("Failed to enqueue AI auto-reply job:", enqueueErr);
+              });
+            }
           }
         }
       }
 
-      // Mark event as PROCESSED
+      if (!handledAny && ignoredReason) {
+        await prisma.instagramWebhookEvent.update({
+          where: { id: event.id },
+          data: {
+            processingStatus: WebhookProcessStatus.IGNORED,
+            errorMessage: ignoredReason,
+            processedAt: new Date(),
+          },
+        });
+        skippedCount++;
+        continue;
+      }
+
       await prisma.instagramWebhookEvent.update({
         where: { id: event.id },
         data: {
@@ -207,14 +267,18 @@ export async function processPendingWebhookEvents(options?: {
       processedCount++;
     } catch (err) {
       failedCount++;
-      await prisma.instagramWebhookEvent.update({
-        where: { id: event.id },
-        data: {
-          processingStatus: WebhookProcessStatus.FAILED,
-          retryCount: { increment: 1 },
-          errorMessage: (err as Error).message || "Unknown error",
-        },
-      });
+      await prisma.instagramWebhookEvent
+        .update({
+          where: { id: event.id },
+          data: {
+            processingStatus: WebhookProcessStatus.FAILED,
+            retryCount: { increment: 1 },
+            errorMessage: ((err as Error).message || "Unknown error").slice(0, 1000),
+          },
+        })
+        .catch((updateErr) => {
+          console.error("Failed to record webhook failure:", updateErr);
+        });
     }
   }
 

@@ -59,6 +59,7 @@ model Tenant {
   // AI Engine Relations
   aiSettings             WorkspaceAISettings?
   aiUsageLogs            AIUsageLog[]
+  aiAutoReplyJobs        AIAutoReplyJob[]
 
   // Knowledge Base & RAG Relations
   knowledgeDocuments     KnowledgeDocument[]
@@ -814,6 +815,8 @@ model Conversation {
   isAiEnabled          Boolean                 @default(true) // AI conversation handling enabled / paused
   detectedLanguage     String?                 @default("en") // Detected customer language code (e.g. en, hi, ta, te)
   languageConfidence   Float?                  @default(1.0)
+  pendingAiDraft       Json?                   // Latest AI draft awaiting human approval
+  lastAutoReplyError   String?                 @db.Text
   createdAt            DateTime                @default(now())
   updatedAt            DateTime                @updatedAt
 
@@ -826,6 +829,7 @@ model Conversation {
   assignments          ConversationAssignment[]
   activities           ConversationActivity[]
   aiUsageLogs          AIUsageLog[]
+  aiAutoReplyJobs      AIAutoReplyJob[]
   cart                 ConversationCart?
 
   // Indexes and Constraints
@@ -1051,6 +1055,9 @@ model WorkspaceAISettings {
   customInstructions    String?   @db.Text
   autoReplyEnabled      Boolean   @default(false)
   requireHumanApproval  Boolean   @default(true)
+  planTier              String    @default("STARTER") // STARTER | GROWTH | PRO | BUSINESS
+  monthlyReplyLimit     Int?      // Optional custom override; defaults from planTier
+  debounceMs            Int       @default(2500) // Message batching debounce window (ms)
   allowedResponseTypes  String[]  @default(["TEXT_REPLY", "CLARIFICATION", "TOOL_REQUEST", "HUMAN_HANDOFF", "NO_REPLY"])
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
@@ -1066,6 +1073,8 @@ model AIUsageLog {
   id               String          @id @default(uuid())
   tenantId         String
   conversationId   String?
+  inboundMessageId String?
+  aiJobId          String?
   provider         String          @default("gemini")
   model            String
   status           AIRequestStatus @default(SUCCESS)
@@ -1074,6 +1083,8 @@ model AIUsageLog {
   promptTokens     Int             @default(0)
   completionTokens Int             @default(0)
   totalTokens      Int             @default(0)
+  estimatedCostUsd Float           @default(0)
+  isCompletedReply Boolean         @default(false)
   durationMs       Int             @default(0)
   errorMessage     String?         @db.Text
   metadata         Json?           @default("{}")
@@ -1086,9 +1097,51 @@ model AIUsageLog {
   // Indexes and Constraints
   @@index([tenantId])
   @@index([conversationId])
+  @@index([inboundMessageId])
   @@index([tenantId, createdAt])
   @@index([tenantId, status])
+  @@index([tenantId, isCompletedReply, createdAt])
   @@map("ai_usage_logs")
+}
+
+enum AIJobStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  APPROVAL_DRAFT
+  CANCELLED
+  QUOTA_EXCEEDED
+  FAILED
+}
+
+model AIAutoReplyJob {
+  id                String      @id @default(uuid())
+  tenantId          String
+  conversationId    String
+  triggerMessageId  String
+  messageIds        String[]    @default([])
+  status            AIJobStatus @default(PENDING)
+  scheduledFor      DateTime    @default(now())
+  attempts          Int         @default(0)
+  maxAttempts       Int         @default(3)
+  nextRetryAt       DateTime?
+  idempotencyKey    String      @unique
+  outboundMessageId String?
+  draftText         String?     @db.Text
+  errorCategory     String?
+  lastError         String?     @db.Text
+  lockedAt          DateTime?
+  completedAt       DateTime?
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  tenant       Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([status, scheduledFor])
+  @@index([tenantId, conversationId, status])
+  @@index([tenantId, createdAt])
+  @@map("ai_auto_reply_jobs")
 }
 
 // ==========================================

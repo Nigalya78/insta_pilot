@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { Package } from "lucide-react-native";
 import { Colors, Spacing, Typography, BorderRadius } from "../theme";
 import { PrimaryButton } from "./PrimaryButton";
 
@@ -14,7 +15,6 @@ interface EmptyStateProps {
 
 export function EmptyState({
   icon,
-  emoji = "📦",
   title,
   description,
   actionTitle,
@@ -23,7 +23,7 @@ export function EmptyState({
   return (
     <View style={styles.container}>
       <View style={styles.iconCircle}>
-        {icon ? icon : <Text style={styles.emoji}>{emoji}</Text>}
+        {icon ? icon : <Package size={28} color={Colors.slate[400]} />}
       </View>
       <Text style={styles.title}>{title}</Text>
       {description ? <Text style={styles.description}>{description}</Text> : null}

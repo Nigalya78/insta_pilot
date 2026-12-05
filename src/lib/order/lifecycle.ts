@@ -176,11 +176,10 @@ export async function transitionOrderStatus(
     }
   }
 
-  // 4. TASK 3: Inventory Reservation Integration
+  // 4. Pre-flight validation (read-only, nothing is mutated yet)
   let committedNotice: string | null = null;
 
   if (targetStatus === OrderStatus.APPROVED) {
-    // Verify no reservations are expired or already released
     for (const link of order.reservationLinks) {
       if (link.reservation.status === ReservationStatus.EXPIRED) {
         throw new ReservationExpiredError(
@@ -193,45 +192,14 @@ export async function transitionOrderStatus(
         );
       }
     }
-
-    // Commit each active reservation
-    for (const link of order.reservationLinks) {
-      if (link.reservation.status === ReservationStatus.RESERVED) {
-        await commitReservation(userId, tenantSlug, link.reservationId, {
-          referenceType: "ORDER",
-          referenceId: order.orderNumber,
-        });
-      }
-    }
-  } else if (targetStatus === OrderStatus.REJECTED) {
-    // Release all active RESERVED reservations
-    for (const link of order.reservationLinks) {
-      if (link.reservation.status === ReservationStatus.RESERVED) {
-        await releaseReservation(userId, tenantSlug, link.reservationId, {
-          reason: `Order rejected: ${options.reason}`,
-        });
-      }
-    }
   } else if (targetStatus === OrderStatus.CANCELLED) {
-    let hasCommitted = false;
-    for (const link of order.reservationLinks) {
-      if (link.reservation.status === ReservationStatus.RESERVED) {
-        await releaseReservation(userId, tenantSlug, link.reservationId, {
-          reason: `Order cancelled: ${options.reason}`,
-        });
-      } else if (link.reservation.status === ReservationStatus.COMMITTED) {
-        hasCommitted = true;
-      }
+    if (order.reservationLinks.some((l) => l.reservation.status === ReservationStatus.COMMITTED)) {
+      committedNotice =
+        "Note: Previously committed inventory remains deducted; requires separate restock/return movement.";
     }
-    if (hasCommitted) {
-      committedNotice = "Note: Previously committed inventory remains deducted; requires separate restock/return movement.";
-    }
-  } else if (targetStatus === OrderStatus.DELIVERED) {
-    // TASK 3: Delivered orders must not automatically modify inventory.
-    // Stock was already committed on approval/shipment.
   }
+  // DELIVERED never modifies inventory: stock was already committed on approval.
 
-  // 5. TASK 6: Concurrency Protection via Conditional Database Transaction
   const auditNote = [
     options.reason ? `Reason: ${options.reason}` : null,
     options.note ?? null,
@@ -240,17 +208,16 @@ export async function transitionOrderStatus(
     committedNotice,
   ].filter(Boolean).join(" | ");
 
-  const updatedOrder = await prisma.$transaction(async (tx) => {
-    // Conditional atomic update
+  // 5. Claim the transition atomically BEFORE touching inventory. Only one concurrent
+  //    caller can win; losers fail here without having moved any stock.
+  const historyId = await prisma.$transaction(async (tx) => {
     const updateResult = await tx.order.updateMany({
       where: {
         id: order.id,
         tenantId: context.tenantId,
-        orderStatus: order.orderStatus, // Concurrency guard: must still be in current status
+        orderStatus: order.orderStatus, // must still be in the status we validated
       },
-      data: {
-        orderStatus: targetStatus,
-      },
+      data: { orderStatus: targetStatus },
     });
 
     if (updateResult.count === 0) {
@@ -259,8 +226,7 @@ export async function transitionOrderStatus(
       );
     }
 
-    // Record OrderStatusHistory
-    await tx.orderStatusHistory.create({
+    const history = await tx.orderStatusHistory.create({
       data: {
         tenantId: context.tenantId,
         orderId: order.id,
@@ -270,16 +236,57 @@ export async function transitionOrderStatus(
         changedBy: userId,
       },
     });
+    return history.id;
+  });
 
-    return tx.order.findUnique({
-      where: { id: order.id },
-      include: {
-        customer: true,
-        items: true,
-        statusHistory: { orderBy: { createdAt: "desc" } },
-        reservationLinks: { include: { reservation: true } },
-      },
-    });
+  // 6. Inventory reservation integration. If it fails, roll the status claim back so the
+  //    order never shows a status that its stock does not reflect.
+  try {
+    if (targetStatus === OrderStatus.APPROVED) {
+      for (const link of order.reservationLinks) {
+        if (link.reservation.status === ReservationStatus.RESERVED) {
+          await commitReservation(userId, tenantSlug, link.reservationId, {
+            referenceType: "ORDER",
+            referenceId: order.orderNumber,
+          });
+        }
+      }
+    } else if (targetStatus === OrderStatus.REJECTED || targetStatus === OrderStatus.CANCELLED) {
+      const label = targetStatus === OrderStatus.REJECTED ? "rejected" : "cancelled";
+      for (const link of order.reservationLinks) {
+        if (link.reservation.status === ReservationStatus.RESERVED) {
+          await releaseReservation(userId, tenantSlug, link.reservationId, {
+            reason: `Order ${label}: ${options.reason}`,
+          });
+        }
+      }
+    }
+  } catch (reservationError) {
+    await prisma
+      .$transaction([
+        prisma.order.updateMany({
+          where: { id: order.id, tenantId: context.tenantId, orderStatus: targetStatus },
+          data: { orderStatus: order.orderStatus },
+        }),
+        prisma.orderStatusHistory.deleteMany({ where: { id: historyId } }),
+      ])
+      .catch((rollbackError) => {
+        console.error(
+          `CRITICAL: failed to roll back order ${order.orderNumber} status after reservation error`,
+          rollbackError
+        );
+      });
+    throw reservationError;
+  }
+
+  const updatedOrder = await prisma.order.findUnique({
+    where: { id: order.id },
+    include: {
+      customer: true,
+      items: true,
+      statusHistory: { orderBy: { createdAt: "desc" } },
+      reservationLinks: { include: { reservation: true } },
+    },
   });
 
   return {

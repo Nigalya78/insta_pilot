@@ -40,6 +40,9 @@ export const WorkspaceAISettingsUpdateSchema = z.object({
   customInstructions: z.string().max(2000).optional().nullable(),
   autoReplyEnabled: z.boolean().optional(),
   requireHumanApproval: z.boolean().optional(),
+  planTier: z.enum(["STARTER", "GROWTH", "PRO", "BUSINESS"]).optional(),
+  monthlyReplyLimit: z.number().int().min(0).max(1000000).optional().nullable(),
+  debounceMs: z.number().int().min(0).max(15000).optional(),
   allowedResponseTypes: z.array(AIResponseTypeEnum).optional(),
 });
 

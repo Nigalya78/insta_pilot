@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet, Pressable } from "react-native";
+import { Package } from "lucide-react-native";
 import { Colors, Spacing, Typography, BorderRadius } from "../theme";
 import { MobileProduct } from "../types";
 
@@ -22,7 +23,7 @@ export function ProductCard({ product, onPress }: ProductCardProps) {
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}
     >
       <View style={styles.imagePlaceholder}>
-        <Text style={styles.imagePlaceholderText}>🛍️</Text>
+        <Package size={24} color={Colors.slate[400]} />
       </View>
 
       <View style={styles.content}>

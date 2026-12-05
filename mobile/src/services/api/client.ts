@@ -108,7 +108,11 @@ export async function apiClient<T>(
 
     clearTimeout(timer);
 
-    if (res.status === 401) {
+    const isAuthEndpoint =
+      endpoint.includes("/api/mobile/auth/login") ||
+      endpoint.includes("/api/mobile/auth/register");
+
+    if (res.status === 401 && !isAuthEndpoint) {
       console.warn(`[API] 401 Unauthorized on ${endpoint}`);
       if (onUnauthorizedCallback) {
         await deleteAuthToken();

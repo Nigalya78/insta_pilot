@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef } from "react";
 import Link from "next/link";
 import { getLanguageEntry } from "@/lib/ai/language/language-registry";
 
@@ -56,8 +56,19 @@ interface CustomerOrder {
   createdAt: string;
 }
 
+interface PendingAiDraft {
+  type?: string;
+  text: string;
+  intent?: string;
+  confidence?: number;
+  handoffReason?: string | null;
+  jobId?: string;
+}
+
 interface ConversationDetail {
   conversation: ConversationItem & {
+    pendingAiDraft?: PendingAiDraft | null;
+    lastAutoReplyError?: string | null;
     customer?: {
       id: string;
       name: string;
@@ -227,63 +238,148 @@ export function InboxClient({ slug }: { slug: string }) {
     };
   }, [slug]);
 
+  // Debounce search so we don't hit the API on every keystroke
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedSearch(searchQuery.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const listInFlight = useRef(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+  const [isOffline, setIsOffline] = useState(false);
+
   const fetchConversations = useCallback(async () => {
+    if (listInFlight.current) return;
+    listInFlight.current = true;
     try {
       const params = new URLSearchParams();
       if (statusFilter !== "ALL") params.set("status", statusFilter);
       if (assignmentFilter === "UNASSIGNED") params.set("unassignedOnly", "true");
       if (assignmentFilter === "MINE") params.set("assignedToMe", "true");
       if (unreadOnly) params.set("unreadOnly", "true");
-      if (searchQuery) params.set("search", searchQuery);
+      if (debouncedSearch) params.set("search", debouncedSearch);
 
       const res = await fetch(`/api/workspaces/${slug}/conversations?${params.toString()}`);
       if (res.ok) {
         const data = await res.json();
         setConversations(data.conversations || []);
+        setLastSyncedAt(new Date());
+        setIsOffline(false);
+      } else {
+        setIsOffline(true);
       }
     } catch (err) {
       console.error("Failed to load conversations:", err);
+      setIsOffline(true);
     } finally {
+      listInFlight.current = false;
       setLoadingList(false);
     }
-  }, [slug, statusFilter, assignmentFilter, unreadOnly, searchQuery]);
+  }, [slug, statusFilter, assignmentFilter, unreadOnly, debouncedSearch]);
 
-  // Initial load and filter change
+  // Refresh the open thread without resetting UI (silent background sync)
+  const selectedIdRef = useRef<string | null>(null);
   useEffect(() => {
-    let ignore = false;
-    async function load() {
-      try {
-        const params = new URLSearchParams();
-        if (statusFilter !== "ALL") params.set("status", statusFilter);
-        if (unreadOnly) params.set("unreadOnly", "true");
-        if (searchQuery) params.set("search", searchQuery);
+    selectedIdRef.current = selectedId;
+  }, [selectedId]);
+  const threadInFlight = useRef(false);
 
-        const res = await fetch(`/api/workspaces/${slug}/conversations?${params.toString()}`);
-        if (res.ok && !ignore) {
-          const data = await res.json();
-          setConversations(data.conversations || []);
+  const refreshThread = useCallback(async () => {
+    const id = selectedIdRef.current;
+    if (!id || threadInFlight.current) return;
+    threadInFlight.current = true;
+    try {
+      const res = await fetch(`/api/workspaces/${slug}/conversations/${id}`);
+      if (!res.ok || selectedIdRef.current !== id) return;
+      const data = await res.json();
+      setDetail((prev) => {
+        if (!prev || prev.conversation.id !== id) return prev;
+        const prevLast = prev.messages[prev.messages.length - 1]?.id;
+        const nextLast = data.messages?.[data.messages.length - 1]?.id;
+        const sameMessages =
+          prev.messages.length === data.messages?.length && prevLast === nextLast;
+        // Keep the same reference when nothing changed to avoid re-render/scroll churn
+        if (sameMessages && prev.conversation.status === data.conversation.status &&
+            prev.conversation.controlMode === data.conversation.controlMode &&
+            prev.conversation.assignedUserId === data.conversation.assignedUserId &&
+            JSON.stringify(prev.conversation.pendingAiDraft ?? null) ===
+              JSON.stringify(data.conversation.pendingAiDraft ?? null) &&
+            (prev.conversation.lastAutoReplyError ?? null) === (data.conversation.lastAutoReplyError ?? null)) {
+          return prev;
         }
-      } catch (err) {
-        console.error("Failed to load conversations:", err);
-      } finally {
-        if (!ignore) {
-          setLoadingList(false);
-        }
+        return data;
+      });
+      // Customer message arrived while the thread is open -> keep it marked as read
+      if (data.conversation?.unreadCount > 0) {
+        fetch(`/api/workspaces/${slug}/conversations/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ markAsRead: true }),
+        }).catch(() => {});
       }
+    } catch {
+      /* transient network error; next tick retries */
+    } finally {
+      threadInFlight.current = false;
     }
-    load();
-    return () => {
-      ignore = true;
-    };
-  }, [slug, statusFilter, assignmentFilter, unreadOnly, searchQuery]);
+  }, [slug]);
 
-  // Polling update every 8 seconds
+  // Initial load and whenever a filter changes
   useEffect(() => {
-    const timer = setInterval(() => {
-      fetchConversations();
-    }, 8000);
-    return () => clearInterval(timer);
+    const t = setTimeout(fetchConversations, 0);
+    return () => clearTimeout(t);
   }, [fetchConversations]);
+
+  // Smart polling: list every 8s, open thread every 4s; paused while the tab is hidden,
+  // and an immediate sync when the tab becomes visible / the network returns.
+  useEffect(() => {
+    const tick = () => {
+      if (document.visibilityState !== "visible") return;
+      fetchConversations();
+      refreshThread();
+    };
+    const listTimer = setInterval(() => {
+      if (document.visibilityState === "visible") fetchConversations();
+    }, 8000);
+    const threadTimer = setInterval(() => {
+      if (document.visibilityState === "visible") refreshThread();
+    }, 4000);
+    const onOnline = () => {
+      setIsOffline(false);
+      tick();
+    };
+    const onOffline = () => setIsOffline(true);
+    document.addEventListener("visibilitychange", tick);
+    window.addEventListener("focus", tick);
+    window.addEventListener("online", onOnline);
+    window.addEventListener("offline", onOffline);
+    return () => {
+      clearInterval(listTimer);
+      clearInterval(threadTimer);
+      document.removeEventListener("visibilitychange", tick);
+      window.removeEventListener("focus", tick);
+      window.removeEventListener("online", onOnline);
+      window.removeEventListener("offline", onOffline);
+    };
+  }, [fetchConversations, refreshThread]);
+
+  // Auto-scroll to newest message when switching threads or when new messages arrive
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+  const lastMessageIdRef = useRef<string | null>(null);
+  const lastThreadIdRef = useRef<string | null>(null);
+  useEffect(() => {
+    const el = messagesContainerRef.current;
+    if (!el || !detail) return;
+    const lastId = detail.messages[detail.messages.length - 1]?.id ?? null;
+    const threadChanged = lastThreadIdRef.current !== detail.conversation.id;
+    const nearBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 160;
+    if (threadChanged || (lastId !== lastMessageIdRef.current && nearBottom)) {
+      el.scrollTop = el.scrollHeight;
+    }
+    lastThreadIdRef.current = detail.conversation.id;
+    lastMessageIdRef.current = lastId;
+  }, [detail]);
 
   const loadConversation = async (id: string) => {
     setSelectedId(id);
@@ -406,11 +502,11 @@ export function InboxClient({ slug }: { slug: string }) {
       } else if (data.response) {
         const resp = data.response;
         if (resp.responseType === "HUMAN_HANDOFF") {
-          setAiNotice(`🤖 AI recommends Human Handoff: ${resp.handoffReason || "Customer needs manual assistance"}`);
+          setAiNotice(`AI recommends Human Handoff: ${resp.handoffReason || "Customer needs manual assistance"}`);
         } else if (resp.text) {
           setReplyText(resp.text);
           if (resp.responseType === "CLARIFICATION" && resp.clarificationFields?.length > 0) {
-            setAiNotice(`💡 AI drafted clarification for: ${resp.clarificationFields.join(", ")}`);
+            setAiNotice(`AI drafted clarification for: ${resp.clarificationFields.join(", ")}`);
           }
         }
       }
@@ -492,16 +588,23 @@ export function InboxClient({ slug }: { slug: string }) {
   };
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] flex-col bg-slate-50 dark:bg-slate-900">
+    <div className="flex h-[calc(100vh-4rem)] flex-col bg-[var(--ip-bg-secondary)] dark:bg-[var(--ip-bg-secondary)]">
       {/* Top action bar */}
-      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-6 py-3 dark:border-slate-800 dark:bg-slate-950">
+      <div className="flex items-center justify-between border-b border-[var(--ip-border)] bg-[var(--ip-surface)] px-3 sm:px-6 py-3 dark:border-[var(--ip-border)] dark:bg-[var(--ip-surface)]">
         <div className="flex items-center gap-3">
-          <span className="text-xl">💬</span>
-          <h1 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          <svg className="w-5 h-5 text-[#833AB4]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg>
+          <h1 className="text-lg font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
             Instagram Inbox
           </h1>
-          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+          <span className="rounded-full bg-[var(--ip-bg-secondary)] px-2 py-0.5 text-xs font-medium text-[var(--ip-text-secondary)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text-secondary)]">
             {conversations.length} active threads
+          </span>
+          <span
+            className={`hidden sm:inline-flex items-center gap-1.5 text-[11px] ${isOffline ? "text-rose-600" : "text-[var(--ip-text-muted)]"}`}
+            title={lastSyncedAt ? `Last synced ${lastSyncedAt.toLocaleTimeString()}` : undefined}
+          >
+            <span className={`h-1.5 w-1.5 rounded-full ${isOffline ? "bg-rose-500" : "bg-emerald-500 animate-pulse"}`} />
+            {isOffline ? "Offline – retrying…" : "Live"}
           </span>
         </div>
         <div className="flex items-center gap-3">
@@ -509,14 +612,14 @@ export function InboxClient({ slug }: { slug: string }) {
             onClick={() => {
               fetchConversations();
             }}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-750 dark:bg-slate-900 dark:text-slate-200"
+            className="flex items-center gap-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] dark:border-slate-750 dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
           >
-            <span>🔄</span>
+            <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
             Refresh
           </button>
           <Link
             href={`/dashboard/settings/instagram`}
-            className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-750 dark:bg-slate-900 dark:text-slate-200"
+            className="flex items-center gap-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] px-3 py-1.5 text-xs font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] dark:border-slate-750 dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
           >
             Accounts
           </Link>
@@ -524,7 +627,9 @@ export function InboxClient({ slug }: { slug: string }) {
             href={`/dashboard/settings/ai`}
             className="flex items-center gap-1.5 rounded-lg border border-purple-200 bg-purple-50 px-3 py-1.5 text-xs font-medium text-purple-700 hover:bg-purple-100 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-300"
           >
-            <span>🇮🇳</span>
+            <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129" />
+            </svg>
             AI & Languages
           </Link>
         </div>
@@ -533,17 +638,17 @@ export function InboxClient({ slug }: { slug: string }) {
       {/* Main 3-panel layout */}
       <div className="flex flex-1 overflow-hidden">
         {/* Left Panel: Conversation List */}
-        <div className="flex w-full flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-950 sm:w-80 md:w-96">
+        <div className={`${selectedId ? "hidden md:flex" : "flex"} w-full flex-col border-r border-[var(--ip-border)] bg-[var(--ip-surface)] dark:border-[var(--ip-border)] dark:bg-[var(--ip-surface)] md:w-80 lg:w-96 md:shrink-0`}>
           {/* Search & Filters */}
-          <div className="border-b border-slate-200 p-3 space-y-2 dark:border-slate-800">
+          <div className="border-b border-[var(--ip-border)] p-3 space-y-2 dark:border-[var(--ip-border)]">
             <div className="relative">
-              <span className="absolute left-2.5 top-2 text-xs text-slate-400">🔍</span>
+              <svg className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[var(--ip-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
               <input
                 type="text"
                 placeholder="Search username or participant..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full rounded-md border border-slate-200 bg-slate-50 pl-8 pr-3 py-1.5 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100"
+                className="w-full rounded-md border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] pl-8 pr-3 py-1.5 text-xs text-[var(--ip-text)] focus:border-[#833AB4] focus:outline-none dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
               />
             </div>
             <div className="flex items-center justify-between text-xs pt-1">
@@ -558,8 +663,8 @@ export function InboxClient({ slug }: { slug: string }) {
                     onClick={() => setAssignmentFilter(af.id)}
                     className={`rounded px-1.5 py-0.5 text-[10px] font-semibold transition-colors ${
                       assignmentFilter === af.id
-                        ? "bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900"
-                        : "text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-850"
+                        ? "bg-slate-800 text-white dark:bg-[var(--ip-border)] dark:text-[var(--ip-text)]"
+                        : "text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] dark:hover:bg-slate-850"
                     }`}
                   >
                     {af.label}
@@ -575,20 +680,20 @@ export function InboxClient({ slug }: { slug: string }) {
                     onClick={() => setStatusFilter(st)}
                     className={`rounded px-2 py-0.5 font-medium transition-colors ${
                       statusFilter === st
-                        ? "bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300"
-                        : "text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                        ? "bg-[var(--ip-lavender)] text-[#833AB4] dark:bg-indigo-950 dark:text-indigo-300"
+                        : "text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text-muted)] dark:hover:bg-[var(--ip-bg-secondary)]"
                     }`}
                   >
                     {st}
                   </button>
                 ))}
               </div>
-              <label className="flex items-center gap-1 text-slate-600 dark:text-slate-400 cursor-pointer">
+              <label className="flex items-center gap-1 text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-muted)] cursor-pointer">
                 <input
                   type="checkbox"
                   checked={unreadOnly}
                   onChange={(e) => setUnreadOnly(e.target.checked)}
-                  className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                  className="rounded border-[var(--ip-border)] text-[#833AB4] focus:ring-[#833AB4]/20"
                 />
                 Unread
               </label>
@@ -596,12 +701,12 @@ export function InboxClient({ slug }: { slug: string }) {
           </div>
 
           {/* List items */}
-          <div className="flex-1 overflow-y-auto divide-y divide-slate-100 dark:divide-slate-850">
+          <div className="flex-1 overflow-y-auto divide-y divide-[var(--ip-divider)] dark:divide-[var(--ip-divider)]">
             {loadingList ? (
-              <div className="p-4 text-center text-xs text-slate-500">Loading inbox...</div>
+              <div className="p-4 text-center text-xs text-[var(--ip-text-secondary)]">Loading inbox...</div>
             ) : conversations.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500">
-                <div className="mx-auto mb-2 text-2xl">💬</div>
+              <div className="p-8 text-center text-xs text-[var(--ip-text-secondary)]">
+                <div className="mx-auto mb-2 w-9 h-9 rounded-full bg-[var(--ip-lavender)] text-[#833AB4] flex items-center justify-center"><svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}><path strokeLinecap="round" strokeLinejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z" /></svg></div>
                 No conversations found.
               </div>
             ) : (
@@ -614,32 +719,32 @@ export function InboxClient({ slug }: { slug: string }) {
                   <button
                     key={c.id}
                     onClick={() => loadConversation(c.id)}
-                    className={`w-full text-left p-3.5 transition-colors flex items-start gap-3 hover:bg-slate-50 dark:hover:bg-slate-900 ${
+                    className={`w-full text-left p-3.5 transition-colors flex items-start gap-3 hover:bg-[var(--ip-bg-secondary)] ${
                       isSelected
-                        ? "bg-indigo-50/60 dark:bg-indigo-950/40 border-l-4 border-indigo-600"
+                        ? "bg-[var(--ip-lavender)] border-l-4 border-[#833AB4]"
                         : ""
                     }`}
                   >
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-900/50 dark:text-indigo-300 font-bold text-xs">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--ip-lavender)] text-[#833AB4] dark:text-[#D8B4FE] font-bold text-xs">
                       {displayName.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <span className="truncate font-semibold text-xs text-slate-900 dark:text-slate-100">
+                        <span className="truncate font-semibold text-xs text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                           {displayName}
                         </span>
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[var(--ip-text-muted)]">
                           {new Date(c.lastMessageAt).toLocaleTimeString([], {
                             hour: "2-digit",
                             minute: "2-digit",
                           })}
                         </span>
                       </div>
-                      <p className="truncate text-xs text-slate-500 mt-0.5">
+                      <p className="truncate text-xs text-[var(--ip-text-secondary)] mt-0.5">
                         {c.lastMessage?.content || "Attachment or media"}
                       </p>
                       <div className="flex items-center gap-1.5 mt-1.5">
-                        <span className="text-[10px] text-slate-400 truncate">
+                        <span className="text-[10px] text-[var(--ip-text-muted)] truncate">
                           @{c.instagramAccount.username}
                         </span>
                         {c.detectedLanguage && (
@@ -648,7 +753,7 @@ export function InboxClient({ slug }: { slug: string }) {
                           </span>
                         )}
                         {c.unreadCount > 0 && (
-                          <span className="ml-auto rounded-full bg-indigo-600 px-1.5 py-0.2 text-[10px] font-bold text-white">
+                          <span className="ml-auto rounded-full bg-[#E1306C] px-1.5 py-0.2 text-[10px] font-bold text-white">
                             {c.unreadCount}
                           </span>
                         )}
@@ -662,14 +767,24 @@ export function InboxClient({ slug }: { slug: string }) {
         </div>
 
         {/* Middle Panel: Active Conversation Thread */}
-        <div className="flex flex-1 flex-col border-r border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+        <div className={`${selectedId ? "flex" : "hidden md:flex"} min-w-0 flex-1 flex-col border-r border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]`}>
           {selectedId && detail ? (
             <>
               {/* Header */}
-              <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3 dark:border-slate-800 dark:bg-slate-950">
-                <div>
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--ip-border)] bg-[var(--ip-surface)] px-3 py-3 sm:px-5 dark:border-[var(--ip-border)] dark:bg-[var(--ip-surface)]">
+                <button
+                  onClick={() => {
+                    setSelectedId(null);
+                    setDetail(null);
+                  }}
+                  aria-label="Back to conversations"
+                  className="md:hidden rounded border border-[var(--ip-border)] px-2 py-1 text-xs font-medium text-[var(--ip-text-secondary)]"
+                >
+                  ← Back
+                </button>
+                <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <h2 className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                    <h2 className="font-semibold text-sm text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                       {detail.conversation.participantUsername ||
                         detail.conversation.participantName ||
                         `User ${detail.conversation.participantId}`}
@@ -685,15 +800,22 @@ export function InboxClient({ slug }: { slug: string }) {
                       }`}
                     >
                       {detail.conversation.controlMode === "AI_ACTIVE"
-                        ? "🤖 AI Active"
+                        ? "AI Active"
                         : detail.conversation.controlMode === "HUMAN_ACTIVE"
-                        ? "👤 Human Active"
-                        : "⏸️ Paused"}
+                        ? "Human Active"
+                        : (
+                          <span className="inline-flex items-center gap-1">
+                            <svg className="h-2.5 w-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M10 9v6m4-6v6" />
+                            </svg>
+                            Paused
+                          </span>
+                        )}
                     </span>
                     {/* Detected Customer Language Badge */}
                     {detail.conversation.detectedLanguage && (
                       <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 border border-blue-200 dark:bg-blue-950 dark:text-blue-300 dark:border-blue-800 flex items-center gap-1">
-                        <span>🌐</span>
+                        
                         <span>
                           {getLanguageEntry(detail.conversation.detectedLanguage)?.name ||
                             detail.conversation.detectedLanguage.toUpperCase()}{" "}
@@ -708,9 +830,9 @@ export function InboxClient({ slug }: { slug: string }) {
                       </span>
                     )}
                   </div>
-                  <p className="text-[11px] text-slate-500">
+                  <p className="text-[11px] text-[var(--ip-text-secondary)]">
                     Via @{detail.conversation.instagramAccount.username} • Assigned:{" "}
-                    <span className="font-medium text-slate-700 dark:text-slate-300">
+                    <span className="font-medium text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                       {detail.conversation.assignedUser?.name || "Unassigned"}
                     </span>
                   </p>
@@ -721,7 +843,7 @@ export function InboxClient({ slug }: { slug: string }) {
                   {detail.conversation.controlMode === "AI_ACTIVE" ? (
                     <button
                       onClick={handleTakeover}
-                      className="rounded bg-indigo-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-indigo-700"
+                      className="rounded bg-[#833AB4] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#712F9D]"
                     >
                       Takeover
                     </button>
@@ -742,7 +864,7 @@ export function InboxClient({ slug }: { slug: string }) {
                         e.target.value as "AI_ACTIVE" | "HUMAN_ACTIVE" | "PAUSED"
                       )
                     }
-                    className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                    className="rounded border border-[var(--ip-border)] bg-[var(--ip-surface)] px-2 py-1 text-xs text-[var(--ip-text-secondary)] dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text-secondary)]"
                   >
                     <option value="AI_ACTIVE">AI_ACTIVE</option>
                     <option value="HUMAN_ACTIVE">HUMAN_ACTIVE</option>
@@ -753,7 +875,7 @@ export function InboxClient({ slug }: { slug: string }) {
                   <select
                     value={detail.conversation.status}
                     onChange={(e) => handleStatusChange(e.target.value)}
-                    className="rounded border border-slate-200 bg-white px-2 py-1 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                    className="rounded border border-[var(--ip-border)] bg-[var(--ip-surface)] px-2 py-1 text-xs text-[var(--ip-text-secondary)] dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text-secondary)]"
                   >
                     <option value="OPEN">OPEN</option>
                     <option value="PENDING">PENDING</option>
@@ -770,13 +892,70 @@ export function InboxClient({ slug }: { slug: string }) {
                 detail.conversation.languageConfidence < 0.75 && (
                   <div className="bg-amber-50 px-5 py-2 border-b border-amber-200 text-xs text-amber-800 dark:bg-amber-950/40 dark:border-amber-900 dark:text-amber-300 flex items-center justify-between">
                     <span>
-                      ⚠️ <strong>Human Takeover Active:</strong> AI handed over this conversation for manual assistance due to language dialect or confidence requirements.
+                      <strong>Human Takeover Active:</strong> AI handed over this conversation for manual assistance due to language dialect or confidence requirements.
                     </span>
                   </div>
                 )}
 
+              {/* Last Auto-Reply Error Banner */}
+              {detail.conversation.lastAutoReplyError && (
+                <div className="bg-rose-50 px-5 py-2 border-b border-rose-200 text-xs text-rose-800 dark:bg-rose-950/40 dark:border-rose-900 dark:text-rose-300">
+                  <strong>Auto-Reply Notice:</strong> {detail.conversation.lastAutoReplyError}
+                </div>
+              )}
+
+              {/* Pending AI Approval Draft Banner */}
+              {detail.conversation.pendingAiDraft?.text && (
+                <div className="bg-[var(--ip-lavender)] px-5 py-3 border-b border-[#833AB4]/25 text-xs text-indigo-900 dark:bg-indigo-950/40 dark:border-indigo-900 dark:text-indigo-200 flex items-center justify-between gap-4">
+                  <div className="flex-1 min-w-0">
+                    <div className="font-semibold mb-0.5">
+                      AI Draft Awaiting Approval ({detail.conversation.pendingAiDraft.type || "REPLY"})
+                    </div>
+                    <p className="text-indigo-800 dark:text-indigo-300 line-clamp-2">
+                      {detail.conversation.pendingAiDraft.text}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      onClick={async () => {
+                        const draft = detail.conversation.pendingAiDraft;
+                        if (!draft?.text) return;
+                        const res = await fetch(
+                          `/api/workspaces/${slug}/conversations/${detail.conversation.id}/ai-draft`,
+                          {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({ text: draft.text, aiJobId: draft.jobId }),
+                          }
+                        );
+                        if (res.ok) {
+                          loadConversation(detail.conversation.id);
+                        }
+                      }}
+                      className="rounded-lg bg-[#833AB4] px-3 py-1.5 text-[11px] font-semibold text-white hover:bg-[#712F9D]"
+                    >
+                      Approve &amp; Send
+                    </button>
+                    <button
+                      onClick={async () => {
+                        const res = await fetch(
+                          `/api/workspaces/${slug}/conversations/${detail.conversation.id}/ai-draft`,
+                          { method: "DELETE" }
+                        );
+                        if (res.ok) {
+                          loadConversation(detail.conversation.id);
+                        }
+                      }}
+                      className="rounded-lg border border-indigo-300 px-2.5 py-1.5 text-[11px] font-medium text-[#833AB4] hover:bg-indigo-100 dark:border-indigo-700 dark:text-indigo-300"
+                    >
+                      Dismiss
+                    </button>
+                  </div>
+                </div>
+              )}
+
               {/* Message History */}
-              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+              <div ref={messagesContainerRef} className="flex-1 overflow-y-auto p-4 space-y-3">
                 {detail.messages.map((m) => {
                   const isOutbound = m.direction === "OUTBOUND";
                   return (
@@ -785,21 +964,21 @@ export function InboxClient({ slug }: { slug: string }) {
                       className={`flex ${isOutbound ? "justify-end" : "justify-start"}`}
                     >
                       <div
-                        className={`max-w-[70%] rounded-2xl px-4 py-2.5 text-xs shadow-sm ${
+                        className={`max-w-[85%] sm:max-w-[70%] rounded-2xl px-4 py-2.5 text-xs shadow-sm ${
                           isOutbound
-                            ? "bg-indigo-600 text-white rounded-br-none"
-                            : "bg-white text-slate-800 border border-slate-200 rounded-bl-none dark:bg-slate-800 dark:border-slate-700 dark:text-slate-200"
+                            ? "bg-[#833AB4] text-white rounded-br-none"
+                            : "bg-[var(--ip-surface)] text-[var(--ip-text)] border border-[var(--ip-border)] rounded-bl-none dark:bg-[var(--ip-bg-secondary)] dark:border-[var(--ip-border)] dark:text-[var(--ip-text)]"
                         }`}
                       >
                         <p className="whitespace-pre-wrap">{m.content}</p>
 
                         {/* Translation view for inbound customer messages */}
                         {!isOutbound && m.content && (
-                          <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-700/60 flex flex-col gap-1">
+                          <div className="mt-1.5 pt-1.5 border-t border-[var(--ip-divider)] dark:border-[var(--ip-border)]/60 flex flex-col gap-1">
                             {translatedMessages[m.id]?.translatedText ? (
-                              <div className="text-[11px] text-indigo-900 bg-indigo-50/70 dark:bg-indigo-950/40 dark:text-indigo-200 p-1.5 rounded">
-                                <div className="flex items-center justify-between text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold mb-0.5">
-                                  <span>🌐 Translated ({translatedMessages[m.id].targetLang})</span>
+                              <div className="text-[11px] text-indigo-900 bg-[var(--ip-lavender)]/70 dark:bg-indigo-950/40 dark:text-indigo-200 p-1.5 rounded">
+                                <div className="flex items-center justify-between text-[10px] text-[#833AB4] dark:text-indigo-400 font-semibold mb-0.5">
+                                  <span>Translated ({translatedMessages[m.id].targetLang})</span>
                                   <button
                                     onClick={() => handleTranslateMessage(m.id, m.content!)}
                                     className="hover:underline text-[9px]"
@@ -813,9 +992,9 @@ export function InboxClient({ slug }: { slug: string }) {
                               <button
                                 onClick={() => handleTranslateMessage(m.id, m.content!)}
                                 disabled={translatedMessages[m.id]?.isTranslating}
-                                className="self-start text-[10px] font-medium text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center gap-1 disabled:opacity-50"
+                                className="self-start text-[10px] font-medium text-[#833AB4] hover:text-indigo-800 dark:text-indigo-400 dark:hover:text-indigo-300 flex items-center gap-1 disabled:opacity-50"
                               >
-                                <span>🌐</span>
+                                
                                 <span>
                                   {translatedMessages[m.id]?.isTranslating ? "Translating..." : "Translate"}
                                 </span>
@@ -826,7 +1005,7 @@ export function InboxClient({ slug }: { slug: string }) {
 
                         <span
                           className={`mt-1 block text-[10px] ${
-                            isOutbound ? "text-indigo-200 text-right" : "text-slate-400"
+                            isOutbound ? "text-indigo-200 text-right" : "text-[var(--ip-text-muted)]"
                           }`}
                         >
                           {new Date(m.createdAt).toLocaleTimeString([], {
@@ -841,7 +1020,7 @@ export function InboxClient({ slug }: { slug: string }) {
               </div>
 
               {/* Outbound Message Composer */}
-              <div className="border-t border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-950">
+              <div className="border-t border-[var(--ip-border)] bg-[var(--ip-surface)] p-3 dark:border-[var(--ip-border)] dark:bg-[var(--ip-surface)]">
                 {/* AI Notification Banner */}
                 {aiNotice && (
                   <div className="mb-2 flex items-center justify-between rounded bg-purple-50 p-2 text-xs text-purple-700 dark:bg-purple-950/40 dark:text-purple-300">
@@ -850,19 +1029,19 @@ export function InboxClient({ slug }: { slug: string }) {
                       onClick={() => setAiNotice(null)}
                       className="ml-2 text-purple-500 hover:text-purple-700 text-xs font-bold"
                     >
-                      ✕
+                      ×
                     </button>
                   </div>
                 )}
 
                 {sendError && (
                   <div className="mb-2 rounded bg-rose-50 p-2 text-xs text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
-                    ⚠️ {sendError}
+                    {sendError}
                   </div>
                 )}
 
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-[11px] text-slate-400">
+                  <span className="text-[11px] text-[var(--ip-text-muted)]">
                     Draft reply or use AI suggestion for review
                   </span>
                   <div className="flex items-center gap-2">
@@ -872,7 +1051,7 @@ export function InboxClient({ slug }: { slug: string }) {
                       disabled={isTranslatingDraft || isSending || !replyText.trim()}
                       className="flex items-center gap-1 rounded-md border border-sky-200 bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 hover:bg-sky-100 disabled:opacity-50 dark:border-sky-800 dark:bg-sky-950 dark:text-sky-300"
                     >
-                      <span>{isTranslatingDraft ? "⏳ Translating..." : "🌐 Translate to Customer Lang"}</span>
+                      <span>{isTranslatingDraft ? "Translating..." : "Translate to Customer Lang"}</span>
                     </button>
                     <button
                       type="button"
@@ -880,7 +1059,7 @@ export function InboxClient({ slug }: { slug: string }) {
                       disabled={isGeneratingAi || isSending}
                       className="flex items-center gap-1.5 rounded-md border border-purple-200 bg-purple-50 px-2.5 py-1 text-xs font-semibold text-purple-700 hover:bg-purple-100 disabled:opacity-50 dark:border-purple-800 dark:bg-purple-950 dark:text-purple-300"
                     >
-                      <span>{isGeneratingAi ? "⏳ Thinking..." : "✨ AI Suggest"}</span>
+                      <span>{isGeneratingAi ? "Thinking..." : "AI Suggest"}</span>
                     </button>
                   </div>
                 </div>
@@ -889,7 +1068,7 @@ export function InboxClient({ slug }: { slug: string }) {
                 {translatedDraft && (
                   <div className="mb-2 rounded-lg border border-sky-200 bg-sky-50/80 p-2.5 dark:border-sky-900 dark:bg-sky-950/40 text-xs">
                     <div className="flex items-center justify-between font-semibold text-sky-900 dark:text-sky-300 mb-1">
-                      <span>🌐 Translated Draft Preview ({detail.conversation.detectedLanguage || "en"}):</span>
+                      <span>Translated Draft Preview ({detail.conversation.detectedLanguage || "en"}):</span>
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
@@ -904,14 +1083,14 @@ export function InboxClient({ slug }: { slug: string }) {
                         <button
                           type="button"
                           onClick={() => setTranslatedDraft(null)}
-                          className="text-slate-400 hover:text-slate-600 text-[10px]"
+                          className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] text-[10px]"
                         >
-                          ✕
+                          ×
                         </button>
                       </div>
                     </div>
-                    <p className="whitespace-pre-wrap text-slate-800 dark:text-slate-200 text-xs">{translatedDraft}</p>
-                    <span className="block mt-1 text-[10px] text-slate-500">
+                    <p className="whitespace-pre-wrap text-[var(--ip-text)] dark:text-[var(--ip-text)] text-xs">{translatedDraft}</p>
+                    <span className="block mt-1 text-[10px] text-[var(--ip-text-secondary)]">
                       Product names, SKUs, and prices are preserved intact.
                     </span>
                   </div>
@@ -925,12 +1104,12 @@ export function InboxClient({ slug }: { slug: string }) {
                     onKeyDown={handleKeyDown}
                     placeholder="Type an Instagram reply (Press Enter to send, Shift+Enter for new line)..."
                     disabled={isSending}
-                    className="flex-1 resize-none rounded-lg border border-slate-200 p-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 disabled:opacity-50"
+                    className="flex-1 resize-none rounded-lg border border-[var(--ip-border)] p-2 text-xs text-[var(--ip-text)] focus:border-[#833AB4] focus:outline-none dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)] disabled:opacity-50"
                   />
                   <button
                     type="submit"
                     disabled={isSending || !replyText.trim()}
-                    className="flex h-9 items-center justify-center rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                    className="flex h-9 items-center justify-center rounded-lg bg-[#833AB4] px-4 text-xs font-semibold text-white hover:bg-[#712F9D] disabled:opacity-50"
                   >
                     {isSending ? "Sending..." : "Send"}
                   </button>
@@ -938,7 +1117,7 @@ export function InboxClient({ slug }: { slug: string }) {
               </div>
             </>
           ) : (
-            <div className="flex flex-1 items-center justify-center text-xs text-slate-400">
+            <div className="flex flex-1 items-center justify-center text-xs text-[var(--ip-text-muted)]">
               Select a conversation to view messages
             </div>
           )}
@@ -946,21 +1125,21 @@ export function InboxClient({ slug }: { slug: string }) {
 
         {/* Right Panel: Customer Context & Recent Orders */}
         {selectedId && detail && (
-          <div className="hidden w-72 border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-950 lg:block">
+          <div className="hidden w-72 border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 dark:border-[var(--ip-border)] dark:bg-[var(--ip-surface)] lg:block">
             <div className="space-y-4">
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ip-text-muted)]">
                   Customer Context
                 </h3>
                 <div className="mt-3 flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200 font-bold">
-                    👤
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)] font-bold">
+                    User
                   </div>
                   <div>
-                    <h4 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+                    <h4 className="text-sm font-semibold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                       {detail.conversation.customer?.name || "Unlinked Participant"}
                     </h4>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[var(--ip-text-secondary)]">
                       {detail.conversation.customer?.phone || "No phone recorded"}
                     </p>
                   </div>
@@ -968,14 +1147,14 @@ export function InboxClient({ slug }: { slug: string }) {
               </div>
 
               {/* Assignment Controls */}
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <div className="border-t border-[var(--ip-border)] pt-3 dark:border-[var(--ip-border)]">
+                <h4 className="text-xs font-semibold text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)] mb-2">
                   Assigned Agent
                 </h4>
                 <select
                   value={detail.conversation.assignedUserId || "UNASSIGNED"}
                   onChange={(e) => handleAssigneeChange(e.target.value)}
-                  className="w-full rounded border border-slate-200 bg-white p-1.5 text-xs text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300"
+                  className="w-full rounded border border-[var(--ip-border)] bg-[var(--ip-surface)] p-1.5 text-xs text-[var(--ip-text-secondary)] dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text-secondary)]"
                 >
                   <option value="UNASSIGNED">Unassigned</option>
                   {assignees.map((a) => (
@@ -987,31 +1166,31 @@ export function InboxClient({ slug }: { slug: string }) {
               </div>
 
               {/* Active Conversation Cart & Draft */}
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+              <div className="border-t border-[var(--ip-border)] pt-3 dark:border-[var(--ip-border)]">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <h4 className="text-xs font-semibold text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                     Active Cart & Draft
                   </h4>
-                  <span className="text-xs">🛒</span>
+                  
                 </div>
                 {cartSummary && cartSummary.items && cartSummary.items.length > 0 ? (
-                  <div className="rounded border border-indigo-100 bg-indigo-50/50 p-2.5 dark:border-indigo-900/40 dark:bg-indigo-950/20">
+                  <div className="rounded border border-indigo-100 bg-[var(--ip-lavender)]/50 p-2.5 dark:border-indigo-900/40 dark:bg-indigo-950/20">
                     <div className="space-y-1.5 max-h-36 overflow-y-auto">
                       {cartSummary.items.map((it) => (
                         <div key={it.id} className="flex justify-between text-xs">
-                          <span className="font-medium text-slate-800 dark:text-slate-200">
+                          <span className="font-medium text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                             {it.quantity}x {it.productName}
                             {it.variantName ? ` (${it.variantName})` : ""}
                           </span>
-                          <span className="font-semibold text-slate-700 dark:text-slate-300">
+                          <span className="font-semibold text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                             ₹{it.lineTotal}
                           </span>
                         </div>
                       ))}
                     </div>
-                    <div className="mt-2.5 border-t border-indigo-200/60 pt-2 flex justify-between text-xs font-bold text-slate-900 dark:text-slate-100">
+                    <div className="mt-2.5 border-t border-[#833AB4]/25/60 pt-2 flex justify-between text-xs font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                       <span>Grand Total:</span>
-                      <span className="text-indigo-600 dark:text-indigo-400">₹{cartSummary.totalAmount}</span>
+                      <span className="text-[#833AB4] dark:text-indigo-400">₹{cartSummary.totalAmount}</span>
                     </div>
 
                     {cartSummary.missingFields.length > 0 ? (
@@ -1020,7 +1199,7 @@ export function InboxClient({ slug }: { slug: string }) {
                       </div>
                     ) : cartSummary.status === "ACTIVE" ? (
                       <div className="mt-2 rounded bg-emerald-50 p-1.5 text-[10px] text-emerald-700 font-semibold dark:bg-emerald-950/40 dark:text-emerald-300">
-                        ✓ Details complete. Ready to confirm!
+                        Details complete. Ready to confirm!
                       </div>
                     ) : null}
 
@@ -1029,22 +1208,22 @@ export function InboxClient({ slug }: { slug: string }) {
                         href={`/dashboard/orders/${cartSummary.createdOrderId}`}
                         className="mt-2 block rounded bg-emerald-600 px-2 py-1 text-center text-[11px] font-semibold text-white hover:bg-emerald-700"
                       >
-                        ✓ Order Placed – View Order →
+                        Order Placed – View Order →
                       </Link>
                     )}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">Cart is empty.</p>
+                  <p className="text-xs text-[var(--ip-text-muted)]">Cart is empty.</p>
                 )}
               </div>
 
               {/* Order History */}
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
+              <div className="border-t border-[var(--ip-border)] pt-3 dark:border-[var(--ip-border)]">
                 <div className="flex items-center justify-between mb-2">
-                  <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <h4 className="text-xs font-semibold text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                     Recent Orders
                   </h4>
-                  <span className="text-xs">🛍️</span>
+                  
                 </div>
                 {detail.conversation.customer?.orders &&
                 detail.conversation.customer.orders.length > 0 ? (
@@ -1053,13 +1232,13 @@ export function InboxClient({ slug }: { slug: string }) {
                       <Link
                         key={ord.id}
                         href={`/dashboard/orders/${ord.id}`}
-                        className="block rounded border border-slate-200 p-2 text-xs hover:border-indigo-400 dark:border-slate-800"
+                        className="block rounded border border-[var(--ip-border)] p-2 text-xs hover:border-indigo-400 dark:border-[var(--ip-border)]"
                       >
                         <div className="flex justify-between font-medium">
                           <span>{ord.orderNumber}</span>
                           <span>₹{ord.totalAmount}</span>
                         </div>
-                        <div className="mt-1 flex justify-between text-[10px] text-slate-400">
+                        <div className="mt-1 flex justify-between text-[10px] text-[var(--ip-text-muted)]">
                           <span>{ord.orderStatus}</span>
                           <span>{ord.paymentStatus}</span>
                         </div>
@@ -1067,30 +1246,30 @@ export function InboxClient({ slug }: { slug: string }) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">No order history available.</p>
+                  <p className="text-xs text-[var(--ip-text-muted)]">No order history available.</p>
                 )}
               </div>
               {/* Activity & Audit History */}
-              <div className="border-t border-slate-200 pt-3 dark:border-slate-800">
-                <h4 className="text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+              <div className="border-t border-[var(--ip-border)] pt-3 dark:border-[var(--ip-border)]">
+                <h4 className="text-xs font-semibold text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)] mb-2">
                   Activity History
                 </h4>
                 {activities.length > 0 ? (
                   <div className="space-y-1.5 max-h-48 overflow-y-auto">
                     {activities.map((act) => (
-                      <div key={act.id} className="text-[10px] text-slate-500 border-l-2 border-slate-300 pl-2">
-                        <span className="font-semibold text-slate-700 dark:text-slate-300">
+                      <div key={act.id} className="text-[10px] text-[var(--ip-text-secondary)] border-l-2 border-[var(--ip-border)] pl-2">
+                        <span className="font-semibold text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                           {act.activityType}
                         </span>{" "}
                         by {act.actorUser?.name || "System"}
-                        <p className="text-[9px] text-slate-400">
+                        <p className="text-[9px] text-[var(--ip-text-muted)]">
                           {new Date(act.createdAt).toLocaleString()}
                         </p>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400">No activity logged.</p>
+                  <p className="text-xs text-[var(--ip-text-muted)]">No activity logged.</p>
                 )}
               </div>
             </div>

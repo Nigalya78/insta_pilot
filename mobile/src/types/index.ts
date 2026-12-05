@@ -56,6 +56,15 @@ export interface DashboardSummaryResponse {
   recentOrders: RecentOrderSummary[];
 }
 
+export interface CustomerOrderSummary {
+  id: string;
+  orderNumber: string;
+  totalAmount: string;
+  orderStatus: string;
+  paymentStatus: string;
+  createdAt: string;
+}
+
 export interface MobileConversation {
   id: string;
   participantId: string;
@@ -63,6 +72,7 @@ export interface MobileConversation {
   participantName: string | null;
   status: "OPEN" | "PENDING" | "RESOLVED" | "ARCHIVED";
   controlMode: "AI_ACTIVE" | "HUMAN_ACTIVE" | "PAUSED";
+  isAiEnabled?: boolean;
   assignedUserId: string | null;
   assignedUser?: {
     id: string;
@@ -74,18 +84,23 @@ export interface MobileConversation {
   lastMessageAt: string;
   unreadCount: number;
   instagramAccount: {
+    id?: string;
     username: string;
     displayName: string | null;
+    status?: string;
   };
   customer: {
     id: string;
     name: string;
     email: string | null;
     phone: string | null;
+    notes?: string | null;
+    orders?: CustomerOrderSummary[];
   } | null;
   lastMessage?: {
     content: string | null;
     direction: "INBOUND" | "OUTBOUND";
+    messageType?: string;
     createdAt: string;
   } | null;
 }
@@ -95,6 +110,8 @@ export interface MobileMessage {
   direction: "INBOUND" | "OUTBOUND";
   messageType: string;
   content: string | null;
+  mediaUrl?: string | null;
+  status?: "PENDING" | "SENT" | "DELIVERED" | "READ" | "FAILED";
   createdAt: string;
   senderType?: "CUSTOMER" | "AGENT" | "BOT";
   isAiGenerated?: boolean;

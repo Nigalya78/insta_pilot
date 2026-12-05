@@ -191,22 +191,25 @@ export async function getConversationDetails(
     throw new Error("Conversation not found in workspace");
   }
 
-  // Fetch messages with cursor pagination
-  const messages = await prisma.message.findMany({
+  // Fetch the most recent messages first (so long threads show the latest),
+  // then return them in chronological order. The cursor pages toward older messages.
+  const limit = Math.min(Math.max(Number.isFinite(messageLimit) ? messageLimit : 50, 1), 200);
+  const newestFirst = await prisma.message.findMany({
     where: {
       conversationId,
       tenantId: context.tenant.id,
     },
-    take: messageLimit + 1,
+    take: limit + 1,
     cursor: messageCursor ? { id: messageCursor } : undefined,
-    orderBy: { createdAt: "asc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
   });
 
   let nextMessageCursor: string | undefined;
-  if (messages.length > messageLimit) {
-    const nextMsg = messages.pop();
-    nextMessageCursor = nextMsg?.id;
+  if (newestFirst.length > limit) {
+    const olderMsg = newestFirst.pop();
+    nextMessageCursor = olderMsg?.id;
   }
+  const messages = newestFirst.reverse();
 
   return {
     conversation,

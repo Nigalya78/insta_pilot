@@ -1,4 +1,5 @@
 import { AIConfigurationError, AIProviderError, AITimeoutError } from "./errors";
+import { isValidConfiguredGeminiKey } from "./providers/gemini";
 
 export const DEFAULT_EMBEDDING_MODEL = "text-embedding-004";
 export const EMBEDDING_DIMENSIONS = 768;
@@ -17,8 +18,8 @@ export async function generateEmbedding(
   options?: EmbeddingOptions
 ): Promise<number[]> {
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    throw new AIConfigurationError("GEMINI_API_KEY is not configured in environment variables");
+  if (!isValidConfiguredGeminiKey(apiKey)) {
+    throw new AIConfigurationError("GEMINI_API_KEY is missing or still set to a placeholder value");
   }
 
   const model = options?.model || DEFAULT_EMBEDDING_MODEL;

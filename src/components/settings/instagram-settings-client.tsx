@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface AccountData {
   id: string;
@@ -21,6 +22,8 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
   const [loading, setLoading] = useState(true);
   const [connecting, setConnecting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [confirmDisconnectId, setConfirmDisconnectId] = useState<string | null>(null);
+  const [disconnecting, setDisconnecting] = useState(false);
 
   const fetchAccounts = async () => {
     try {
@@ -83,30 +86,38 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
     }
   };
 
-  const handleDisconnect = async (accountId: string) => {
-    if (!confirm("Are you sure you want to disconnect this Instagram account?")) return;
+  const handleDisconnect = (accountId: string) => {
+    setConfirmDisconnectId(accountId);
+  };
+
+  const confirmDisconnect = async () => {
+    if (!confirmDisconnectId) return;
+    setDisconnecting(true);
     try {
       const res = await fetch(
-        `/api/workspaces/${slug}/instagram/${accountId}/disconnect`,
+        `/api/workspaces/${slug}/instagram/${confirmDisconnectId}/disconnect`,
         { method: "POST" }
       );
       if (res.ok) {
         fetchAccounts();
+        setConfirmDisconnectId(null);
       }
     } catch (err) {
       console.error(err);
+    } finally {
+      setDisconnecting(false);
     }
   };
 
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <div className="flex items-center justify-between border-b border-slate-200 pb-4 dark:border-slate-800">
+      <div className="flex items-center justify-between border-b border-[var(--ip-border)] pb-4 dark:border-[var(--ip-border)]">
         <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-slate-100 flex items-center gap-2">
-            <span className="text-2xl">📸</span>
+          <h1 className="text-xl font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)] flex items-center gap-2">
+            <svg className="w-6 h-6 text-[#833AB4]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}><rect x="2" y="2" width="20" height="20" rx="5" /><circle cx="12" cy="12" r="4" /><circle cx="17.5" cy="6.5" r="1" /></svg>
             Instagram Account Integration
           </h1>
-          <p className="text-xs text-slate-500 mt-1">
+          <p className="text-xs text-[var(--ip-text-secondary)] mt-1">
             Connect your Instagram Professional (Business or Creator) account via Meta Login for Business.
           </p>
         </div>
@@ -116,7 +127,9 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
       {!isConfigured && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-900/50 dark:bg-amber-950/20">
           <div className="flex items-start gap-3">
-            <span className="text-amber-600 mt-0.5 text-lg">⚠️</span>
+            <svg className="h-5 w-5 shrink-0 text-amber-600 dark:text-amber-400 mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+            </svg>
             <div>
               <h3 className="text-sm font-semibold text-amber-800 dark:text-amber-300">
                 Meta App Configuration Incomplete
@@ -144,29 +157,29 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
       )}
 
       {/* Connected Accounts Card */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-950 space-y-4">
+      <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)] p-6 shadow-sm dark:border-[var(--ip-border)] dark:bg-[var(--ip-surface)] space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <h2 className="text-sm font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
             Connected Accounts
           </h2>
           <button
             onClick={handleConnect}
             disabled={connecting || !isConfigured}
-            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+            className="flex items-center gap-2 rounded-lg bg-[#833AB4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#712F9D] disabled:opacity-50"
           >
-            <span>🔗</span>
+            
             {connecting ? "Connecting..." : "Connect Instagram Account"}
           </button>
         </div>
 
         {loading ? (
-          <p className="text-xs text-slate-500 py-4 text-center">Loading accounts...</p>
+          <p className="text-xs text-[var(--ip-text-secondary)] py-4 text-center">Loading accounts...</p>
         ) : accounts.length === 0 ? (
-          <div className="py-8 text-center text-xs text-slate-500 border border-dashed rounded-lg border-slate-200 dark:border-slate-800">
+          <div className="py-8 text-center text-xs text-[var(--ip-text-secondary)] border border-dashed rounded-lg border-[var(--ip-border)] dark:border-[var(--ip-border)]">
             No Instagram accounts connected yet.
           </div>
         ) : (
-          <div className="divide-y divide-slate-100 dark:divide-slate-800">
+          <div className="divide-y divide-[var(--ip-divider)] dark:divide-[var(--ip-divider)]">
             {accounts.map((acc) => (
               <div key={acc.id} className="py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
@@ -174,10 +187,10 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
                     @
                   </div>
                   <div>
-                    <h3 className="font-semibold text-xs text-slate-900 dark:text-slate-100">
+                    <h3 className="font-semibold text-xs text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                       @{acc.username}
                     </h3>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-[11px] text-[var(--ip-text-secondary)]">
                       ID: {acc.instagramAccountId} • Status:{" "}
                       <span
                         className={`font-semibold ${
@@ -198,15 +211,15 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
                       onClick={() => handleDisconnect(acc.id)}
                       className="flex items-center gap-1.5 text-xs text-rose-600 hover:text-rose-700 font-medium"
                     >
-                      <span>🔌</span>
+                      
                       Disconnect
                     </button>
                   ) : (
                     <button
                       onClick={handleConnect}
-                      className="flex items-center gap-1.5 text-xs text-indigo-600 hover:text-indigo-700 font-medium"
+                      className="flex items-center gap-1.5 text-xs text-[#833AB4] hover:text-[#833AB4] font-medium"
                     >
-                      <span>🔄</span>
+                      
                       Reconnect
                     </button>
                   )}
@@ -218,17 +231,31 @@ export function InstagramSettingsClient({ slug }: { slug: string }) {
       </div>
 
       {/* Security & Token Vault Note */}
-      <div className="rounded-xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-900 flex items-start gap-3">
-        <span className="text-emerald-600 mt-0.5 text-lg">🛡️</span>
-        <div className="text-xs text-slate-600 dark:text-slate-400">
-          <p className="font-semibold text-slate-800 dark:text-slate-200">
-            Encrypted Token Vault
+      <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] p-4 flex items-start gap-3">
+        <svg className="h-5 w-5 shrink-0 text-[#833AB4] dark:text-[#D8B4FE] mt-0.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+        </svg>
+        <div className="text-xs text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-muted)]">
+          <p className="font-semibold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
+            Encrypted Token Vault &amp; Meta Permissions
           </p>
           <p className="mt-1">
-            Meta Page Access Tokens are encrypted with AES-256-GCM authenticated encryption before being saved. Tokens are never transmitted to the browser or stored in plaintext.
+            Meta Page Access Tokens are encrypted with AES-256-GCM authenticated encryption before being saved. InstaPilot only requests permissions required to read incoming Instagram DMs, send replies, and sync your connected business profile.
           </p>
         </div>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmDisconnectId)}
+        title="Disconnect Instagram Account"
+        description="Are you sure you want to disconnect this Instagram account from your workspace?"
+        note="Automated AI DM replies and incoming message sync for this account will pause immediately until you reconnect."
+        confirmLabel="Disconnect Account"
+        variant="warning"
+        loading={disconnecting}
+        onConfirm={confirmDisconnect}
+        onClose={() => setConfirmDisconnectId(null)}
+      />
     </div>
   );
 }

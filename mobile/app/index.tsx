@@ -1,11 +1,13 @@
 import React, { useEffect } from "react";
 import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
-import { router } from "expo-router";
+import { Redirect, useRootNavigationState } from "expo-router";
+import { Sparkles } from "lucide-react-native";
 import { useAuthStore } from "../src/stores/auth-store";
 import { useWorkspaceStore } from "../src/stores/workspace-store";
 import { Colors, Spacing, Typography } from "../src/theme";
 
 export default function IndexScreen() {
+  const rootNavigationState = useRootNavigationState();
   const isLoading = useAuthStore((s) => s.isLoading);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const workspaces = useAuthStore((s) => s.workspaces);
@@ -13,36 +15,29 @@ export default function IndexScreen() {
   const initWorkspace = useWorkspaceStore((s) => s.initWorkspace);
 
   useEffect(() => {
-    if (isLoading) return;
-
-    if (!isAuthenticated) {
-      router.replace("/(auth)/login");
-      return;
+    if (!isLoading && isAuthenticated && workspaces.length > 0 && !activeWorkspace) {
+      initWorkspace(workspaces);
     }
-
-    if (workspaces.length === 0) {
-      router.replace("/(onboarding)/select-workspace");
-      return;
-    }
-
-    if (!activeWorkspace) {
-      initWorkspace(workspaces).then((selected) => {
-        if (selected) {
-          router.replace("/(tabs)/home");
-        } else {
-          router.replace("/(onboarding)/select-workspace");
-        }
-      });
-      return;
-    }
-
-    router.replace("/(tabs)/home");
   }, [isLoading, isAuthenticated, workspaces, activeWorkspace, initWorkspace]);
+
+  if (rootNavigationState?.key && !isLoading) {
+    if (!isAuthenticated) {
+      return <Redirect href="/(auth)/login" />;
+    }
+    if (workspaces.length === 0) {
+      return <Redirect href="/(onboarding)/select-workspace" />;
+    }
+    if (activeWorkspace) {
+      return <Redirect href="/(tabs)/home" />;
+    }
+  }
 
   return (
     <View style={styles.container}>
       <View style={styles.brandBox}>
-        <Text style={styles.logo}>✈️</Text>
+        <View style={{ width: 56, height: 56, borderRadius: 16, backgroundColor: Colors.primary[600], alignItems: "center", justifyContent: "center", marginBottom: Spacing.md }}>
+          <Sparkles size={28} color="#ffffff" />
+        </View>
         <Text style={styles.title}>InstaPilot</Text>
         <Text style={styles.subtitle}>AI-Powered Instagram Commerce</Text>
       </View>

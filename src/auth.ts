@@ -69,8 +69,9 @@ export const auth: typeof nextAuthInternal = (async (...args: any[]) => {
 
   // 2. Check Next.js request headers for Authorization: Bearer <token>
   try {
-    const { headers } = await import("next/headers");
-    const headerList = await headers();
+    const nextHeaders = await import("next/headers");
+    const headerFn = (nextHeaders as any).headers || (nextHeaders as any).default?.headers;
+    const headerList = await headerFn();
     const authHeader = headerList.get("authorization");
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const token = authHeader.substring(7).trim();

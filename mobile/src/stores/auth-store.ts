@@ -18,6 +18,7 @@ interface AuthState {
   error: string | null;
 
   setAuthData: (token: string, user: MobileUser, workspaces: WorkspaceSummary[]) => Promise<void>;
+  updateUser: (user: MobileUser) => void;
   updateWorkspaces: (workspaces: WorkspaceSummary[]) => void;
   logout: () => Promise<void>;
   restoreSession: () => Promise<boolean>;
@@ -50,11 +51,23 @@ export const useAuthStore = create<AuthState>((set, get) => {
       });
     },
 
+    updateUser: (user) => {
+      set({ user });
+    },
+
     updateWorkspaces: (workspaces) => {
       set({ workspaces });
     },
 
     logout: async () => {
+      try {
+        const { unregisterPushDeviceOnLogout } = await import(
+          "../features/notifications/services/push-service"
+        );
+        await unregisterPushDeviceOnLogout();
+      } catch {
+        // Never block logout
+      }
       await deleteAuthToken();
       set({
         user: null,

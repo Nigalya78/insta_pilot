@@ -1,10 +1,9 @@
 import { Suspense } from "react";
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
-import { getUserWorkspaces } from "@/lib/tenant/service";
+import Link from "next/link";
+import { requireDashboardShellContext } from "@/lib/tenant/shell-context";
+import { AppShell } from "@/components/dashboard/app-shell";
+import { PageHeader } from "@/components/ui/design-system";
 import { CsvImporter } from "@/components/products/csv-importer";
-import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
-import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 
 export const instant = false;
 
@@ -13,56 +12,40 @@ export default async function ProductCsvImportPage({
 }: {
   searchParams: Promise<{ workspace?: string }>;
 }) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
-
   const { workspace: querySlug } = await searchParams;
-  const workspaces = await getUserWorkspaces(session.user.id);
-
-  const activeSlug =
-    querySlug && workspaces.some((w) => w.slug === querySlug)
-      ? querySlug
-      : workspaces[0]?.slug ?? "";
-
-  const activeWorkspace =
-    workspaces.find((w) => w.slug === activeSlug) || workspaces[0];
+  const { user, workspaces, currentWorkspace } = await requireDashboardShellContext(querySlug);
 
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center text-sm text-slate-500">
-          Loading CSV import...
-        </div>
-      }
+    <AppShell
+      workspaces={workspaces}
+      currentWorkspace={currentWorkspace}
+      user={user}
+      pageTitle="Import Products"
     >
-      <div className="min-h-screen bg-slate-50 text-slate-900 flex">
-        <DashboardSidebar
-          currentWorkspace={activeWorkspace}
-          user={{
-            name: session.user.name,
-            email: session.user.email,
-          }}
+      <div className="space-y-6">
+        <PageHeader
+          title="Import Products (CSV)"
+          description="Bulk upload products and variants into your catalogue."
+          actions={
+            <Link
+              href={`/dashboard/products?workspace=${encodeURIComponent(currentWorkspace.slug)}`}
+              className="px-3.5 py-2 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] text-xs font-medium text-[var(--ip-text)] transition-colors"
+            >
+              ← Back to Products
+            </Link>
+          }
         />
 
-        <div className="flex-1 flex flex-col min-w-0">
-          <DashboardHeader
-            workspaces={workspaces}
-            currentSlug={activeSlug}
-            user={{
-              name: session.user.name,
-              email: session.user.email,
-            }}
-          />
-
-          <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-            <CsvImporter workspaceSlug={activeSlug} />
-          </main>
-        </div>
+        <Suspense
+          fallback={
+            <div className="py-12 text-center text-sm text-[var(--ip-text-muted)]">
+              Loading CSV importer...
+            </div>
+          }
+        >
+          <CsvImporter workspaceSlug={currentWorkspace.slug} />
+        </Suspense>
       </div>
-    </Suspense>
+    </AppShell>
   );
 }
-

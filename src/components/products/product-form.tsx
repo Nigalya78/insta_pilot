@@ -88,31 +88,31 @@ const CATEGORY_OPTIONS = [
   {
     key: "CLOTHING",
     name: "Clothing & Apparel",
-    icon: "👗",
+    icon: "CL",
     description: "Sarees, kurtis, dresses, western wear, and fabrics",
   },
   {
     key: "JEWELLERY",
     name: "Jewellery & Accessories",
-    icon: "💍",
+    icon: "JW",
     description: "Earrings, necklaces, bangles, rings, and silver items",
   },
   {
     key: "FOOD",
     name: "Food & Packaged Snacks",
-    icon: "🍪",
+    icon: "FD",
     description: "Sweets, homemade snacks, spices, beverages, and bakery",
   },
   {
     key: "BEAUTY",
     name: "Beauty & Personal Care",
-    icon: "💄",
+    icon: "BT",
     description: "Skincare, cosmetics, hair oils, organic soaps, and serums",
   },
   {
     key: "OTHER",
     name: "Other Merchandise",
-    icon: "✨",
+    icon: "OT",
     description: "Home decor, handicrafts, candles, stationery, and gifts",
   },
 ] as const;
@@ -526,22 +526,22 @@ export function ProductForm({
     <div className="max-w-4xl mx-auto space-y-6">
       {/* Top Breadcrumb & Action Header */}
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2 text-sm text-slate-500">
+        <div className="flex items-center space-x-2 text-sm text-[var(--ip-text-secondary)]">
           <Link
             href={`/dashboard/products?workspace=${encodeURIComponent(workspaceSlug)}`}
-            className="hover:text-blue-600 transition"
+            className="hover:text-[#833AB4] transition"
           >
             Products
           </Link>
           <span>/</span>
-          <span className="font-semibold text-slate-900">
+          <span className="font-semibold text-[var(--ip-text)]">
             {mode === "create" ? "Add New Product" : `Edit: ${initialData?.name}`}
           </span>
         </div>
 
         <Link
           href={`/dashboard/products?workspace=${encodeURIComponent(workspaceSlug)}`}
-          className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 transition"
+          className="text-xs font-semibold text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)] px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] transition"
         >
           Cancel
         </Link>
@@ -571,7 +571,7 @@ export function ProductForm({
       )}
 
       {/* Multi-Step Indicator */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] p-4 shadow-xs">
         <div className="grid grid-cols-3 gap-2">
           <button
             type="button"
@@ -579,12 +579,12 @@ export function ProductForm({
             className={`flex items-center space-x-2.5 p-2 rounded-lg text-left transition ${
               currentStep === 1
                 ? "bg-blue-50 text-blue-700 font-semibold"
-                : "text-slate-600 hover:bg-slate-50 font-medium"
+                : "text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] font-medium"
             }`}
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep === 1 ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-700"
+                currentStep === 1 ? "bg-[#833AB4] text-white" : "bg-[var(--ip-border)] text-[var(--ip-text-secondary)]"
               }`}
             >
               1
@@ -600,12 +600,12 @@ export function ProductForm({
             className={`flex items-center space-x-2.5 p-2 rounded-lg text-left transition ${
               currentStep === 2
                 ? "bg-blue-50 text-blue-700 font-semibold"
-                : "text-slate-600 hover:bg-slate-50 font-medium"
+                : "text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] font-medium"
             }`}
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep === 2 ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-700"
+                currentStep === 2 ? "bg-[#833AB4] text-white" : "bg-[var(--ip-border)] text-[var(--ip-text-secondary)]"
               }`}
             >
               2
@@ -621,12 +621,12 @@ export function ProductForm({
             className={`flex items-center space-x-2.5 p-2 rounded-lg text-left transition ${
               currentStep === 3
                 ? "bg-blue-50 text-blue-700 font-semibold"
-                : "text-slate-600 hover:bg-slate-50 font-medium"
+                : "text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] font-medium"
             }`}
           >
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${
-                currentStep === 3 ? "bg-blue-600 text-white" : "bg-slate-200 text-slate-700"
+                currentStep === 3 ? "bg-[#833AB4] text-white" : "bg-[var(--ip-border)] text-[var(--ip-text-secondary)]"
               }`}
             >
               3
@@ -637,13 +637,13 @@ export function ProductForm({
       </div>
 
       {/* Main Form Body */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+      <form onSubmit={handleSubmit} className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] shadow-xs overflow-hidden">
         {/* STEP 1: Basic Information */}
         {currentStep === 1 && (
           <div className="p-6 sm:p-8 space-y-6">
             <div>
-              <h2 className="text-lg font-bold text-slate-900">General Product Information</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <h2 className="text-lg font-bold text-[var(--ip-text)]">General Product Information</h2>
+              <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                 Provide core merchandise identity and classification details.
               </p>
             </div>
@@ -651,7 +651,7 @@ export function ProductForm({
             <div className="space-y-4">
               {/* Product Name */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                   Product Name <span className="text-rose-500">*</span>
                 </label>
                 <input
@@ -659,8 +659,8 @@ export function ProductForm({
                   value={name}
                   onChange={(e) => handleNameChange(e.target.value)}
                   placeholder="e.g. Cotton Kurti, Gold Plated Necklace, Millet Laddu"
-                  className={`w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:bg-white transition ${
-                    fieldErrors.name ? "border-rose-400 focus:ring-rose-400" : "border-slate-200 focus:ring-blue-500"
+                  className={`w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border rounded-xl text-sm text-[var(--ip-text)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:bg-[var(--ip-surface)] transition ${
+                    fieldErrors.name ? "border-rose-400 focus:ring-rose-400" : "border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                   }`}
                 />
                 {fieldErrors.name && (
@@ -670,11 +670,11 @@ export function ProductForm({
 
               {/* URL Slug */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                   URL Slug (Auto-generated or custom)
                 </label>
                 <div className="flex rounded-xl shadow-xs">
-                  <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-slate-200 bg-slate-100 text-slate-500 text-xs font-mono">
+                  <span className="inline-flex items-center px-3 rounded-l-xl border border-r-0 border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] text-xs font-mono">
                     /{workspaceSlug}/
                   </span>
                   <input
@@ -682,8 +682,8 @@ export function ProductForm({
                     value={slug}
                     onChange={(e) => setSlug(e.target.value.toLowerCase())}
                     placeholder="cotton-kurti"
-                    className={`flex-1 px-4 py-2.5 bg-slate-50 border rounded-r-xl text-sm font-mono text-slate-800 focus:outline-none focus:ring-2 focus:bg-white transition ${
-                      fieldErrors.slug ? "border-rose-400 focus:ring-rose-400" : "border-slate-200 focus:ring-blue-500"
+                    className={`flex-1 px-4 py-2.5 bg-[var(--ip-bg-secondary)] border rounded-r-xl text-sm font-mono text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:bg-[var(--ip-surface)] transition ${
+                      fieldErrors.slug ? "border-rose-400 focus:ring-rose-400" : "border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                     }`}
                   />
                 </div>
@@ -694,7 +694,7 @@ export function ProductForm({
 
               {/* Category Selector Grid */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-2">
                   Business Category <span className="text-rose-500">*</span>
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -707,16 +707,16 @@ export function ProductForm({
                         onClick={() => setCategory(cat.key)}
                         className={`p-3.5 rounded-xl border text-left transition flex items-start space-x-3 ${
                           isSelected
-                            ? "bg-blue-50/70 border-blue-500 ring-2 ring-blue-500/20"
-                            : "bg-slate-50/50 border-slate-200 hover:bg-slate-50"
+                            ? "bg-blue-50/70 border-[#833AB4] ring-2 ring-[#833AB4]/20/20"
+                            : "bg-[var(--ip-bg-secondary)]/50 border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)]"
                         }`}
                       >
                         <span className="text-2xl shrink-0">{cat.icon}</span>
                         <div>
-                          <div className={`text-sm font-semibold ${isSelected ? "text-blue-900" : "text-slate-900"}`}>
+                          <div className={`text-sm font-semibold ${isSelected ? "text-blue-900" : "text-[var(--ip-text)]"}`}>
                             {cat.name}
                           </div>
-                          <div className="text-[11px] text-slate-500 mt-0.5 line-clamp-1">
+                          <div className="text-[11px] text-[var(--ip-text-secondary)] mt-0.5 line-clamp-1">
                             {cat.description}
                           </div>
                         </div>
@@ -729,7 +729,7 @@ export function ProductForm({
               {/* Brand & Product Type */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                     Brand / Designer
                   </label>
                   <input
@@ -737,18 +737,18 @@ export function ProductForm({
                     value={brand}
                     onChange={(e) => setBrand(e.target.value)}
                     placeholder="e.g. Aura Silks"
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                    className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm text-[var(--ip-text)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                     Product Classification
                   </label>
                   <select
                     value={productType}
                     onChange={(e) => setProductType(e.target.value as ProductType)}
-                    className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                    className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm text-[var(--ip-text)] font-medium focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                   >
                     <option value={ProductType.STANDARD}>Standard (Single Item)</option>
                     <option value={ProductType.VARIANT}>Variant Matrix (Sizes / Colors / Packs)</option>
@@ -759,7 +759,7 @@ export function ProductForm({
 
               {/* Status */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                   Publishing Status
                 </label>
                 <div className="grid grid-cols-3 gap-3">
@@ -775,11 +775,11 @@ export function ProductForm({
                       className={`p-3 rounded-xl border text-center transition ${
                         status === s.value
                           ? "bg-blue-50 border-blue-600 text-blue-900 font-semibold"
-                          : "bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100"
+                          : "bg-[var(--ip-bg-secondary)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                       }`}
                     >
                       <div className="text-xs font-bold">{s.label}</div>
-                      <div className="text-[10px] text-slate-500">{s.desc}</div>
+                      <div className="text-[10px] text-[var(--ip-text-secondary)]">{s.desc}</div>
                     </button>
                   ))}
                 </div>
@@ -787,7 +787,7 @@ export function ProductForm({
 
               {/* Description */}
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                   Product Description
                 </label>
                 <textarea
@@ -795,13 +795,13 @@ export function ProductForm({
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Tell your buyers about the craftsmanship, styling tips, material texture, and care recommendations..."
-                  className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                  className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm text-[var(--ip-text)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                 />
               </div>
 
               {/* Product Media & Image Management */}
-              <div className="pt-4 border-t border-slate-100">
-                <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-2">
+              <div className="pt-4 border-t border-[var(--ip-divider)]">
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-2">
                   Product Media (Cloudflare R2 Storage)
                 </label>
                 <ImageUploader
@@ -825,12 +825,12 @@ export function ProductForm({
         {/* STEP 2: Category-Specific Attributes */}
         {currentStep === 2 && (
           <div className="p-6 sm:p-8 space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--ip-divider)]">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-[var(--ip-text)]">
                   {CATEGORY_OPTIONS.find((c) => c.key === category)?.name} Specifications
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Category-specific metadata stored cleanly inside the product attributes JSON object.
                 </p>
               </div>
@@ -889,25 +889,25 @@ export function ProductForm({
         {/* STEP 3: Pricing & Variant Configuration */}
         {currentStep === 3 && (
           <div className="p-6 sm:p-8 space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--ip-divider)]">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold text-[var(--ip-text)]">
                   Pricing & Variant Management
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Configure whether this product has no variants, a single standard price, or multiple variants with individual pricing.
                 </p>
               </div>
 
               {/* Mode Toggle: Simple Product vs Multiple Variants */}
-              <div className="inline-flex rounded-xl p-1 bg-slate-100 border border-slate-200 shrink-0">
+              <div className="inline-flex rounded-xl p-1 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] shrink-0">
                 <button
                   type="button"
                   onClick={() => setHasVariants(false)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     !hasVariants
-                      ? "bg-white text-slate-900 shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[var(--ip-surface)] text-[var(--ip-text)] shadow-xs"
+                      : "text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
                   }`}
                 >
                   Simple (Single Price)
@@ -917,8 +917,8 @@ export function ProductForm({
                   onClick={() => setHasVariants(true)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition ${
                     hasVariants
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900"
+                      ? "bg-[#833AB4] text-white shadow-xs"
+                      : "text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
                   }`}
                 >
                   Multiple Variants
@@ -946,7 +946,7 @@ export function ProductForm({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   {/* Selling Price */}
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                       Selling Price (₹)
                     </label>
                     <input
@@ -956,8 +956,8 @@ export function ProductForm({
                       value={price}
                       onChange={(e) => setPrice(e.target.value)}
                       placeholder="799.00"
-                      className={`w-full px-4 py-2.5 bg-slate-50 border rounded-xl text-sm font-semibold text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:bg-white transition ${
-                        fieldErrors.price ? "border-rose-400 focus:ring-rose-400" : "border-slate-200 focus:ring-blue-500"
+                      className={`w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border rounded-xl text-sm font-semibold text-[var(--ip-text)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:bg-[var(--ip-surface)] transition ${
+                        fieldErrors.price ? "border-rose-400 focus:ring-rose-400" : "border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                       }`}
                     />
                     {fieldErrors.price && (
@@ -967,7 +967,7 @@ export function ProductForm({
 
                   {/* Compare-at Price */}
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                       Compare MRP Price (₹)
                     </label>
                     <input
@@ -977,14 +977,14 @@ export function ProductForm({
                       value={compareAtPrice}
                       onChange={(e) => setCompareAtPrice(e.target.value)}
                       placeholder="999.00"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                      className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm text-[var(--ip-text-secondary)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                     />
-                    <span className="text-[10px] text-slate-400 mt-1 block">Shown crossed out</span>
+                    <span className="text-[10px] text-[var(--ip-text-muted)] mt-1 block">Shown crossed out</span>
                   </div>
 
                   {/* Cost Price */}
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                       Cost per Item (₹)
                     </label>
                     <input
@@ -994,16 +994,16 @@ export function ProductForm({
                       value={costPrice}
                       onChange={(e) => setCostPrice(e.target.value)}
                       placeholder="400.00"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                      className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm text-[var(--ip-text-secondary)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                     />
-                    <span className="text-[10px] text-slate-400 mt-1 block">Internal margin tracking</span>
+                    <span className="text-[10px] text-[var(--ip-text-muted)] mt-1 block">Internal margin tracking</span>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
                   {/* SKU */}
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                       Base SKU
                     </label>
                     <input
@@ -1011,13 +1011,13 @@ export function ProductForm({
                       value={sku}
                       onChange={(e) => setSku(e.target.value.toUpperCase())}
                       placeholder="Auto-generated if empty"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                      className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm font-mono text-[var(--ip-text)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                     />
                   </div>
 
                   {/* Barcode */}
                   <div>
-                    <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                    <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                       Barcode / UPC
                     </label>
                     <input
@@ -1025,19 +1025,19 @@ export function ProductForm({
                       value={barcode}
                       onChange={(e) => setBarcode(e.target.value)}
                       placeholder="Optional barcode"
-                      className="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                      className="w-full px-4 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-xl text-sm font-mono text-[var(--ip-text)] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                     />
                   </div>
                 </div>
 
                 {/* Standard Product Inventory & Stock Configuration */}
-                <div className="p-4 bg-slate-50 border border-slate-200 rounded-2xl space-y-4">
+                <div className="p-4 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-2xl space-y-4">
                   <div className="flex items-center justify-between">
                     <div>
-                      <h4 className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                      <h4 className="text-xs font-bold uppercase tracking-wider text-[var(--ip-text)]">
                         Inventory & Stock Tracking
                       </h4>
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[var(--ip-text-secondary)]">
                         Configure physical warehouse stock or mark as made-to-order.
                       </p>
                     </div>
@@ -1045,11 +1045,11 @@ export function ProductForm({
                     {/* Stock Status Badge */}
                     <div>
                       {trackingMode === "MADE_TO_ORDER" ? (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--ip-lavender)] text-[#833AB4] border border-[#833AB4]/25">
                           Made to order
                         </span>
                       ) : trackingMode === "NOT_TRACKED" ? (
-                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
+                        <span className="inline-flex items-center px-2.5 py-1 rounded-lg text-xs font-semibold bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border border-[var(--ip-border)]">
                           Stock tracking disabled
                         </span>
                       ) : (parseInt(physicalQuantity, 10) || 0) <= 0 ? (
@@ -1071,7 +1071,7 @@ export function ProductForm({
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-1">
                     {/* Tracking Mode */}
                     <div>
-                      <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                      <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                         Tracking Mode
                       </label>
                       <select
@@ -1081,7 +1081,7 @@ export function ProductForm({
                             e.target.value as "TRACK_QUANTITY" | "MADE_TO_ORDER" | "NOT_TRACKED"
                           )
                         }
-                        className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="w-full px-4 py-2.5 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-xl text-sm font-semibold text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                       >
                         <option value="TRACK_QUANTITY">Track Quantity (Physical Stock)</option>
                         <option value="MADE_TO_ORDER">Made to Order (Prepared on purchase)</option>
@@ -1093,7 +1093,7 @@ export function ProductForm({
                     {trackingMode === "TRACK_QUANTITY" && (
                       <>
                         <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                             Physical Stock Units *
                           </label>
                           <input
@@ -1103,12 +1103,12 @@ export function ProductForm({
                             value={physicalQuantity}
                             onChange={(e) => setPhysicalQuantity(e.target.value)}
                             placeholder="10"
-                            className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-4 py-2.5 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-xl text-sm font-bold text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                           />
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                             Low Stock Alert Threshold
                           </label>
                           <input
@@ -1118,7 +1118,7 @@ export function ProductForm({
                             value={lowStockThreshold}
                             onChange={(e) => setLowStockThreshold(e.target.value)}
                             placeholder="5"
-                            className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                            className="w-full px-4 py-2.5 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-xl text-sm text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                           />
                         </div>
                       </>
@@ -1127,10 +1127,10 @@ export function ProductForm({
 
                   {/* Made-to-Order Configuration & Live Preview */}
                   {trackingMode === "MADE_TO_ORDER" && (
-                    <div className="pt-3 border-t border-slate-200 space-y-4">
+                    <div className="pt-3 border-t border-[var(--ip-border)] space-y-4">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                             Production Duration (Days) *
                           </label>
                           <input
@@ -1139,15 +1139,15 @@ export function ProductForm({
                             max="365"
                             value={mtoDuration}
                             onChange={(e) => setMtoDuration(Math.max(1, parseInt(e.target.value, 10) || 1))}
-                            className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-4 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-xl text-sm font-bold text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                           />
-                          <span className="text-[11px] text-slate-500 mt-1 block">
+                          <span className="text-[11px] text-[var(--ip-text-secondary)] mt-1 block">
                             Working or calendar days required to manufacture.
                           </span>
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1.5">
+                          <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1.5">
                             Preparation Buffer (Days)
                           </label>
                           <input
@@ -1156,85 +1156,85 @@ export function ProductForm({
                             max="180"
                             value={mtoBuffer}
                             onChange={(e) => setMtoBuffer(Math.max(0, parseInt(e.target.value, 10) || 0))}
-                            className="w-full px-4 py-2 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="w-full px-4 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-xl text-sm font-bold text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                           />
-                          <span className="text-[11px] text-slate-500 mt-1 block">
+                          <span className="text-[11px] text-[var(--ip-text-secondary)] mt-1 block">
                             Additional staging or packaging buffer prior to dispatch.
                           </span>
                         </div>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                        <label className="flex items-center space-x-2 text-slate-700 cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <label className="flex items-center space-x-2 text-[var(--ip-text-secondary)] cursor-pointer p-2.5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)]">
                           <input
                             type="checkbox"
                             checked={mtoWeekends}
                             onChange={(e) => setMtoWeekends(e.target.checked)}
-                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            className="rounded border-[var(--ip-border)] text-[#833AB4] focus:ring-[#833AB4]/20"
                           />
                           <span className="text-xs font-medium">Count weekends as working days</span>
                         </label>
 
-                        <label className="flex items-center space-x-2 text-slate-700 cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <label className="flex items-center space-x-2 text-[var(--ip-text-secondary)] cursor-pointer p-2.5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)]">
                           <input
                             type="checkbox"
                             checked={mtoApproval}
                             onChange={(e) => setMtoApproval(e.target.checked)}
-                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            className="rounded border-[var(--ip-border)] text-[#833AB4] focus:ring-[#833AB4]/20"
                           />
                           <span className="text-xs font-medium">Requires seller manual approval</span>
                         </label>
 
-                        <label className="flex items-center space-x-2 text-slate-700 cursor-pointer p-2.5 rounded-xl border border-slate-200 bg-white">
+                        <label className="flex items-center space-x-2 text-[var(--ip-text-secondary)] cursor-pointer p-2.5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)]">
                           <input
                             type="checkbox"
                             checked={mtoAccepting}
                             onChange={(e) => setMtoAccepting(e.target.checked)}
-                            className="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                            className="rounded border-[var(--ip-border)] text-[#833AB4] focus:ring-[#833AB4]/20"
                           />
                           <span className="text-xs font-medium">Currently accepting orders</span>
                         </label>
                       </div>
 
                       <div>
-                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
-                          Production Notes <span className="text-slate-400 font-normal">(Optional)</span>
+                        <label className="block text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-1">
+                          Production Notes <span className="text-[var(--ip-text-muted)] font-normal">(Optional)</span>
                         </label>
                         <textarea
                           rows={2}
                           placeholder="e.g., Fabric requires pre-shrinking; dispatched via express courier once quality checked."
                           value={mtoNotes}
                           onChange={(e) => setMtoNotes(e.target.value)}
-                          className="w-full px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                          className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-xl text-xs text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 resize-none"
                         />
                       </div>
 
                       {/* Live Estimated Completion Card */}
                       {mtoEstimate && (
-                        <div className="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                        <div className="p-3.5 rounded-xl bg-[var(--ip-lavender)]/70 border border-[#833AB4]/25 space-y-2">
                           <div className="flex items-center justify-between text-xs font-bold text-indigo-900">
                             <span>Estimated Fulfillment Timeline (Live Preview)</span>
-                            <span className="text-[11px] font-normal text-indigo-700">
+                            <span className="text-[11px] font-normal text-[#833AB4]">
                               Timezone: {mtoEstimate.timezone}
                             </span>
                           </div>
 
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-                            <div className="p-2 bg-white rounded-lg border border-indigo-100">
-                              <span className="text-[10px] text-slate-500 block uppercase font-semibold">Production Complete</span>
+                            <div className="p-2 bg-[var(--ip-surface)] rounded-lg border border-indigo-100">
+                              <span className="text-[10px] text-[var(--ip-text-secondary)] block uppercase font-semibold">Production Complete</span>
                               <strong className="text-indigo-950 font-semibold">
                                 {formatDateInTimezone(new Date(mtoEstimate.estimatedProductionCompletion), mtoEstimate.timezone)}
                               </strong>
                             </div>
-                            <div className="p-2 bg-white rounded-lg border border-indigo-100">
-                              <span className="text-[10px] text-slate-500 block uppercase font-semibold">Ready for Dispatch</span>
+                            <div className="p-2 bg-[var(--ip-surface)] rounded-lg border border-indigo-100">
+                              <span className="text-[10px] text-[var(--ip-text-secondary)] block uppercase font-semibold">Ready for Dispatch</span>
                               <strong className="text-emerald-700 font-bold">
                                 {formatDateInTimezone(new Date(mtoEstimate.estimatedDispatch), mtoEstimate.timezone)}
                               </strong>
                             </div>
-                            <div className="p-2 bg-white rounded-lg border border-indigo-100 col-span-2 sm:col-span-1">
-                              <span className="text-[10px] text-slate-500 block uppercase font-semibold">Customer Delivery</span>
-                              <span className="text-slate-500 text-[11px] italic">Courier dependent</span>
+                            <div className="p-2 bg-[var(--ip-surface)] rounded-lg border border-indigo-100 col-span-2 sm:col-span-1">
+                              <span className="text-[10px] text-[var(--ip-text-secondary)] block uppercase font-semibold">Customer Delivery</span>
+                              <span className="text-[var(--ip-text-secondary)] text-[11px] italic">Courier dependent</span>
                             </div>
                           </div>
 
@@ -1247,12 +1247,12 @@ export function ProductForm({
                   )}
 
                   {trackingMode === "TRACK_QUANTITY" && (
-                    <label className="flex items-center space-x-2 pt-2 text-slate-700 cursor-pointer">
+                    <label className="flex items-center space-x-2 pt-2 text-[var(--ip-text-secondary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={allowBackorders}
                         onChange={(e) => setAllowBackorders(e.target.checked)}
-                        className="rounded border-slate-300 text-blue-600 focus:ring-blue-500"
+                        className="rounded border-[var(--ip-border)] text-[#833AB4] focus:ring-[#833AB4]/20"
                       />
                       <span className="text-xs font-medium">
                         Allow customers to order when out of stock (Backorders)
@@ -1266,14 +1266,14 @@ export function ProductForm({
         )}
 
         {/* Footer Navigation Buttons */}
-        <div className="bg-slate-50 px-6 py-4 border-t border-slate-200 flex items-center justify-between">
+        <div className="bg-[var(--ip-bg-secondary)] px-6 py-4 border-t border-[var(--ip-border)] flex items-center justify-between">
           <div>
             {currentStep > 1 && (
               <button
                 type="button"
                 onClick={handleBack}
                 disabled={isSubmitting}
-                className="px-4 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 disabled:opacity-50 transition"
+                className="px-4 py-2 text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 transition"
               >
                 Back
               </button>
@@ -1285,7 +1285,7 @@ export function ProductForm({
               <button
                 type="button"
                 onClick={handleNext}
-                className="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-xs transition"
+                className="px-5 py-2.5 text-sm font-semibold text-white bg-[#833AB4] hover:bg-[#712F9D] rounded-lg shadow-xs transition"
               >
                 Next Step
               </button>
@@ -1293,7 +1293,7 @@ export function ProductForm({
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="px-6 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm disabled:opacity-50 transition flex items-center"
+                className="px-6 py-2.5 text-sm font-semibold text-white bg-[#833AB4] hover:bg-[#712F9D] rounded-lg shadow-sm disabled:opacity-50 transition flex items-center"
               >
                 {isSubmitting ? (
                   <>

@@ -1,25 +1,25 @@
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
 import { KnowledgeClient } from "@/components/knowledge/knowledge-client";
+import { AppShell } from "@/components/dashboard/app-shell";
+import { requireDashboardShellContext } from "@/lib/tenant/shell-context";
 
 export const instant = false;
 
-export default async function KnowledgePage() {
-  const session = await auth();
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
+export default async function KnowledgePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ workspace?: string }>;
+}) {
+  const { workspace } = await searchParams;
+  const { user, workspaces, currentWorkspace } = await requireDashboardShellContext(workspace);
 
-  const membership = await prisma.tenantMembership.findFirst({
-    where: { userId: session.user.id },
-    include: { tenant: true },
-  });
-
-  if (!membership?.tenant) {
-    redirect("/onboarding");
-  }
-
-  return <KnowledgeClient slug={membership.tenant.slug} role={membership.role} />;
+  return (
+    <AppShell
+      workspaces={workspaces}
+      currentWorkspace={currentWorkspace}
+      user={user}
+      pageTitle="Knowledge Base"
+    >
+      <KnowledgeClient slug={currentWorkspace.slug} role={currentWorkspace.role} />
+    </AppShell>
+  );
 }
-

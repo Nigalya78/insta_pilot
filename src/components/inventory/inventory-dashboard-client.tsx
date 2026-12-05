@@ -873,13 +873,13 @@ export function InventoryDashboardClient({
       }
       return {
         label: item.requiresManualApproval ? "MTO • Approval Req." : "MTO • Active",
-        badgeClass: "bg-indigo-50 text-indigo-700 border-indigo-200",
+        badgeClass: "bg-[var(--ip-lavender)] text-[#833AB4] border-[#833AB4]/25",
       };
     }
     if (item.trackingMode === "NOT_TRACKED") {
       return {
         label: "Not Tracked",
-        badgeClass: "bg-slate-100 text-slate-700 border-slate-200",
+        badgeClass: "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border-[var(--ip-border)]",
       };
     }
     if (item.availableQuantity <= 0) {
@@ -908,7 +908,7 @@ export function InventoryDashboardClient({
       case "STOCK_REMOVED":
         return "bg-rose-50 text-rose-700 border-rose-200";
       case "MANUAL_ADJUSTMENT":
-        return "bg-blue-50 text-blue-700 border-blue-200";
+        return "bg-[var(--ip-lavender)] text-[#833AB4] border-[#833AB4]/25";
       case "DAMAGED":
         return "bg-amber-50 text-amber-800 border-amber-200";
       case "RETURNED":
@@ -920,9 +920,9 @@ export function InventoryDashboardClient({
       case "ORDER_RELEASED":
         return "bg-teal-50 text-teal-700 border-teal-200";
       case "ORDER_COMMITTED":
-        return "bg-indigo-50 text-indigo-700 border-indigo-200";
+        return "bg-[var(--ip-lavender)] text-[#833AB4] border-[#833AB4]/25";
       default:
-        return "bg-slate-100 text-slate-700 border-slate-200";
+        return "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border-[var(--ip-border)]";
     }
   };
 
@@ -944,7 +944,7 @@ export function InventoryDashboardClient({
   );
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex">
+    <div className="min-h-screen bg-[var(--ip-bg-secondary)] text-[var(--ip-text)] flex">
       {/* Sidebar */}
       <DashboardSidebar
         currentWorkspace={activeWorkspace}
@@ -972,7 +972,7 @@ export function InventoryDashboardClient({
                   ? "bg-emerald-50 border-emerald-200 text-emerald-800"
                   : toast.type === "error"
                   ? "bg-rose-50 border-rose-200 text-rose-800"
-                  : "bg-blue-50 border-blue-200 text-blue-800"
+                  : "bg-[var(--ip-lavender)] border-[#833AB4]/25 text-blue-800"
               }`}
             >
               <span>{toast.message}</span>
@@ -988,10 +988,10 @@ export function InventoryDashboardClient({
           {/* Header Section */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--ip-text)]">
                 Inventory
               </h1>
-              <p className="mt-1 text-sm text-slate-500 max-w-2xl">
+              <p className="mt-1 text-sm text-[var(--ip-text-secondary)] max-w-2xl">
                 Track on-hand stock, manage reservations, configure low-stock alerts, and inspect movement ledgers.
               </p>
             </div>
@@ -1000,7 +1000,7 @@ export function InventoryDashboardClient({
               <button
                 type="button"
                 onClick={handleOpenGlobalAdjust}
-                className="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition"
+                className="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-white bg-[#833AB4] hover:bg-[#712F9D] shadow-xs transition"
               >
                 <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1009,9 +1009,9 @@ export function InventoryDashboardClient({
               </button>
               <Link
                 href={`/dashboard/products?workspace=${encodeURIComponent(activeSlug)}`}
-                className="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs transition"
+                className="inline-flex items-center px-4 py-2.5 rounded-lg text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)] shadow-xs transition"
               >
-                <svg className="w-4 h-4 mr-2 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <svg className="w-4 h-4 mr-2 text-[var(--ip-text-secondary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                 </svg>
                 Catalogue Products
@@ -1022,28 +1022,28 @@ export function InventoryDashboardClient({
           {/* TASK 1: Overview Summary KPI Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
             {/* 1. Total Tracked */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] p-4 shadow-xs">
+              <span className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider block truncate">
                 Tracked Items
               </span>
-              <span className="text-2xl font-extrabold text-slate-900 mt-1 block">
+              <span className="text-2xl font-extrabold text-[var(--ip-text)] mt-1 block">
                 {summaryLoading ? "—" : summary?.totalTrackedItems ?? 0}
               </span>
             </div>
 
             {/* 2. Total Physical Stock */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] p-4 shadow-xs">
+              <span className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider block truncate">
                 Physical Stock
               </span>
-              <span className="text-2xl font-extrabold text-slate-900 mt-1 block">
+              <span className="text-2xl font-extrabold text-[var(--ip-text)] mt-1 block">
                 {summaryLoading ? "—" : summary?.totalPhysicalStock ?? 0}
               </span>
             </div>
 
             {/* 3. Reserved Units */}
-            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block truncate">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] p-4 shadow-xs">
+              <span className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider block truncate">
                 Reserved Units
               </span>
               <span className="text-2xl font-extrabold text-amber-600 mt-1 block">
@@ -1052,7 +1052,7 @@ export function InventoryDashboardClient({
             </div>
 
             {/* 4. Available Units */}
-            <div className="bg-white rounded-xl border border-emerald-200 bg-emerald-50/20 p-4 shadow-xs">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-emerald-200 bg-emerald-50/20 p-4 shadow-xs">
               <span className="text-[11px] font-semibold text-emerald-800 uppercase tracking-wider block truncate">
                 Available Units
               </span>
@@ -1066,7 +1066,7 @@ export function InventoryDashboardClient({
               className={`rounded-xl border p-4 shadow-xs transition ${
                 summary && summary.lowStockCount > 0
                   ? "bg-amber-50/50 border-amber-300"
-                  : "bg-white border-slate-200"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)]"
               }`}
             >
               <span className="text-[11px] font-semibold text-amber-800 uppercase tracking-wider block truncate">
@@ -1074,7 +1074,7 @@ export function InventoryDashboardClient({
               </span>
               <span
                 className={`text-2xl font-extrabold mt-1 block ${
-                  summary && summary.lowStockCount > 0 ? "text-amber-700" : "text-slate-900"
+                  summary && summary.lowStockCount > 0 ? "text-amber-700" : "text-[var(--ip-text)]"
                 }`}
               >
                 {summaryLoading ? "—" : summary?.lowStockCount ?? 0}
@@ -1086,7 +1086,7 @@ export function InventoryDashboardClient({
               className={`rounded-xl border p-4 shadow-xs transition ${
                 summary && summary.outOfStockCount > 0
                   ? "bg-rose-50/50 border-rose-300"
-                  : "bg-white border-slate-200"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)]"
               }`}
             >
               <span className="text-[11px] font-semibold text-rose-800 uppercase tracking-wider block truncate">
@@ -1094,7 +1094,7 @@ export function InventoryDashboardClient({
               </span>
               <span
                 className={`text-2xl font-extrabold mt-1 block ${
-                  summary && summary.outOfStockCount > 0 ? "text-rose-700" : "text-slate-900"
+                  summary && summary.outOfStockCount > 0 ? "text-rose-700" : "text-[var(--ip-text)]"
                 }`}
               >
                 {summaryLoading ? "—" : summary?.outOfStockCount ?? 0}
@@ -1102,11 +1102,11 @@ export function InventoryDashboardClient({
             </div>
 
             {/* 7. Made-to-Order */}
-            <div className="bg-white rounded-xl border border-indigo-100 bg-indigo-50/20 p-4 shadow-xs">
-              <span className="text-[11px] font-semibold text-indigo-700 uppercase tracking-wider block truncate">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-indigo-100 bg-[var(--ip-lavender)]/20 p-4 shadow-xs">
+              <span className="text-[11px] font-semibold text-[#833AB4] uppercase tracking-wider block truncate">
                 Made to Order
               </span>
-              <span className="text-2xl font-extrabold text-indigo-700 mt-1 block">
+              <span className="text-2xl font-extrabold text-[#833AB4] mt-1 block">
                 {summaryLoading ? "—" : summary?.byTrackingMode?.MADE_TO_ORDER ?? 0}
               </span>
             </div>
@@ -1117,7 +1117,7 @@ export function InventoryDashboardClient({
             <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center space-x-3">
                 <div className="w-8 h-8 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center font-bold text-sm shrink-0">
-                  ⚠️
+                  Alert:
                 </div>
                 <div>
                   <p className="text-sm font-bold text-amber-900">
@@ -1142,14 +1142,14 @@ export function InventoryDashboardClient({
           )}
 
           {/* View Mode Tabs: Stock Inventory vs Movement Ledger vs Low-Stock Alerts */}
-          <div className="flex items-center space-x-2 border-b border-slate-200">
+          <div className="flex items-center space-x-2 border-b border-[var(--ip-border)]">
             <button
               type="button"
               onClick={() => setActiveTab("stock")}
               className={`pb-3 px-4 text-sm font-bold border-b-2 flex items-center transition ${
                 activeTab === "stock"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "border-blue-600 text-[#833AB4]"
+                  : "border-transparent text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
               }`}
             >
               <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1162,8 +1162,8 @@ export function InventoryDashboardClient({
               onClick={() => setActiveTab("movements")}
               className={`pb-3 px-4 text-sm font-bold border-b-2 flex items-center transition ${
                 activeTab === "movements"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "border-blue-600 text-[#833AB4]"
+                  : "border-transparent text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
               }`}
             >
               <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1176,8 +1176,8 @@ export function InventoryDashboardClient({
               onClick={() => setActiveTab("alerts")}
               className={`pb-3 px-4 text-sm font-bold border-b-2 flex items-center transition ${
                 activeTab === "alerts"
-                  ? "border-blue-600 text-blue-600"
-                  : "border-transparent text-slate-500 hover:text-slate-800"
+                  ? "border-blue-600 text-[#833AB4]"
+                  : "border-transparent text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
               }`}
             >
               <svg className="w-4 h-4 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1195,11 +1195,11 @@ export function InventoryDashboardClient({
           {activeTab === "stock" ? (
             <div className="space-y-6">
               {/* TASK 3: Search, Filters & Controls Bar */}
-              <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
+              <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-4 shadow-xs space-y-4">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
               {/* Search Bar */}
               <div className="relative flex-1 min-w-[240px]">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[var(--ip-text-muted)]">
                   <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                   </svg>
@@ -1209,12 +1209,12 @@ export function InventoryDashboardClient({
                   placeholder="Search by product name, SKU or variant..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2 border border-slate-300 rounded-lg text-sm bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                  className="w-full pl-9 pr-4 py-2 border border-[var(--ip-border)] rounded-lg text-sm bg-[var(--ip-surface)] text-[var(--ip-text)] placeholder:text-[var(--ip-text-muted)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:border-[#833AB4]"
                 />
                 {search && (
                   <button
                     onClick={() => setSearch("")}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600 text-xs"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] text-xs"
                   >
                     Clear
                   </button>
@@ -1230,7 +1230,7 @@ export function InventoryDashboardClient({
                     setCategory(e.target.value);
                     setPage(1);
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs font-medium bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                 >
                   <option value="">All Categories</option>
                   <option value="CLOTHING">Clothing</option>
@@ -1247,7 +1247,7 @@ export function InventoryDashboardClient({
                     setTrackingMode(e.target.value);
                     setPage(1);
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs font-medium bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                 >
                   <option value="">All Tracking Modes</option>
                   <option value="TRACK_QUANTITY">Track Quantity</option>
@@ -1266,7 +1266,7 @@ export function InventoryDashboardClient({
                   className={`px-3 py-2 rounded-lg text-xs font-semibold border transition flex items-center ${
                     lowStockOnly
                       ? "bg-amber-600 text-white border-amber-600 shadow-xs"
-                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                      : "bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)]"
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-amber-400 mr-1.5" />
@@ -1284,7 +1284,7 @@ export function InventoryDashboardClient({
                   className={`px-3 py-2 rounded-lg text-xs font-semibold border transition flex items-center ${
                     outOfStockOnly
                       ? "bg-rose-600 text-white border-rose-600 shadow-xs"
-                      : "bg-white text-slate-700 border-slate-300 hover:bg-slate-50"
+                      : "bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)]"
                   }`}
                 >
                   <span className="w-2 h-2 rounded-full bg-rose-400 mr-1.5" />
@@ -1299,7 +1299,7 @@ export function InventoryDashboardClient({
                     setSortBy(sBy);
                     setSortOrder(sOrder as "asc" | "desc");
                   }}
-                  className="px-3 py-2 border border-slate-300 rounded-lg text-xs font-medium bg-white text-slate-700 focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs font-medium bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                 >
                   <option value="updatedAt_desc">Recently Updated</option>
                   <option value="physicalQuantity_desc">Highest Physical Stock</option>
@@ -1321,7 +1321,7 @@ export function InventoryDashboardClient({
           </div>
 
           {/* TASK 2: Inventory Listing Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] overflow-hidden shadow-xs">
             {/* Error Banner */}
             {error && (
               <div className="p-4 bg-rose-50 border-b border-rose-200 text-sm text-rose-800 flex items-center justify-between">
@@ -1337,8 +1337,8 @@ export function InventoryDashboardClient({
 
             {/* Table */}
             <div className="overflow-x-auto">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-semibold uppercase tracking-wider">
+              <table className="min-w-full divide-y divide-[var(--ip-divider)] text-left text-xs">
+                <thead className="bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] font-semibold uppercase tracking-wider">
                   <tr>
                     <th className="py-3.5 px-4 w-12 text-center">Image</th>
                     <th className="py-3.5 px-4">Product Name</th>
@@ -1354,44 +1354,44 @@ export function InventoryDashboardClient({
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--ip-divider)]">
                   {loading ? (
                     // Loading Skeletons
                     Array.from({ length: 5 }).map((_, i) => (
                       <tr key={i} className="animate-pulse">
                         <td className="py-3.5 px-4 text-center">
-                          <div className="w-10 h-10 bg-slate-200 rounded-lg mx-auto" />
+                          <div className="w-10 h-10 bg-[var(--ip-border)] rounded-lg mx-auto" />
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="w-32 h-3.5 bg-slate-200 rounded mb-1" />
-                          <div className="w-16 h-2.5 bg-slate-100 rounded" />
+                          <div className="w-32 h-3.5 bg-[var(--ip-border)] rounded mb-1" />
+                          <div className="w-16 h-2.5 bg-[var(--ip-bg-secondary)] rounded" />
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="w-20 h-3 bg-slate-200 rounded" />
+                          <div className="w-20 h-3 bg-[var(--ip-border)] rounded" />
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="w-16 h-3 bg-slate-200 rounded" />
+                          <div className="w-16 h-3 bg-[var(--ip-border)] rounded" />
                         </td>
                         <td className="py-3.5 px-4">
-                          <div className="w-24 h-4 bg-slate-200 rounded-full" />
+                          <div className="w-24 h-4 bg-[var(--ip-border)] rounded-full" />
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <div className="w-8 h-3.5 bg-slate-200 rounded ml-auto" />
+                          <div className="w-8 h-3.5 bg-[var(--ip-border)] rounded ml-auto" />
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <div className="w-8 h-3.5 bg-slate-200 rounded ml-auto" />
+                          <div className="w-8 h-3.5 bg-[var(--ip-border)] rounded ml-auto" />
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <div className="w-8 h-3.5 bg-slate-200 rounded ml-auto" />
+                          <div className="w-8 h-3.5 bg-[var(--ip-border)] rounded ml-auto" />
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <div className="w-6 h-3 bg-slate-200 rounded mx-auto" />
+                          <div className="w-6 h-3 bg-[var(--ip-border)] rounded mx-auto" />
                         </td>
                         <td className="py-3.5 px-4 text-center">
-                          <div className="w-16 h-4 bg-slate-200 rounded-full mx-auto" />
+                          <div className="w-16 h-4 bg-[var(--ip-border)] rounded-full mx-auto" />
                         </td>
                         <td className="py-3.5 px-4 text-right">
-                          <div className="w-16 h-6 bg-slate-200 rounded ml-auto" />
+                          <div className="w-16 h-6 bg-[var(--ip-border)] rounded ml-auto" />
                         </td>
                       </tr>
                     ))
@@ -1400,15 +1400,15 @@ export function InventoryDashboardClient({
                     <tr>
                       <td colSpan={11} className="py-16 text-center">
                         <div className="max-w-sm mx-auto flex flex-col items-center">
-                          <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                          <div className="w-12 h-12 rounded-full bg-[var(--ip-bg-secondary)] text-[var(--ip-text-muted)] flex items-center justify-center mb-3">
                             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
                           </div>
-                          <h3 className="text-base font-bold text-slate-800">
+                          <h3 className="text-base font-bold text-[var(--ip-text)]">
                             No Inventory Records Found
                           </h3>
-                          <p className="text-xs text-slate-500 mt-1">
+                          <p className="text-xs text-[var(--ip-text-secondary)] mt-1">
                             {isFiltered
                               ? "No inventory matches your current search or filter criteria. Try adjusting your filters."
                               : "Inventory is automatically generated when products and variants are created or imported."}
@@ -1424,7 +1424,7 @@ export function InventoryDashboardClient({
                             ) : (
                               <Link
                                 href={`/dashboard/products/new?workspace=${encodeURIComponent(activeSlug)}`}
-                                className="px-4 py-2 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition"
+                                className="px-4 py-2 bg-[#833AB4] text-white rounded-lg text-xs font-semibold hover:bg-[#712F9D] transition"
                               >
                                 Add a Product
                               </Link>
@@ -1442,11 +1442,11 @@ export function InventoryDashboardClient({
                         item.product.images?.[0]?.imageUrl;
 
                       return (
-                        <tr key={item.id} className="hover:bg-slate-50/80 transition">
+                        <tr key={item.id} className="hover:bg-[var(--ip-bg-secondary)]/80 transition">
                           {/* Image */}
                           <td className="py-3.5 px-4 text-center">
                             {imgUrl ? (
-                              <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 mx-auto shrink-0">
+                              <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] mx-auto shrink-0">
                                 <Image
                                   src={imgUrl}
                                   alt={item.product.name}
@@ -1456,33 +1456,33 @@ export function InventoryDashboardClient({
                                 />
                               </div>
                             ) : (
-                              <div className="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center mx-auto text-xs font-bold">
+                              <div className="w-10 h-10 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] text-[var(--ip-text-muted)] flex items-center justify-center mx-auto text-xs font-bold">
                                 {item.product.name.charAt(0).toUpperCase()}
                               </div>
                             )}
                           </td>
 
                           {/* Product Name */}
-                          <td className="py-3.5 px-4 font-medium text-slate-900 max-w-xs truncate">
+                          <td className="py-3.5 px-4 font-medium text-[var(--ip-text)] max-w-xs truncate">
                             <span className="block truncate">{item.product.name}</span>
-                            <span className="text-[11px] text-slate-400 font-mono">
+                            <span className="text-[11px] text-[var(--ip-text-muted)] font-mono">
                               /{item.product.slug}
                             </span>
                           </td>
 
                           {/* SKU / Variant */}
                           <td className="py-3.5 px-4">
-                            <span className="font-mono font-semibold text-slate-800 block">
+                            <span className="font-mono font-semibold text-[var(--ip-text)] block">
                               {item.variant?.sku || "PRODUCT-LEVEL"}
                             </span>
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-[var(--ip-text-secondary)]">
                               {item.variant?.variantName || "Default"}
                             </span>
                           </td>
 
                           {/* Category */}
                           <td className="py-3.5 px-4">
-                            <span className="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">
+                            <span className="inline-flex px-2 py-0.5 rounded text-[11px] font-medium bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]">
                               {item.product.category}
                             </span>
                           </td>
@@ -1492,10 +1492,10 @@ export function InventoryDashboardClient({
                             <span
                               className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold ${
                                 item.trackingMode === "TRACK_QUANTITY"
-                                  ? "bg-blue-50 text-blue-700 border border-blue-200"
+                                  ? "bg-[var(--ip-lavender)] text-[#833AB4] border border-[#833AB4]/25"
                                   : item.trackingMode === "MADE_TO_ORDER"
-                                  ? "bg-indigo-50 text-indigo-700 border border-indigo-200"
-                                  : "bg-slate-100 text-slate-600 border border-slate-200"
+                                  ? "bg-[var(--ip-lavender)] text-[#833AB4] border border-[#833AB4]/25"
+                                  : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border border-[var(--ip-border)]"
                               }`}
                             >
                               {item.trackingMode === "MADE_TO_ORDER"
@@ -1505,7 +1505,7 @@ export function InventoryDashboardClient({
                           </td>
 
                           {/* Physical Stock */}
-                          <td className="py-3.5 px-4 text-right font-medium text-slate-800">
+                          <td className="py-3.5 px-4 text-right font-medium text-[var(--ip-text)]">
                             {item.physicalQuantity}
                           </td>
 
@@ -1532,7 +1532,7 @@ export function InventoryDashboardClient({
                           </td>
 
                           {/* Threshold */}
-                          <td className="py-3.5 px-4 text-center text-slate-500 font-mono">
+                          <td className="py-3.5 px-4 text-center text-[var(--ip-text-secondary)] font-mono">
                             {item.lowStockThreshold ?? "—"}
                           </td>
 
@@ -1552,7 +1552,7 @@ export function InventoryDashboardClient({
                               type="button"
                               onClick={() => handleOpenAdjust(item)}
                               title="Update physical stock count"
-                              className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition"
+                              className="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] shadow-2xs transition"
                             >
                               Adjust
                             </button>
@@ -1562,7 +1562,7 @@ export function InventoryDashboardClient({
                               type="button"
                               onClick={() => handleOpenConfigure(item)}
                               title="Configure tracking mode and thresholds"
-                              className="px-2.5 py-1 text-xs font-semibold rounded-md border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 shadow-2xs transition"
+                              className="px-2.5 py-1 text-xs font-semibold rounded-md border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] shadow-2xs transition"
                             >
                               Settings
                             </button>
@@ -1572,7 +1572,7 @@ export function InventoryDashboardClient({
                               type="button"
                               onClick={() => handleOpenHistory(item)}
                               title="View audit movement ledger"
-                              className="p-1 rounded-md text-slate-500 hover:text-slate-800 hover:bg-slate-100 transition inline-flex items-center align-middle"
+                              className="p-1 rounded-md text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)] hover:bg-[var(--ip-bg-secondary)] transition inline-flex items-center align-middle"
                             >
                               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -1589,7 +1589,7 @@ export function InventoryDashboardClient({
 
             {/* Pagination Controls */}
             {pagination.totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+              <div className="px-4 py-3 border-t border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] flex items-center justify-between text-xs text-[var(--ip-text-secondary)]">
                 <span>
                   Showing page <strong>{pagination.page}</strong> of{" "}
                   <strong>{pagination.totalPages}</strong> ({pagination.total} total items)
@@ -1599,14 +1599,14 @@ export function InventoryDashboardClient({
                   <button
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
                   >
                     Previous
                   </button>
                   <button
                     disabled={page >= pagination.totalPages}
                     onClick={() => setPage((p) => Math.min(pagination.totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
                   >
                     Next
                   </button>
@@ -1621,13 +1621,13 @@ export function InventoryDashboardClient({
         ========================================================================= */
         <div className="space-y-4">
           {/* Movement Filters Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-4 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--ip-divider)]">
               <div>
-                <h3 className="text-base font-bold text-slate-900">
+                <h3 className="text-base font-bold text-[var(--ip-text)]">
                   Audit Movement History Ledger
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Detailed ledger showing additions, reductions, corrections, damage, and customer returns across all items.
                 </p>
               </div>
@@ -1643,7 +1643,7 @@ export function InventoryDashboardClient({
                     setMovementEndDate("");
                     setMovementPage(1);
                   }}
-                  className="px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
+                  className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] text-xs font-semibold text-rose-600 hover:bg-rose-50 transition"
                 >
                   Reset Filters
                 </button>
@@ -1653,7 +1653,7 @@ export function InventoryDashboardClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs">
               {/* Product Filter */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">Product</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">Product</label>
                 <select
                   value={movementProductFilter}
                   onChange={(e) => {
@@ -1661,7 +1661,7 @@ export function InventoryDashboardClient({
                     setMovementVariantFilter("");
                     setMovementPage(1);
                   }}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 >
                   <option value="">All Products</option>
                   {uniqueProducts.map((p) => (
@@ -1674,14 +1674,14 @@ export function InventoryDashboardClient({
 
               {/* Variant Filter */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">Variant / SKU</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">Variant / SKU</label>
                 <select
                   value={movementVariantFilter}
                   onChange={(e) => {
                     setMovementVariantFilter(e.target.value);
                     setMovementPage(1);
                   }}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 >
                   <option value="">All Variants</option>
                   {uniqueVariants
@@ -1696,14 +1696,14 @@ export function InventoryDashboardClient({
 
               {/* Movement Type Filter */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">Movement Type</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">Movement Type</label>
                 <select
                   value={movementTypeFilter}
                   onChange={(e) => {
                     setMovementTypeFilter(e.target.value);
                     setMovementPage(1);
                   }}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 >
                   <option value="">All Movement Types</option>
                   <option value="STOCK_ADDED">Stock Added (Restock)</option>
@@ -1720,7 +1720,7 @@ export function InventoryDashboardClient({
 
               {/* From Date */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">From Date</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">From Date</label>
                 <input
                   type="date"
                   value={movementStartDate}
@@ -1728,13 +1728,13 @@ export function InventoryDashboardClient({
                     setMovementStartDate(e.target.value);
                     setMovementPage(1);
                   }}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-1.5 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 />
               </div>
 
               {/* To Date */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">To Date</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">To Date</label>
                 <input
                   type="date"
                   value={movementEndDate}
@@ -1742,17 +1742,17 @@ export function InventoryDashboardClient({
                     setMovementEndDate(e.target.value);
                     setMovementPage(1);
                   }}
-                  className="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-1.5 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 />
               </div>
             </div>
           </div>
 
           {/* Movement History Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                <thead className="bg-[var(--ip-bg-secondary)] border-b border-[var(--ip-border)] text-[var(--ip-text-secondary)] font-semibold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3 px-4">Date & Time</th>
                     <th className="py-3 px-4">Product</th>
@@ -1765,23 +1765,23 @@ export function InventoryDashboardClient({
                     <th className="py-3 px-4">Performed By</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--ip-divider)]">
                   {loadingWorkspaceMovements ? (
                     <tr>
-                      <td colSpan={9} className="py-12 text-center text-slate-400">
+                      <td colSpan={9} className="py-12 text-center text-[var(--ip-text-muted)]">
                         Loading movement history ledger...
                       </td>
                     </tr>
                   ) : workspaceMovements.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-12 text-center text-slate-400">
+                      <td colSpan={9} className="py-12 text-center text-[var(--ip-text-muted)]">
                         No stock movements recorded matching the selected filters.
                       </td>
                     </tr>
                   ) : (
                     workspaceMovements.map((m) => (
-                      <tr key={m.id} className="hover:bg-slate-50/80 transition">
-                        <td className="py-3 px-4 text-slate-500 font-mono text-[11px] whitespace-nowrap">
+                      <tr key={m.id} className="hover:bg-[var(--ip-bg-secondary)]/80 transition">
+                        <td className="py-3 px-4 text-[var(--ip-text-secondary)] font-mono text-[11px] whitespace-nowrap">
                           {new Date(m.createdAt).toLocaleDateString("en-IN", {
                             year: "numeric",
                             month: "short",
@@ -1792,10 +1792,10 @@ export function InventoryDashboardClient({
                             minute: "2-digit",
                           })}
                         </td>
-                        <td className="py-3 px-4 font-semibold text-slate-900">
+                        <td className="py-3 px-4 font-semibold text-[var(--ip-text)]">
                           {m.inventory?.product?.name || "Product"}
                         </td>
-                        <td className="py-3 px-4 font-mono text-slate-700">
+                        <td className="py-3 px-4 font-mono text-[var(--ip-text-secondary)]">
                           {m.inventory?.variant?.sku || m.inventory?.variant?.variantName || "Standard (No Variant)"}
                         </td>
                         <td className="py-3 px-4 text-center">
@@ -1814,36 +1814,36 @@ export function InventoryDashboardClient({
                                 ? "text-emerald-600"
                                 : m.quantity < 0
                                 ? "text-rose-600"
-                                : "text-slate-600"
+                                : "text-[var(--ip-text-secondary)]"
                             }
                           >
                             {m.quantity > 0 ? `+${m.quantity}` : m.quantity}
                           </span>
                         </td>
-                        <td className="py-3 px-4 text-right font-mono text-slate-600 whitespace-nowrap">
+                        <td className="py-3 px-4 text-right font-mono text-[var(--ip-text-secondary)] whitespace-nowrap">
                           {m.previousQuantity} →{" "}
-                          <strong className="text-slate-900">{m.newQuantity}</strong>
+                          <strong className="text-[var(--ip-text)]">{m.newQuantity}</strong>
                         </td>
-                        <td className="py-3 px-4 text-slate-500 font-mono text-[11px]">
+                        <td className="py-3 px-4 text-[var(--ip-text-secondary)] font-mono text-[11px]">
                           {m.referenceId || m.referenceType || "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-700 max-w-xs truncate" title={m.note || ""}>
+                        <td className="py-3 px-4 text-[var(--ip-text-secondary)] max-w-xs truncate" title={m.note || ""}>
                           {m.note || "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-600 whitespace-nowrap">
+                        <td className="py-3 px-4 text-[var(--ip-text-secondary)] whitespace-nowrap">
                           {m.performer ? (
                             <div>
-                              <span className="font-semibold text-slate-900 block">
+                              <span className="font-semibold text-[var(--ip-text)] block">
                                 {m.performer.name}
                               </span>
                               {m.performer.email && (
-                                <span className="text-[10px] text-slate-400 block font-mono">
+                                <span className="text-[10px] text-[var(--ip-text-muted)] block font-mono">
                                   {m.performer.email}
                                 </span>
                               )}
                             </div>
                           ) : (
-                            <span className="text-slate-400">System</span>
+                            <span className="text-[var(--ip-text-muted)]">System</span>
                           )}
                         </td>
                       </tr>
@@ -1855,7 +1855,7 @@ export function InventoryDashboardClient({
 
             {/* Movements Pagination Controls */}
             {movementPagination.totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+              <div className="px-4 py-3 border-t border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] flex items-center justify-between text-xs text-[var(--ip-text-secondary)]">
                 <span>
                   Showing page <strong>{movementPagination.page}</strong> of{" "}
                   <strong>{movementPagination.totalPages}</strong> ({movementPagination.total} movements)
@@ -1865,14 +1865,14 @@ export function InventoryDashboardClient({
                   <button
                     disabled={movementPage <= 1}
                     onClick={() => setMovementPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
                   >
                     Previous
                   </button>
                   <button
                     disabled={movementPage >= movementPagination.totalPages}
                     onClick={() => setMovementPage((p) => Math.min(movementPagination.totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
                   >
                     Next
                   </button>
@@ -1887,10 +1887,10 @@ export function InventoryDashboardClient({
         ========================================================================= */
         <div className="space-y-4">
           {/* Alerts Filter & Action Bar */}
-          <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-4 shadow-xs space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[var(--ip-divider)]">
               <div>
-                <h3 className="text-base font-bold text-slate-900 flex items-center">
+                <h3 className="text-base font-bold text-[var(--ip-text)] flex items-center">
                   Low-Stock & Out-of-Stock Alerts
                   {alertCounts.totalActive > 0 && (
                     <span className="ml-2.5 px-2 py-0.5 text-xs font-bold rounded-full bg-rose-100 text-rose-700">
@@ -1898,7 +1898,7 @@ export function InventoryDashboardClient({
                     </span>
                   )}
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Real-time stock threshold warnings. Alerts automatically resolve when inventory is replenished above threshold.
                 </p>
               </div>
@@ -1908,10 +1908,10 @@ export function InventoryDashboardClient({
                   type="button"
                   onClick={handleTriggerAlertSweep}
                   disabled={isSweepingAlerts}
-                  className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 shadow-xs transition disabled:opacity-50"
+                  className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)] shadow-xs transition disabled:opacity-50"
                 >
                   <svg
-                    className={`w-3.5 h-3.5 mr-1.5 text-slate-500 ${isSweepingAlerts ? "animate-spin" : ""}`}
+                    className={`w-3.5 h-3.5 mr-1.5 text-[var(--ip-text-secondary)] ${isSweepingAlerts ? "animate-spin" : ""}`}
                     fill="none"
                     viewBox="0 0 24 24"
                     stroke="currentColor"
@@ -1931,14 +1931,14 @@ export function InventoryDashboardClient({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               {/* Status Filter */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">Alert Status</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">Alert Status</label>
                 <select
                   value={alertStatusFilter}
                   onChange={(e) => {
                     setAlertStatusFilter(e.target.value);
                     setAlertPage(1);
                   }}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 >
                   <option value="ACTIVE">Active Alerts Only</option>
                   <option value="ACKNOWLEDGED">Acknowledged</option>
@@ -1949,14 +1949,14 @@ export function InventoryDashboardClient({
 
               {/* Alert Type Filter */}
               <div>
-                <label className="block text-slate-500 font-semibold mb-1">Alert Severity</label>
+                <label className="block text-[var(--ip-text-secondary)] font-semibold mb-1">Alert Severity</label>
                 <select
                   value={alertTypeFilter}
                   onChange={(e) => {
                     setAlertTypeFilter(e.target.value);
                     setAlertPage(1);
                   }}
-                  className="w-full px-2.5 py-2 border border-slate-300 rounded-lg bg-white text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-2.5 py-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 >
                   <option value="">All Types (Low Stock & Out of Stock)</option>
                   <option value="OUT_OF_STOCK">Out of Stock Only</option>
@@ -1967,10 +1967,10 @@ export function InventoryDashboardClient({
           </div>
 
           {/* Alerts Table */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] shadow-xs overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-600 font-semibold uppercase tracking-wider text-[11px]">
+                <thead className="bg-[var(--ip-bg-secondary)] border-b border-[var(--ip-border)] text-[var(--ip-text-secondary)] font-semibold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-3 px-4">Severity</th>
                     <th className="py-3 px-4">Product / Item</th>
@@ -1982,20 +1982,20 @@ export function InventoryDashboardClient({
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--ip-divider)]">
                   {alertsLoading ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-slate-400">
+                      <td colSpan={8} className="py-12 text-center text-[var(--ip-text-muted)]">
                         Loading inventory alerts...
                       </td>
                     </tr>
                   ) : alerts.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-12 text-center text-slate-500">
+                      <td colSpan={8} className="py-12 text-center text-[var(--ip-text-secondary)]">
                         <div className="max-w-sm mx-auto space-y-2">
-                          <span className="text-2xl block">🎉</span>
-                          <p className="font-semibold text-slate-700">No alerts found</p>
-                          <p className="text-xs text-slate-400">
+                          
+                          <p className="font-semibold text-[var(--ip-text-secondary)]">No alerts found</p>
+                          <p className="text-xs text-[var(--ip-text-muted)]">
                             {alertStatusFilter === "ACTIVE"
                               ? "All tracked items currently maintain sufficient on-hand inventory levels."
                               : "No alerts match your selected filters."}
@@ -2009,7 +2009,7 @@ export function InventoryDashboardClient({
                       const isOutOfStock = alert.alertType === "OUT_OF_STOCK";
 
                       return (
-                        <tr key={alert.id} className="hover:bg-slate-50/70 transition">
+                        <tr key={alert.id} className="hover:bg-[var(--ip-bg-secondary)]/70 transition">
                           {/* Alert Severity Badge */}
                           <td className="py-3 px-4 whitespace-nowrap">
                             <span
@@ -2031,7 +2031,7 @@ export function InventoryDashboardClient({
                           {/* Product */}
                           <td className="py-3 px-4">
                             <div className="flex items-center space-x-3">
-                              <div className="w-9 h-9 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden relative shrink-0">
+                              <div className="w-9 h-9 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] overflow-hidden relative shrink-0">
                                 {inv.product.imageUrl ? (
                                   <Image
                                     src={inv.product.imageUrl}
@@ -2040,7 +2040,7 @@ export function InventoryDashboardClient({
                                     className="object-cover"
                                   />
                                 ) : (
-                                  <div className="w-full h-full flex items-center justify-center text-slate-400">
+                                  <div className="w-full h-full flex items-center justify-center text-[var(--ip-text-muted)]">
                                     <svg
                                       className="w-4 h-4"
                                       fill="none"
@@ -2058,10 +2058,10 @@ export function InventoryDashboardClient({
                                 )}
                               </div>
                               <div className="min-w-0">
-                                <span className="font-semibold text-slate-900 block truncate">
+                                <span className="font-semibold text-[var(--ip-text)] block truncate">
                                   {inv.product.name}
                                 </span>
-                                <span className="text-[11px] text-slate-400 block">
+                                <span className="text-[11px] text-[var(--ip-text-muted)] block">
                                   {inv.product.category}
                                 </span>
                               </div>
@@ -2072,15 +2072,15 @@ export function InventoryDashboardClient({
                           <td className="py-3 px-4 whitespace-nowrap">
                             {inv.variant ? (
                               <div>
-                                <span className="font-medium text-slate-800 block">
+                                <span className="font-medium text-[var(--ip-text)] block">
                                   {inv.variant.variantName}
                                 </span>
-                                <span className="font-mono text-[10px] text-slate-400 block">
+                                <span className="font-mono text-[10px] text-[var(--ip-text-muted)] block">
                                   SKU: {inv.variant.sku}
                                 </span>
                               </div>
                             ) : (
-                              <span className="text-slate-400 italic">Standard (No Variants)</span>
+                              <span className="text-[var(--ip-text-muted)] italic">Standard (No Variants)</span>
                             )}
                           </td>
 
@@ -2093,15 +2093,15 @@ export function InventoryDashboardClient({
                             >
                               {inv.availableQuantity}
                             </span>
-                            <span className="text-slate-400 mx-1">/</span>
-                            <span className="text-slate-500 font-medium">
+                            <span className="text-[var(--ip-text-muted)] mx-1">/</span>
+                            <span className="text-[var(--ip-text-secondary)] font-medium">
                               {inv.lowStockThreshold ?? 5} units
                             </span>
                           </td>
 
                           {/* Message */}
                           <td className="py-3 px-4 max-w-xs">
-                            <p className="text-slate-600 text-xs truncate" title={alert.message}>
+                            <p className="text-[var(--ip-text-secondary)] text-xs truncate" title={alert.message}>
                               {alert.message}
                             </p>
                           </td>
@@ -2113,21 +2113,21 @@ export function InventoryDashboardClient({
                                 alert.status === "ACTIVE"
                                   ? "bg-rose-50 text-rose-700 border border-rose-200"
                                   : alert.status === "ACKNOWLEDGED"
-                                  ? "bg-blue-50 text-blue-700 border border-blue-200"
+                                  ? "bg-[var(--ip-lavender)] text-[#833AB4] border border-[#833AB4]/25"
                                   : "bg-emerald-50 text-emerald-700 border border-emerald-200"
                               }`}
                             >
                               {alert.status}
                             </span>
                             {alert.resolvedAt && (
-                              <span className="text-[10px] text-slate-400 block mt-0.5">
+                              <span className="text-[10px] text-[var(--ip-text-muted)] block mt-0.5">
                                 Resolved: {new Date(alert.resolvedAt).toLocaleDateString()}
                               </span>
                             )}
                           </td>
 
                           {/* Created Date */}
-                          <td className="py-3 px-4 whitespace-nowrap text-slate-500 font-mono text-[11px]">
+                          <td className="py-3 px-4 whitespace-nowrap text-[var(--ip-text-secondary)] font-mono text-[11px]">
                             {new Date(alert.createdAt).toLocaleString()}
                           </td>
 
@@ -2138,7 +2138,7 @@ export function InventoryDashboardClient({
                               <button
                                 type="button"
                                 onClick={() => handleOpenAdjustFromAlert(alert)}
-                                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 shadow-xs transition"
+                                className="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold text-white bg-[#833AB4] hover:bg-[#712F9D] shadow-xs transition"
                               >
                                 Adjust Stock
                               </button>
@@ -2148,7 +2148,7 @@ export function InventoryDashboardClient({
                                 <button
                                   type="button"
                                   onClick={() => handleAcknowledgeAlert(alert.id)}
-                                  className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition"
+                                  className="inline-flex items-center px-2 py-1 rounded-md text-xs font-medium text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] hover:bg-[var(--ip-bg-secondary)] transition"
                                   title="Mark as Acknowledged"
                                 >
                                   Acknowledge
@@ -2178,7 +2178,7 @@ export function InventoryDashboardClient({
 
             {/* Alerts Pagination Controls */}
             {alertPagination.totalPages > 1 && (
-              <div className="px-4 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs text-slate-600">
+              <div className="px-4 py-3 border-t border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] flex items-center justify-between text-xs text-[var(--ip-text-secondary)]">
                 <span>
                   Showing page <strong>{alertPagination.page}</strong> of{" "}
                   <strong>{alertPagination.totalPages}</strong> ({alertPagination.total} alerts)
@@ -2188,14 +2188,14 @@ export function InventoryDashboardClient({
                   <button
                     disabled={alertPage <= 1}
                     onClick={() => setAlertPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
                   >
                     Previous
                   </button>
                   <button
                     disabled={alertPage >= alertPagination.totalPages}
                     onClick={() => setAlertPage((p) => Math.min(alertPagination.totalPages, p + 1))}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
+                    className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] disabled:opacity-50 disabled:cursor-not-allowed font-medium transition"
                   >
                     Next
                   </button>
@@ -2213,19 +2213,19 @@ export function InventoryDashboardClient({
       ========================================================================= */}
       {adjustModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] max-w-lg w-full p-6 shadow-2xl animate-in fade-in zoom-in-95 duration-150 max-h-[90vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--ip-divider)]">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-[var(--ip-lavender)] text-[#833AB4] flex items-center justify-center shrink-0">
                   <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                   </svg>
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-bold text-[var(--ip-text)]">
                     Manual Stock Adjustment
                   </h3>
-                  <p className="text-xs text-slate-500">
+                  <p className="text-xs text-[var(--ip-text-secondary)]">
                     Record inventory additions, reductions, cycle counts, or damages.
                   </p>
                 </div>
@@ -2233,7 +2233,7 @@ export function InventoryDashboardClient({
               <button
                 type="button"
                 onClick={() => setAdjustModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] p-1 rounded-lg"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -2244,13 +2244,13 @@ export function InventoryDashboardClient({
             <form onSubmit={handleSubmitAdjust} className="flex-1 overflow-y-auto my-4 space-y-4 pr-1">
               {/* Product / Variant Selection */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   Product / Variant Item *
                 </label>
                 <select
                   value={selectedInventoryId}
                   onChange={(e) => setSelectedInventoryId(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] font-medium focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                 >
                   <option value="" disabled>Select an inventory item...</option>
                   {inventoryItems.map((item) => (
@@ -2263,21 +2263,21 @@ export function InventoryDashboardClient({
 
               {/* Current Stock Snapshot */}
               {selectedAdjustItem && (
-                <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs">
+                <div className="grid grid-cols-3 gap-2 p-3 rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] text-center text-xs">
                   <div>
-                    <span className="text-slate-500 block">Current Physical</span>
-                    <span className="text-base font-bold text-slate-800">
+                    <span className="text-[var(--ip-text-secondary)] block">Current Physical</span>
+                    <span className="text-base font-bold text-[var(--ip-text)]">
                       {currentPhysical}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Reserved</span>
+                    <span className="text-[var(--ip-text-secondary)] block">Reserved</span>
                     <span className="text-base font-bold text-amber-600">
                       {reservedStock}
                     </span>
                   </div>
                   <div>
-                    <span className="text-slate-500 block">Available</span>
+                    <span className="text-[var(--ip-text-secondary)] block">Available</span>
                     <span className="text-base font-bold text-emerald-600">
                       {Math.max(0, currentPhysical - reservedStock)}
                     </span>
@@ -2287,7 +2287,7 @@ export function InventoryDashboardClient({
 
               {/* Adjustment Type Selector (5 Types) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1.5">
                   Adjustment Operation *
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -2297,11 +2297,11 @@ export function InventoryDashboardClient({
                     className={`px-3 py-2 rounded-lg text-xs font-semibold border transition text-left flex flex-col justify-between ${
                       adjustType === "ADD"
                         ? "bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-500/20"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        : "bg-[var(--ip-surface)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                     }`}
                   >
                     <span className="font-bold">+ Add Stock</span>
-                    <span className="text-[10px] text-slate-500 font-normal">Restock / Received</span>
+                    <span className="text-[10px] text-[var(--ip-text-secondary)] font-normal">Restock / Received</span>
                   </button>
 
                   <button
@@ -2310,11 +2310,11 @@ export function InventoryDashboardClient({
                     className={`px-3 py-2 rounded-lg text-xs font-semibold border transition text-left flex flex-col justify-between ${
                       adjustType === "REMOVE"
                         ? "bg-rose-50 border-rose-500 text-rose-800 ring-2 ring-rose-500/20"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        : "bg-[var(--ip-surface)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                     }`}
                   >
                     <span className="font-bold">- Remove Stock</span>
-                    <span className="text-[10px] text-slate-500 font-normal">Manual deduction</span>
+                    <span className="text-[10px] text-[var(--ip-text-secondary)] font-normal">Manual deduction</span>
                   </button>
 
                   <button
@@ -2323,11 +2323,11 @@ export function InventoryDashboardClient({
                     className={`px-3 py-2 rounded-lg text-xs font-semibold border transition text-left flex flex-col justify-between ${
                       adjustType === "CORRECTION"
                         ? "bg-amber-50 border-amber-500 text-amber-800 ring-2 ring-amber-500/20"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        : "bg-[var(--ip-surface)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                     }`}
                   >
                     <span className="font-bold">= Correct Stock</span>
-                    <span className="text-[10px] text-slate-500 font-normal">Cycle count audit</span>
+                    <span className="text-[10px] text-[var(--ip-text-secondary)] font-normal">Cycle count audit</span>
                   </button>
 
                   <button
@@ -2336,11 +2336,11 @@ export function InventoryDashboardClient({
                     className={`px-3 py-2 rounded-lg text-xs font-semibold border transition text-left flex flex-col justify-between ${
                       adjustType === "DAMAGED"
                         ? "bg-red-50 border-red-500 text-red-800 ring-2 ring-red-500/20"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        : "bg-[var(--ip-surface)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                     }`}
                   >
-                    <span className="font-bold">✕ Damaged</span>
-                    <span className="text-[10px] text-slate-500 font-normal">Loss or broken</span>
+                    <span className="font-bold">Damaged</span>
+                    <span className="text-[10px] text-[var(--ip-text-secondary)] font-normal">Loss or broken</span>
                   </button>
 
                   <button
@@ -2348,19 +2348,24 @@ export function InventoryDashboardClient({
                     onClick={() => setAdjustType("RETURN")}
                     className={`px-3 py-2 rounded-lg text-xs font-semibold border transition text-left flex flex-col justify-between col-span-2 sm:col-span-1 ${
                       adjustType === "RETURN"
-                        ? "bg-indigo-50 border-indigo-500 text-indigo-800 ring-2 ring-indigo-500/20"
-                        : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
+                        ? "bg-[var(--ip-lavender)] border-[#833AB4] text-indigo-800 ring-2 ring-[#833AB4]/20/20"
+                        : "bg-[var(--ip-surface)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                     }`}
                   >
-                    <span className="font-bold">↩ Return</span>
-                    <span className="text-[10px] text-slate-500 font-normal">Customer return</span>
+                    <span className="font-bold inline-flex items-center gap-1">
+                      <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M9 14l-4-4m0 0l4-4m-4 4h11a4 4 0 010 8h-1" />
+                      </svg>
+                      Return
+                    </span>
+                    <span className="text-[10px] text-[var(--ip-text-secondary)] font-normal">Customer return</span>
                   </button>
                 </div>
               </div>
 
               {/* Quantity Input */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   {adjustType === "CORRECTION"
                     ? "New Target Physical Count *"
                     : "Quantity to Adjust *"}
@@ -2373,7 +2378,7 @@ export function InventoryDashboardClient({
                     const parsed = parseInt(e.target.value);
                     setAdjustQuantity(isNaN(parsed) ? 0 : parsed);
                   }}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none font-mono"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm bg-[var(--ip-surface)] text-[var(--ip-text)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none font-mono"
                   placeholder={adjustType === "CORRECTION" ? "Enter exact count" : "Enter quantity"}
                   required
                 />
@@ -2381,12 +2386,12 @@ export function InventoryDashboardClient({
 
               {/* Real-time Calculation / Preview */}
               {selectedAdjustItem && (
-                <div className="p-3 rounded-xl bg-blue-50/60 border border-blue-200 text-xs space-y-1.5">
-                  <div className="flex justify-between items-center text-slate-600">
+                <div className="p-3 rounded-xl bg-[var(--ip-lavender)]/60 border border-[#833AB4]/25 text-xs space-y-1.5">
+                  <div className="flex justify-between items-center text-[var(--ip-text-secondary)]">
                     <span>Previous Physical Stock:</span>
                     <span className="font-mono font-medium">{currentPhysical}</span>
                   </div>
-                  <div className="flex justify-between items-center text-slate-600">
+                  <div className="flex justify-between items-center text-[var(--ip-text-secondary)]">
                     <span>Stock Change (Δ):</span>
                     <span
                       className={`font-mono font-bold ${
@@ -2394,13 +2399,13 @@ export function InventoryDashboardClient({
                           ? "text-emerald-600"
                           : computedDelta < 0
                           ? "text-rose-600"
-                          : "text-slate-600"
+                          : "text-[var(--ip-text-secondary)]"
                       }`}
                     >
                       {computedDelta > 0 ? `+${computedDelta}` : computedDelta} units
                     </span>
                   </div>
-                  <div className="flex justify-between items-center font-bold text-slate-900 pt-1 border-t border-blue-200">
+                  <div className="flex justify-between items-center font-bold text-[var(--ip-text)] pt-1 border-t border-[#833AB4]/25">
                     <span>Projected Physical Stock:</span>
                     <span
                       className={`font-mono text-sm ${
@@ -2408,13 +2413,13 @@ export function InventoryDashboardClient({
                           ? "text-rose-600 font-extrabold"
                           : computedNewPhysical < reservedStock
                           ? "text-amber-600 font-extrabold"
-                          : "text-blue-700"
+                          : "text-[#833AB4]"
                       }`}
                     >
                       {computedNewPhysical}
                     </span>
                   </div>
-                  <div className="flex justify-between items-center text-slate-600">
+                  <div className="flex justify-between items-center text-[var(--ip-text-secondary)]">
                     <span>Projected Available Stock:</span>
                     <span className="font-mono font-semibold text-emerald-700">
                       {Math.max(0, computedNewPhysical - reservedStock)}
@@ -2444,7 +2449,7 @@ export function InventoryDashboardClient({
 
               {/* Adjustment Reason (Strictly Required) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   Reason for Adjustment *
                 </label>
                 <textarea
@@ -2453,21 +2458,21 @@ export function InventoryDashboardClient({
                   placeholder="e.g., Weekly cycle audit count, supplier restock batch #44, water damage in warehouse..."
                   value={adjustReason}
                   onChange={(e) => setAdjustReason(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none resize-none"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none resize-none"
                 />
               </div>
 
               {/* Reference / External Note (Optional) */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Reference / Document ID <span className="text-slate-400 font-normal">(Optional)</span>
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
+                  Reference / Document ID <span className="text-[var(--ip-text-muted)] font-normal">(Optional)</span>
                 </label>
                 <input
                   type="text"
                   placeholder="e.g., PO-88392, AUDIT-2026-02, RMA-774"
                   value={adjustReference}
                   onChange={(e) => setAdjustReference(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                 />
               </div>
 
@@ -2478,12 +2483,12 @@ export function InventoryDashboardClient({
                 </div>
               )}
 
-              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-slate-100">
+              <div className="flex items-center justify-end space-x-2 pt-3 border-t border-[var(--ip-divider)]">
                 <button
                   type="button"
                   disabled={isSubmittingAdjust}
                   onClick={() => setAdjustModalOpen(false)}
-                  className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                  className="px-4 py-2 border border-[var(--ip-border)] rounded-lg text-xs font-semibold text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] transition"
                 >
                   Cancel
                 </button>
@@ -2497,7 +2502,7 @@ export function InventoryDashboardClient({
                     computedNewPhysical < reservedStock ||
                     (adjustType !== "CORRECTION" && adjustQuantity <= 0)
                   }
-                  className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1.5"
+                  className="px-5 py-2 bg-[#833AB4] hover:bg-[#712F9D] text-white rounded-lg text-xs font-semibold shadow-xs transition disabled:opacity-50 disabled:cursor-not-allowed flex items-center space-x-1.5"
                 >
                   {isSubmittingAdjust ? (
                     <>
@@ -2519,25 +2524,25 @@ export function InventoryDashboardClient({
       ========================================================================= */}
       {configuringItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center mb-4">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] max-w-md w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-10 h-10 rounded-full bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] flex items-center justify-center mb-4">
               <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
               </svg>
             </div>
 
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-bold text-[var(--ip-text)]">
               Inventory Settings
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-[var(--ip-text-secondary)] mt-1">
               Configure tracking preferences and low-stock alerts for {configuringItem.product.name}.
             </p>
 
             <div className="my-5 space-y-4">
               {/* Tracking Mode */}
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   Tracking Mode
                 </label>
                 <select
@@ -2547,7 +2552,7 @@ export function InventoryDashboardClient({
                       e.target.value as "TRACK_QUANTITY" | "MADE_TO_ORDER" | "NOT_TRACKED"
                     )
                   }
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-xs bg-white text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] font-medium focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                 >
                   <option value="TRACK_QUANTITY">Track Quantity (Active Stock Deductions)</option>
                   <option value="MADE_TO_ORDER">Made to Order (Produced on Confirmation)</option>
@@ -2560,7 +2565,7 @@ export function InventoryDashboardClient({
                 <>
                   {/* Low Stock Alert Threshold */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                       Low-Stock Alert Threshold
                     </label>
                     <input
@@ -2568,20 +2573,20 @@ export function InventoryDashboardClient({
                       min="0"
                       value={configThreshold}
                       onChange={(e) => setConfigThreshold(Math.max(0, parseInt(e.target.value) || 0))}
-                      className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white text-slate-900 focus:ring-2 focus:ring-blue-500 outline-none"
+                      className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm bg-[var(--ip-surface)] text-[var(--ip-text)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                     />
-                    <span className="text-[11px] text-slate-400 mt-1 block">
+                    <span className="text-[11px] text-[var(--ip-text-muted)] mt-1 block">
                       Triggers low stock badge when available units fall to or below this count.
                     </span>
                   </div>
 
                   {/* Allow Backorders Toggle */}
-                  <div className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200">
+                  <div className="flex items-center justify-between p-3 rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
                     <div>
-                      <span className="text-xs font-semibold text-slate-800 block">
+                      <span className="text-xs font-semibold text-[var(--ip-text)] block">
                         Allow Backorders
                       </span>
-                      <span className="text-[11px] text-slate-500">
+                      <span className="text-[11px] text-[var(--ip-text-secondary)]">
                         Allow customers to place orders even when available stock is 0.
                       </span>
                     </div>
@@ -2589,7 +2594,7 @@ export function InventoryDashboardClient({
                       type="checkbox"
                       checked={configBackorders}
                       onChange={(e) => setConfigBackorders(e.target.checked)}
-                      className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                      className="w-4 h-4 text-[#833AB4] rounded border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                     />
                   </div>
                 </>
@@ -2597,10 +2602,10 @@ export function InventoryDashboardClient({
 
               {/* Made-to-Order Settings */}
               {configTrackingMode === "MADE_TO_ORDER" && (
-                <div className="space-y-3 pt-1 border-t border-slate-200">
+                <div className="space-y-3 pt-1 border-t border-[var(--ip-border)]">
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                         Production Duration (Days) *
                       </label>
                       <input
@@ -2609,11 +2614,11 @@ export function InventoryDashboardClient({
                         max="365"
                         value={configMtoDuration}
                         onChange={(e) => setConfigMtoDuration(Math.max(1, parseInt(e.target.value) || 1))}
-                        className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-900 font-bold focus:ring-2 focus:ring-indigo-500 outline-none"
+                        className="w-full px-3 py-1.5 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] font-bold focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                         Preparation Buffer (Days)
                       </label>
                       <input
@@ -2622,45 +2627,45 @@ export function InventoryDashboardClient({
                         max="180"
                         value={configMtoBuffer}
                         onChange={(e) => setConfigMtoBuffer(Math.max(0, parseInt(e.target.value) || 0))}
-                        className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-900 font-bold focus:ring-2 focus:ring-indigo-500 outline-none"
+                        className="w-full px-3 py-1.5 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] font-bold focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                       />
                     </div>
                   </div>
 
-                  <div className="space-y-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
-                    <label className="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                  <div className="space-y-1.5 p-2.5 rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                    <label className="flex items-center space-x-2 text-[var(--ip-text-secondary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={configMtoWeekends}
                         onChange={(e) => setConfigMtoWeekends(e.target.checked)}
-                        className="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                        className="w-3.5 h-3.5 text-[#833AB4] rounded border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                       />
                       <span className="text-[11px] font-medium">Count weekends as working days</span>
                     </label>
 
-                    <label className="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-[var(--ip-text-secondary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={configMtoApproval}
                         onChange={(e) => setConfigMtoApproval(e.target.checked)}
-                        className="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                        className="w-3.5 h-3.5 text-[#833AB4] rounded border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                       />
                       <span className="text-[11px] font-medium">Requires seller approval before production</span>
                     </label>
 
-                    <label className="flex items-center space-x-2 text-slate-700 cursor-pointer">
+                    <label className="flex items-center space-x-2 text-[var(--ip-text-secondary)] cursor-pointer">
                       <input
                         type="checkbox"
                         checked={configMtoAccepting}
                         onChange={(e) => setConfigMtoAccepting(e.target.checked)}
-                        className="w-3.5 h-3.5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500"
+                        className="w-3.5 h-3.5 text-[#833AB4] rounded border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                       />
                       <span className="text-[11px] font-medium">Currently accepting new orders</span>
                     </label>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                       Production Notes (Optional)
                     </label>
                     <textarea
@@ -2668,26 +2673,26 @@ export function InventoryDashboardClient({
                       placeholder="e.g., Sourced on demand; dispatched via express courier once quality checked."
                       value={configMtoNotes}
                       onChange={(e) => setConfigMtoNotes(e.target.value)}
-                      className="w-full px-3 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-900 focus:ring-2 focus:ring-indigo-500 outline-none resize-none"
+                      className="w-full px-3 py-1.5 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-surface)] text-[var(--ip-text)] focus:ring-2 focus:ring-[#833AB4]/20 outline-none resize-none"
                     />
                   </div>
 
                   {/* Live Modal Estimate Preview */}
                   {modalMtoEstimate && (
-                    <div className="p-3 rounded-xl bg-indigo-50/70 border border-indigo-200 text-xs space-y-1.5">
+                    <div className="p-3 rounded-xl bg-[var(--ip-lavender)]/70 border border-[#833AB4]/25 text-xs space-y-1.5">
                       <div className="flex justify-between items-center font-bold text-indigo-900">
                         <span>Fulfillment Timeline (Estimate)</span>
-                        <span className="text-[10px] font-normal text-indigo-700">{modalMtoEstimate.timezone}</span>
+                        <span className="text-[10px] font-normal text-[#833AB4]">{modalMtoEstimate.timezone}</span>
                       </div>
                       <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]">
-                        <div className="p-1.5 bg-white rounded border border-indigo-100">
-                          <span className="text-[9px] text-slate-400 block uppercase font-bold">Prod. Complete</span>
+                        <div className="p-1.5 bg-[var(--ip-surface)] rounded border border-indigo-100">
+                          <span className="text-[9px] text-[var(--ip-text-muted)] block uppercase font-bold">Prod. Complete</span>
                           <strong className="text-indigo-950">
                             {formatDateInTimezone(new Date(modalMtoEstimate.estimatedProductionCompletion), modalMtoEstimate.timezone)}
                           </strong>
                         </div>
-                        <div className="p-1.5 bg-white rounded border border-indigo-100">
-                          <span className="text-[9px] text-slate-400 block uppercase font-bold">Dispatch</span>
+                        <div className="p-1.5 bg-[var(--ip-surface)] rounded border border-indigo-100">
+                          <span className="text-[9px] text-[var(--ip-text-muted)] block uppercase font-bold">Dispatch</span>
                           <strong className="text-emerald-700">
                             {formatDateInTimezone(new Date(modalMtoEstimate.estimatedDispatch), modalMtoEstimate.timezone)}
                           </strong>
@@ -2702,12 +2707,12 @@ export function InventoryDashboardClient({
               )}
             </div>
 
-            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100">
+            <div className="flex items-center justify-end space-x-2 pt-2 border-t border-[var(--ip-divider)]">
               <button
                 type="button"
                 disabled={isSubmittingConfig}
                 onClick={() => setConfiguringItem(null)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                className="px-4 py-2 border border-[var(--ip-border)] rounded-lg text-xs font-semibold text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] transition"
               >
                 Cancel
               </button>
@@ -2715,7 +2720,7 @@ export function InventoryDashboardClient({
                 type="button"
                 disabled={isSubmittingConfig}
                 onClick={handleSubmitConfigure}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-xs transition disabled:opacity-50"
+                className="px-4 py-2 bg-[#833AB4] hover:bg-[#712F9D] text-white rounded-lg text-xs font-semibold shadow-xs transition disabled:opacity-50"
               >
                 {isSubmittingConfig ? "Saving..." : "Save Configuration"}
               </button>
@@ -2729,20 +2734,20 @@ export function InventoryDashboardClient({
       ========================================================================= */}
       {historyItem && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-2xl w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150 max-h-[85vh] flex flex-col">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] max-w-2xl w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150 max-h-[85vh] flex flex-col">
+            <div className="flex items-center justify-between pb-3 border-b border-[var(--ip-divider)]">
               <div>
-                <h3 className="text-lg font-bold text-slate-900">
+                <h3 className="text-lg font-bold text-[var(--ip-text)]">
                   Stock Movement History
                 </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Audit ledger for {historyItem.product.name}{" "}
                   {historyItem.variant && `(${historyItem.variant.sku})`}
                 </p>
               </div>
               <button
                 onClick={() => setHistoryItem(null)}
-                className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+                className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] p-1 rounded-lg"
               >
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -2751,9 +2756,9 @@ export function InventoryDashboardClient({
             </div>
 
             {/* Movement Ledger Table */}
-            <div className="flex-1 overflow-y-auto my-4 border border-slate-200 rounded-xl">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 font-semibold sticky top-0 uppercase tracking-wider text-[11px]">
+            <div className="flex-1 overflow-y-auto my-4 border border-[var(--ip-border)] rounded-xl">
+              <table className="min-w-full divide-y divide-[var(--ip-divider)] text-left text-xs">
+                <thead className="bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] font-semibold sticky top-0 uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Date</th>
                     <th className="py-2.5 px-3">Type</th>
@@ -2763,16 +2768,16 @@ export function InventoryDashboardClient({
                     <th className="py-2.5 px-3">User</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--ip-divider)]">
                   {loadingMovements ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-400">
+                      <td colSpan={6} className="py-8 text-center text-[var(--ip-text-muted)]">
                         Loading movement history...
                       </td>
                     </tr>
                   ) : movements.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-400">
+                      <td colSpan={6} className="py-8 text-center text-[var(--ip-text-muted)]">
                         No movement history recorded yet for this item.
                       </td>
                     </tr>
@@ -2782,8 +2787,8 @@ export function InventoryDashboardClient({
                       const isNegative = m.quantity < 0;
 
                       return (
-                        <tr key={m.id} className="hover:bg-slate-50">
-                          <td className="py-2 px-3 text-slate-500 font-mono text-[11px] whitespace-nowrap">
+                        <tr key={m.id} className="hover:bg-[var(--ip-bg-secondary)]">
+                          <td className="py-2 px-3 text-[var(--ip-text-secondary)] font-mono text-[11px] whitespace-nowrap">
                             {new Date(m.createdAt).toLocaleDateString()}{" "}
                             {new Date(m.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                           </td>
@@ -2796,7 +2801,7 @@ export function InventoryDashboardClient({
                                   ? "bg-rose-50 text-rose-700 border border-rose-200"
                                   : m.movementType === "MANUAL_ADJUSTMENT"
                                   ? "bg-amber-50 text-amber-700 border border-amber-200"
-                                  : "bg-slate-100 text-slate-700 border border-slate-200"
+                                  : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] border border-[var(--ip-border)]"
                               }`}
                             >
                               {m.movementType.replace(/_/g, " ")}
@@ -2809,25 +2814,25 @@ export function InventoryDashboardClient({
                                   ? "text-emerald-600"
                                   : isNegative
                                   ? "text-rose-600"
-                                  : "text-slate-600"
+                                  : "text-[var(--ip-text-secondary)]"
                               }
                             >
                               {isPositive ? `+${m.quantity}` : m.quantity}
                             </span>
                           </td>
-                          <td className="py-2 px-3 text-right font-mono text-slate-600 whitespace-nowrap">
+                          <td className="py-2 px-3 text-right font-mono text-[var(--ip-text-secondary)] whitespace-nowrap">
                             {m.previousQuantity} →{" "}
-                            <strong className="text-slate-900">{m.newQuantity}</strong>
+                            <strong className="text-[var(--ip-text)]">{m.newQuantity}</strong>
                           </td>
-                          <td className="py-2 px-3 text-slate-600 text-[11px] max-w-[200px] truncate">
+                          <td className="py-2 px-3 text-[var(--ip-text-secondary)] text-[11px] max-w-[200px] truncate">
                             <span>{m.note || "—"}</span>
                             {m.referenceId && (
-                              <span className="block text-[10px] text-slate-400 font-mono">
+                              <span className="block text-[10px] text-[var(--ip-text-muted)] font-mono">
                                 Ref: {m.referenceId}
                               </span>
                             )}
                           </td>
-                          <td className="py-2 px-3 text-slate-500 text-[11px] whitespace-nowrap">
+                          <td className="py-2 px-3 text-[var(--ip-text-secondary)] text-[11px] whitespace-nowrap">
                             {m.performer?.name || m.performer?.email || (m.performedBy ? "Admin" : "System")}
                           </td>
                         </tr>
@@ -2838,11 +2843,11 @@ export function InventoryDashboardClient({
               </table>
             </div>
 
-            <div className="flex justify-end pt-2 border-t border-slate-100">
+            <div className="flex justify-end pt-2 border-t border-[var(--ip-divider)]">
               <button
                 type="button"
                 onClick={() => setHistoryItem(null)}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-lg text-xs font-semibold transition"
+                className="px-4 py-2 bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-border)] text-[var(--ip-text)] rounded-lg text-xs font-semibold transition"
               >
                 Close
               </button>

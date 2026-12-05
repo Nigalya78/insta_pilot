@@ -5,6 +5,7 @@ import Link from "next/link";
 import { DashboardSidebar } from "@/components/dashboard/dashboard-sidebar";
 import { DashboardHeader } from "@/components/dashboard/dashboard-header";
 import { type WorkspaceOption } from "@/components/tenant/workspace-switcher";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import type { CustomerWithMetrics } from "@/lib/customer/types";
 
 interface CustomerAddressRecord {
@@ -83,6 +84,8 @@ export function CustomerDetailClient({
 
   // Edit Customer Modal State
   const [editCustomerOpen, setEditCustomerOpen] = useState(false);
+  const [confirmDeleteAddressId, setConfirmDeleteAddressId] = useState<string | null>(null);
+  const [deletingAddress, setDeletingAddress] = useState(false);
   const [editName, setEditName] = useState(initialCustomer.name);
   const [editPhone, setEditPhone] = useState(initialCustomer.phone || "");
   const [editEmail, setEditEmail] = useState(initialCustomer.email || "");
@@ -293,12 +296,16 @@ export function CustomerDetailClient({
     }
   };
 
-  const handleDeleteAddress = async (addressId: string) => {
-    if (!confirm("Are you sure you want to delete this saved address?")) return;
+  const handleDeleteAddress = (addressId: string) => {
+    setConfirmDeleteAddressId(addressId);
+  };
 
+  const confirmDeleteAddress = async () => {
+    if (!confirmDeleteAddressId) return;
+    setDeletingAddress(true);
     try {
       const res = await fetch(
-        `/api/workspaces/${encodeURIComponent(currentSlug)}/customers/${encodeURIComponent(customerId)}/addresses/${encodeURIComponent(addressId)}`,
+        `/api/workspaces/${encodeURIComponent(currentSlug)}/customers/${encodeURIComponent(customerId)}/addresses/${encodeURIComponent(confirmDeleteAddressId)}`,
         { method: "DELETE" }
       );
       if (!res.ok) {
@@ -308,13 +315,16 @@ export function CustomerDetailClient({
       setActionMessage({ type: "success", text: "Address deleted successfully." });
       setRefreshAddressesKey((k) => k + 1);
       reloadCustomerProfile();
+      setConfirmDeleteAddressId(null);
     } catch (err: unknown) {
       setActionMessage({ type: "error", text: err instanceof Error ? err.message : "Error deleting address" });
+    } finally {
+      setDeletingAddress(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[var(--ip-bg-secondary)] flex flex-col">
       <DashboardHeader
         workspaces={workspaces}
         currentSlug={currentSlug}
@@ -332,10 +342,10 @@ export function CustomerDetailClient({
 
         <main className="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-8 py-8">
           {/* Breadcrumb Navigation */}
-          <div className="mb-6 flex items-center text-sm text-slate-500">
+          <div className="mb-6 flex items-center text-sm text-[var(--ip-text-secondary)]">
             <Link
               href={`/dashboard/customers?workspace=${encodeURIComponent(currentSlug)}`}
-              className="hover:text-blue-600 transition flex items-center"
+              className="hover:text-[#833AB4] transition flex items-center"
             >
               <svg className="w-4 h-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -343,7 +353,7 @@ export function CustomerDetailClient({
               Customers
             </Link>
             <span className="mx-2">/</span>
-            <span className="text-slate-800 font-medium truncate max-w-xs">{customer.name}</span>
+            <span className="text-[var(--ip-text)] font-medium truncate max-w-xs">{customer.name}</span>
           </div>
 
           {/* Feedback Alert */}
@@ -366,18 +376,18 @@ export function CustomerDetailClient({
           )}
 
           {/* Customer Profile Header */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6 mb-8">
+          <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs p-6 mb-8">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center space-x-4">
-                <div className="w-14 h-14 rounded-full bg-blue-100 text-blue-700 font-bold text-xl flex items-center justify-center">
+                <div className="w-14 h-14 rounded-full bg-blue-100 text-[#833AB4] font-bold text-xl flex items-center justify-center">
                   {customer.name.charAt(0).toUpperCase()}
                 </div>
                 <div>
-                  <h1 className="text-2xl font-bold text-slate-900">{customer.name}</h1>
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500 mt-1">
+                  <h1 className="text-2xl font-bold text-[var(--ip-text)]">{customer.name}</h1>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-[var(--ip-text-secondary)] mt-1">
                     {customer.phone && (
                       <span className="flex items-center">
-                        <svg className="w-4 h-4 mr-1 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-4 h-4 mr-1 text-[var(--ip-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                         </svg>
                         {customer.phone}
@@ -385,7 +395,7 @@ export function CustomerDetailClient({
                     )}
                     {customer.email && (
                       <span className="flex items-center">
-                        <svg className="w-4 h-4 mr-1 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-4 h-4 mr-1 text-[var(--ip-text-muted)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                         </svg>
                         {customer.email}
@@ -407,7 +417,7 @@ export function CustomerDetailClient({
                     setEditError(null);
                     setEditCustomerOpen(true);
                   }}
-                  className="px-3.5 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 bg-white hover:bg-slate-50 transition"
+                  className="px-3.5 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-medium text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] transition"
                 >
                   Edit Profile
                 </button>
@@ -415,26 +425,26 @@ export function CustomerDetailClient({
             </div>
 
             {/* Metrics Ribbon */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-slate-100">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-[var(--ip-divider)]">
               <div>
-                <span className="text-xs text-slate-500 font-medium">Total Orders</span>
-                <p className="text-xl font-bold text-slate-900 mt-1">{customer.metrics.totalOrders}</p>
+                <span className="text-xs text-[var(--ip-text-secondary)] font-medium">Total Orders</span>
+                <p className="text-xl font-bold text-[var(--ip-text)] mt-1">{customer.metrics.totalOrders}</p>
               </div>
               <div>
-                <span className="text-xs text-slate-500 font-medium">Total Purchase Value</span>
+                <span className="text-xs text-[var(--ip-text-secondary)] font-medium">Total Purchase Value</span>
                 <p className="text-xl font-bold text-emerald-600 mt-1">
                   ₹{Number(customer.metrics.totalSpent).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </p>
               </div>
               <div>
-                <span className="text-xs text-slate-500 font-medium">Average Order Value</span>
-                <p className="text-xl font-bold text-slate-900 mt-1">
+                <span className="text-xs text-[var(--ip-text-secondary)] font-medium">Average Order Value</span>
+                <p className="text-xl font-bold text-[var(--ip-text)] mt-1">
                   ₹{Number(customer.metrics.averageOrderValue).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                 </p>
               </div>
               <div>
-                <span className="text-xs text-slate-500 font-medium">Last Order Date</span>
-                <p className="text-sm font-semibold text-slate-800 mt-2">
+                <span className="text-xs text-[var(--ip-text-secondary)] font-medium">Last Order Date</span>
+                <p className="text-sm font-semibold text-[var(--ip-text)] mt-2">
                   {customer.metrics.lastOrderDate ? (
                     new Date(customer.metrics.lastOrderDate).toLocaleDateString("en-IN", {
                       day: "numeric",
@@ -442,7 +452,7 @@ export function CustomerDetailClient({
                       year: "numeric",
                     })
                   ) : (
-                    <span className="text-slate-400 italic font-normal">None yet</span>
+                    <span className="text-[var(--ip-text-muted)] italic font-normal">None yet</span>
                   )}
                 </p>
               </div>
@@ -450,17 +460,17 @@ export function CustomerDetailClient({
           </div>
 
           {/* Saved Addresses Section */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6 mb-8">
+          <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs p-6 mb-8">
             <div className="flex items-center justify-between mb-4">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Saved Delivery Addresses</h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <h2 className="text-lg font-bold text-[var(--ip-text)]">Saved Delivery Addresses</h2>
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Addresses for checkout fulfillment. Editing saved addresses will never alter past order records.
                 </p>
               </div>
               <button
                 onClick={openAddAddressModal}
-                className="inline-flex items-center px-3 py-1.5 border border-transparent rounded-lg shadow-xs text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 transition"
+                className="inline-flex items-center px-3 py-1.5 border border-transparent rounded-lg shadow-xs text-xs font-medium text-white bg-[#833AB4] hover:bg-[#712F9D] transition"
               >
                 <svg className="w-3.5 h-3.5 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -470,11 +480,11 @@ export function CustomerDetailClient({
             </div>
 
             {addresses.length === 0 ? (
-              <div className="py-8 text-center bg-slate-50 rounded-lg border border-dashed border-slate-200">
-                <p className="text-xs text-slate-500">No saved addresses on file for this customer.</p>
+              <div className="py-8 text-center bg-[var(--ip-bg-secondary)] rounded-lg border border-dashed border-[var(--ip-border)]">
+                <p className="text-xs text-[var(--ip-text-secondary)]">No saved addresses on file for this customer.</p>
                 <button
                   onClick={openAddAddressModal}
-                  className="mt-2 text-xs font-medium text-blue-600 hover:underline"
+                  className="mt-2 text-xs font-medium text-[#833AB4] hover:underline"
                 >
                   Add a delivery address
                 </button>
@@ -485,12 +495,12 @@ export function CustomerDetailClient({
                   <div
                     key={addr.id}
                     className={`relative p-4 rounded-xl border ${
-                      addr.isDefault ? "border-blue-500 bg-blue-50/20" : "border-slate-200 bg-white"
+                      addr.isDefault ? "border-[#833AB4] bg-[var(--ip-lavender)]/20" : "border-[var(--ip-border)] bg-[var(--ip-surface)]"
                     } shadow-xs flex flex-col justify-between`}
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                        <span className="text-xs font-bold uppercase tracking-wider text-[var(--ip-text-secondary)]">
                           {addr.fullName}
                         </span>
                         <div className="flex items-center gap-1.5">
@@ -499,38 +509,38 @@ export function CustomerDetailClient({
                               Default
                             </span>
                           )}
-                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-600">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]">
                             {addr.addressType || "Shipping"}
                           </span>
                         </div>
                       </div>
 
-                      <div className="text-xs text-slate-600 space-y-1">
+                      <div className="text-xs text-[var(--ip-text-secondary)] space-y-1">
                         <p>{addr.addressLine1}</p>
                         {addr.addressLine2 && <p>{addr.addressLine2}</p>}
                         <p>
                           {addr.city}, {addr.state} - {addr.pincode}
                         </p>
-                        <p className="text-slate-500 font-mono text-[11px] mt-1">Phone: {addr.phone}</p>
+                        <p className="text-[var(--ip-text-secondary)] font-mono text-[11px] mt-1">Phone: {addr.phone}</p>
                       </div>
                     </div>
 
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div className="mt-4 pt-3 border-t border-[var(--ip-divider)] flex items-center justify-between text-xs">
                       {!addr.isDefault ? (
                         <button
                           onClick={() => handleSetDefaultAddress(addr.id)}
-                          className="text-blue-600 hover:text-blue-800 font-medium"
+                          className="text-[#833AB4] hover:text-blue-800 font-medium"
                         >
                           Set Default
                         </button>
                       ) : (
-                        <span className="text-slate-400 text-[11px]">Primary Address</span>
+                        <span className="text-[var(--ip-text-muted)] text-[11px]">Primary Address</span>
                       )}
 
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => openEditAddressModal(addr)}
-                          className="text-slate-600 hover:text-slate-900"
+                          className="text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
                         >
                           Edit
                         </button>
@@ -549,52 +559,52 @@ export function CustomerDetailClient({
           </div>
 
           {/* Customer Order History Section */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200">
-              <h2 className="text-lg font-bold text-slate-900">Order History</h2>
-              <p className="text-xs text-slate-500 mt-0.5">
+          <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs overflow-hidden">
+            <div className="px-6 py-4 border-b border-[var(--ip-border)]">
+              <h2 className="text-lg font-bold text-[var(--ip-text)]">Order History</h2>
+              <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                 Past orders placed by this customer in this workspace.
               </p>
             </div>
 
             {loadingOrders ? (
-              <div className="py-12 text-center text-xs text-slate-500">Loading order history...</div>
+              <div className="py-12 text-center text-xs text-[var(--ip-text-secondary)]">Loading order history...</div>
             ) : orders.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500">
+              <div className="py-12 text-center text-xs text-[var(--ip-text-secondary)]">
                 No orders have been recorded for this customer yet.
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-[var(--ip-divider)]">
+                  <thead className="bg-[var(--ip-bg-secondary)]">
                     <tr>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Order Number
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Date
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Order Status
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Payment
                       </th>
-                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Items
                       </th>
-                      <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider">
+                      <th scope="col" className="px-6 py-3 text-right text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Total Amount
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-slate-200">
+                  <tbody className="bg-[var(--ip-surface)] divide-y divide-[var(--ip-divider)]">
                     {orders.map((o) => (
-                      <tr key={o.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">
+                      <tr key={o.id} className="hover:bg-[var(--ip-bg-secondary)]/80 transition-colors">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-[#833AB4]">
                           {o.orderNumber}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-sm text-slate-500">
+                        <td className="px-6 py-4 whitespace-nowrap text-sm text-[var(--ip-text-secondary)]">
                           {new Date(o.createdAt).toLocaleDateString("en-IN", {
                             day: "numeric",
                             month: "short",
@@ -621,16 +631,16 @@ export function CustomerDetailClient({
                             className={`inline-flex items-center px-2 py-0.5 rounded font-medium ${
                               o.paymentStatus === "PAID"
                                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                : "bg-slate-100 text-slate-700"
+                                : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
                             }`}
                           >
                             {o.paymentStatus}
                           </span>
                         </td>
-                        <td className="px-6 py-4 text-xs text-slate-600">
+                        <td className="px-6 py-4 text-xs text-[var(--ip-text-secondary)]">
                           {o.items?.length || 0} item{o.items?.length !== 1 ? "s" : ""}
                         </td>
-                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-slate-900">
+                        <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-bold text-[var(--ip-text)]">
                           ₹{Number(o.totalAmount).toLocaleString("en-IN", { minimumFractionDigits: 2 })}
                         </td>
                       </tr>
@@ -646,8 +656,8 @@ export function CustomerDetailClient({
       {/* Edit Customer Profile Modal */}
       {editCustomerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full p-6 border border-slate-200">
-            <h2 className="text-lg font-bold text-slate-900 mb-2">Edit Customer Profile</h2>
+          <div className="bg-[var(--ip-surface)] rounded-xl shadow-xl max-w-md w-full p-6 border border-[var(--ip-border)]">
+            <h2 className="text-lg font-bold text-[var(--ip-text)] mb-2">Edit Customer Profile</h2>
             {editError && (
               <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-xs text-red-600">
                 {editError}
@@ -655,32 +665,32 @@ export function CustomerDetailClient({
             )}
             <div className="space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   Full Name <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Phone Number</label>
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">Phone Number</label>
                 <input
                   type="text"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">Email Address</label>
                 <input
                   type="email"
                   value={editEmail}
                   onChange={(e) => setEditEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
             </div>
@@ -688,7 +698,7 @@ export function CustomerDetailClient({
               <button
                 type="button"
                 onClick={() => setEditCustomerOpen(false)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="px-4 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
               >
                 Cancel
               </button>
@@ -696,7 +706,7 @@ export function CustomerDetailClient({
                 type="button"
                 disabled={customerSaving || !editName.trim()}
                 onClick={handleUpdateCustomer}
-                className="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-[#833AB4] hover:bg-[#712F9D] disabled:opacity-50"
               >
                 {customerSaving ? "Saving..." : "Save Changes"}
               </button>
@@ -708,8 +718,8 @@ export function CustomerDetailClient({
       {/* Add / Edit Address Modal */}
       {addressModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-lg w-full p-6 border border-slate-200 max-h-[90vh] overflow-y-auto">
-            <h2 className="text-lg font-bold text-slate-900 mb-2">
+          <div className="bg-[var(--ip-surface)] rounded-xl shadow-xl max-w-lg w-full p-6 border border-[var(--ip-border)] max-h-[90vh] overflow-y-auto">
+            <h2 className="text-lg font-bold text-[var(--ip-text)] mb-2">
               {editingAddressId ? "Edit Delivery Address" : "Add Delivery Address"}
             </h2>
 
@@ -722,31 +732,31 @@ export function CustomerDetailClient({
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                     Recipient Full Name <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={addrFullName}
                     onChange={(e) => setAddrFullName(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                     Contact Phone <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={addrPhone}
                     onChange={(e) => setAddrPhone(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   Address Line 1 <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -754,12 +764,12 @@ export function CustomerDetailClient({
                   placeholder="Flat, House no., Building, Street"
                   value={addrLine1}
                   onChange={(e) => setAddrLine1(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                   Address Line 2 (Optional)
                 </label>
                 <input
@@ -767,53 +777,53 @@ export function CustomerDetailClient({
                   placeholder="Apartment, suite, landmark"
                   value={addrLine2}
                   onChange={(e) => setAddrLine2(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                     City <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={addrCity}
                     onChange={(e) => setAddrCity(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                     State <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={addrState}
                     onChange={(e) => setAddrState(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                     Pincode <span className="text-red-500">*</span>
                   </label>
                   <input
                     type="text"
                     value={addrPincode}
                     onChange={(e) => setAddrPincode(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3 pt-2">
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">Address Label</label>
+                  <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">Address Label</label>
                   <select
                     value={addrType}
                     onChange={(e) => setAddrType(e.target.value)}
-                    className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                    className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm bg-[var(--ip-surface)]"
                   >
                     <option value="SHIPPING">Shipping</option>
                     <option value="HOME">Home</option>
@@ -827,9 +837,9 @@ export function CustomerDetailClient({
                       type="checkbox"
                       checked={addrIsDefault}
                       onChange={(e) => setAddrIsDefault(e.target.checked)}
-                      className="rounded text-blue-600 focus:ring-blue-500 h-4 w-4"
+                      className="rounded text-[#833AB4] focus:ring-[#833AB4]/20 h-4 w-4"
                     />
-                    <span className="ml-2 text-xs font-medium text-slate-700">Set as default address</span>
+                    <span className="ml-2 text-xs font-medium text-[var(--ip-text-secondary)]">Set as default address</span>
                   </label>
                 </div>
               </div>
@@ -839,7 +849,7 @@ export function CustomerDetailClient({
               <button
                 type="button"
                 onClick={() => setAddressModalOpen(false)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="px-4 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
               >
                 Cancel
               </button>
@@ -847,7 +857,7 @@ export function CustomerDetailClient({
                 type="button"
                 disabled={addressSaving || !addrFullName.trim() || !addrPhone.trim() || !addrLine1.trim() || !addrCity.trim() || !addrState.trim() || !addrPincode.trim()}
                 onClick={handleSaveAddress}
-                className="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                className="px-4 py-2 border border-transparent rounded-lg text-sm font-medium text-white bg-[#833AB4] hover:bg-[#712F9D] disabled:opacity-50"
               >
                 {addressSaving ? "Saving..." : "Save Address"}
               </button>
@@ -855,6 +865,16 @@ export function CustomerDetailClient({
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmDeleteAddressId)}
+        title="Delete Saved Address"
+        description="Are you sure you want to delete this saved shipping address? This action cannot be undone."
+        confirmLabel="Delete Address"
+        loading={deletingAddress}
+        onConfirm={confirmDeleteAddress}
+        onClose={() => setConfirmDeleteAddressId(null)}
+      />
     </div>
   );
 }

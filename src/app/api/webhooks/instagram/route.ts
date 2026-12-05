@@ -33,30 +33,30 @@ export async function GET(req: Request) {
 
 /**
  * Meta Inbound Webhook Receiver (POST)
- * 1. Enforces rate limits
- * 2. Reads raw payload
- * 3. Validates HMAC-SHA256 signature
- * 4. Persists event with payload deduplication
- * 5. Triggers background synchronous/asynchronous processor
- * 6. Promptly returns 200 OK to Meta
+ * 1. Reads raw payload
+ * 2. Validates HMAC-SHA256 signature (rate-limits only invalid ones)
+ * 3. Persists event with payload deduplication
+ * 4. Triggers background synchronous/asynchronous processor
+ * 5. Promptly returns 200 OK to Meta
  */
+export const maxDuration = 30;
+
 export async function POST(req: Request) {
   const startTime = Date.now();
   const clientIp = getClientIp(req);
 
-  // Rate limiting guard
-  const rateLimitCheck = rateLimit(`webhook_${clientIp}`, { limit: 150, windowMs: 60000 });
-  if (!rateLimitCheck.success) {
-    logger.warn("Webhook rate limit exceeded", { clientIp });
-    return NextResponse.json({ error: "Too many webhook requests" }, { status: 429 });
-  }
-
   const rawBody = await req.text();
   const signature = req.headers.get("x-hub-signature-256");
 
-  // Validate HMAC signature
+  // Validate HMAC signature first. Genuine Meta traffic is signed and arrives from
+  // shared IP ranges, so it must never be throttled; only unsigned/forged requests are.
   const isValid = verifyWebhookSignature(rawBody, signature);
   if (!isValid) {
+    const rateLimitCheck = rateLimit(`webhook_invalid_${clientIp}`, { limit: 30, windowMs: 60000 });
+    if (!rateLimitCheck.success) {
+      logger.warn("Webhook rate limit exceeded for invalid signatures", { clientIp });
+      return NextResponse.json({ error: "Too many webhook requests" }, { status: 429 });
+    }
     logger.warn("Invalid webhook signature received", { clientIp });
     return NextResponse.json({ error: "Invalid webhook signature" }, { status: 401 });
   }

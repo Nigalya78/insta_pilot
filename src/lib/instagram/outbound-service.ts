@@ -30,6 +30,15 @@ export interface OutboundMessageResult {
   externalMessageId: string;
 }
 
+export interface AIOutboundSendOptions {
+  tenantId: string;
+  conversationId: string;
+  text: string;
+  aiJobId: string;
+  inboundMessageId: string;
+  idempotencyKey: string;
+}
+
 /**
  * Validates whether the conversation is within the 24-hour messaging window.
  * Returns true if within window, or false if expired.
@@ -38,6 +47,181 @@ export function isWithinMessagingWindow(lastInboundAt: Date | null): boolean {
   if (!lastInboundAt) return true; // optimistic if not recorded
   const TWENTY_FOUR_HOURS_MS = 24 * 60 * 60 * 1000;
   return Date.now() - new Date(lastInboundAt).getTime() <= TWENTY_FOUR_HOURS_MS;
+}
+
+/**
+ * Shared low-level Meta Graph API dispatch + Message persistence.
+ */
+async function dispatchInstagramTextMessage(params: {
+  tenantId: string;
+  conversationId: string;
+  participantId: string;
+  instagramAccount: {
+    id: string;
+    username: string;
+    status: InstagramAccountStatus;
+    pageId: string | null;
+    encryptedAccessToken: string;
+    tokenIV: string;
+    tokenAuthTag: string;
+  };
+  text: string;
+  senderType: MessageSenderType;
+  idempotencyKey?: string;
+  metadata: Record<string, unknown>;
+  onSuccessUpdateConversation: (txData: {
+    lastMessageAt: Date;
+    status: ConversationStatus;
+    unreadCount: number;
+  }) => Record<string, unknown>;
+  rethrowTypedError?: boolean;
+}): Promise<OutboundMessageResult> {
+  const {
+    tenantId,
+    conversationId,
+    participantId,
+    instagramAccount,
+    text,
+    senderType,
+    idempotencyKey,
+    metadata,
+    onSuccessUpdateConversation,
+    rethrowTypedError = false,
+  } = params;
+
+  if (instagramAccount.status !== InstagramAccountStatus.CONNECTED) {
+    throw new Error(
+      `Cannot send message: Instagram account @${instagramAccount.username} is ${instagramAccount.status}. Please reconnect in settings.`
+    );
+  }
+
+  if (!instagramAccount.pageId) {
+    throw new Error(
+      "Cannot send message: Instagram account is missing connected Facebook Page ID."
+    );
+  }
+
+  // Verify 24-hour messaging window
+  const latestInbound = await prisma.message.findFirst({
+    where: {
+      conversationId,
+      tenantId,
+      direction: MessageDirection.INBOUND,
+    },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true, externalTimestamp: true },
+  });
+
+  const lastInboundTime = latestInbound?.externalTimestamp || latestInbound?.createdAt || null;
+  if (!isWithinMessagingWindow(lastInboundTime)) {
+    throw new MessagingWindowExpiredError(
+      "Cannot send message: More than 24 hours have passed since the customer's last message. Meta Platform Policy prevents sending standard messages outside this window."
+    );
+  }
+
+  // Check for idempotent submission
+  if (idempotencyKey) {
+    const existing = await prisma.message.findFirst({
+      where: {
+        tenantId,
+        metadata: {
+          path: ["idempotencyKey"],
+          equals: idempotencyKey,
+        },
+      },
+    });
+    if (existing && existing.deliveryStatus === MessageDeliveryStatus.SENT) {
+      return {
+        message: existing,
+        externalMessageId: existing.externalMessageId || "",
+      };
+    }
+  }
+
+  const pageAccessToken = decryptToken(
+    instagramAccount.encryptedAccessToken,
+    instagramAccount.tokenIV,
+    instagramAccount.tokenAuthTag
+  );
+
+  const pendingMessage = await prisma.message.create({
+    data: {
+      tenantId,
+      conversationId,
+      senderExternalId: instagramAccount.pageId,
+      senderType,
+      direction: MessageDirection.OUTBOUND,
+      messageType: MessageType.TEXT,
+      content: text.trim(),
+      deliveryStatus: MessageDeliveryStatus.PENDING,
+      metadata: {
+        ...metadata,
+        ...(idempotencyKey ? { idempotencyKey } : {}),
+      } as object,
+    },
+  });
+
+  const client = new MetaGraphApiClient();
+
+  try {
+    const metaResponse = await client.sendTextMessage({
+      pageId: instagramAccount.pageId,
+      accessToken: pageAccessToken,
+      recipientIgsid: participantId,
+      text: text.trim(),
+    });
+
+    const updatedMessage = await prisma.message.update({
+      where: { id: pendingMessage.id },
+      data: {
+        deliveryStatus: MessageDeliveryStatus.SENT,
+        externalMessageId: metaResponse.message_id,
+        updatedAt: new Date(),
+      },
+    });
+
+    const conversationUpdate = onSuccessUpdateConversation({
+      lastMessageAt: new Date(),
+      status: ConversationStatus.PENDING,
+      unreadCount: 0,
+    });
+
+    await prisma.conversation.update({
+      where: { id: conversationId },
+      data: conversationUpdate,
+    });
+
+    return {
+      message: updatedMessage,
+      externalMessageId: metaResponse.message_id,
+    };
+  } catch (err: unknown) {
+    const errorMsg = (err as Error).message || "Failed to deliver message via Meta Graph API";
+
+    await prisma.message.update({
+      where: { id: pendingMessage.id },
+      data: {
+        deliveryStatus: MessageDeliveryStatus.FAILED,
+        errorMessage: errorMsg,
+        updatedAt: new Date(),
+      },
+    });
+
+    if (err instanceof TokenExpiredOrRevokedError) {
+      await prisma.instagramAccount.update({
+        where: { id: instagramAccount.id },
+        data: {
+          status: InstagramAccountStatus.EXPIRED,
+          updatedAt: new Date(),
+        },
+      });
+    }
+
+    if (rethrowTypedError) {
+      throw err;
+    }
+    throw new Error(errorMsg);
+  }
 }
 
 /**
@@ -83,153 +267,119 @@ export async function sendOutboundInstagramMessage(
     throw new Error("Conversation not found in workspace");
   }
 
-  const { instagramAccount } = conversation;
-
-  // 3. Confirm Instagram Account Status
-  if (instagramAccount.status !== InstagramAccountStatus.CONNECTED) {
-    throw new Error(
-      `Cannot send message: Instagram account @${instagramAccount.username} is ${instagramAccount.status}. Please reconnect in settings.`
-    );
-  }
-
-  if (!instagramAccount.pageId) {
-    throw new Error(
-      "Cannot send message: Instagram account is missing connected Facebook Page ID."
-    );
-  }
-
-  // 4. Verify 24-hour messaging window
-  // Find the latest inbound message timestamp in this conversation
-  const latestInbound = await prisma.message.findFirst({
+  // 3. Cancel any pending AI auto-reply jobs since a human agent is replying
+  await prisma.aIAutoReplyJob.updateMany({
     where: {
-      conversationId: conversation.id,
       tenantId: context.tenant.id,
-      direction: MessageDirection.INBOUND,
+      conversationId: conversation.id,
+      status: "PENDING",
     },
-    orderBy: { createdAt: "desc" },
-    select: { createdAt: true, externalTimestamp: true },
+    data: {
+      status: "CANCELLED",
+      lastError: "Cancelled because a human agent sent a manual reply",
+      completedAt: new Date(),
+    },
   });
 
-  const lastInboundTime = latestInbound?.externalTimestamp || latestInbound?.createdAt || null;
-  if (!isWithinMessagingWindow(lastInboundTime)) {
-    throw new MessagingWindowExpiredError(
-      "Cannot send message: More than 24 hours have passed since the customer's last message. Meta Platform Policy prevents sending standard messages outside this window."
+  // 4. Dispatch via shared helper & auto-transition to HUMAN_ACTIVE
+  return dispatchInstagramTextMessage({
+    tenantId: context.tenant.id,
+    conversationId: conversation.id,
+    participantId: conversation.participantId,
+    instagramAccount: conversation.instagramAccount,
+    text,
+    senderType: MessageSenderType.PAGE,
+    idempotencyKey,
+    metadata: {
+      sentByUserId: userId,
+    },
+    onSuccessUpdateConversation: (base) => {
+      const updateData: Record<string, unknown> = {
+        ...base,
+        pendingAiDraft: null,
+        lastAutoReplyError: null,
+      };
+      if (conversation.controlMode !== "HUMAN_ACTIVE") {
+        updateData.controlMode = "HUMAN_ACTIVE";
+        updateData.isAiEnabled = false;
+        if (!conversation.assignedUserId) {
+          updateData.assignedUserId = userId;
+        }
+      }
+      return updateData;
+    },
+  });
+}
+
+export class HumanTakeoverCancelledError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "HumanTakeoverCancelledError";
+  }
+}
+
+/**
+ * System-initiated AI auto-reply dispatch.
+ * Re-verifies controlMode === AI_ACTIVE, autoReplyEnabled, and !requireHumanApproval
+ * immediately before calling Meta Graph API, and preserves AI_ACTIVE mode.
+ */
+export async function sendAIOutboundInstagramMessage(
+  options: AIOutboundSendOptions
+): Promise<OutboundMessageResult> {
+  const { tenantId, conversationId, text, aiJobId, inboundMessageId, idempotencyKey } = options;
+
+  if (!text || text.trim() === "") {
+    throw new Error("AI reply text cannot be empty");
+  }
+
+  const [conversation, aiSettings] = await Promise.all([
+    prisma.conversation.findFirst({
+      where: { id: conversationId, tenantId },
+      include: { instagramAccount: true },
+    }),
+    prisma.workspaceAISettings.findUnique({
+      where: { tenantId },
+    }),
+  ]);
+
+  if (!conversation) {
+    throw new Error("Conversation not found in workspace");
+  }
+
+  // Human takeover & settings safety re-check right before Meta dispatch
+  if (conversation.controlMode !== "AI_ACTIVE" || !conversation.isAiEnabled) {
+    throw new HumanTakeoverCancelledError(
+      `Cancelled AI send: conversation controlMode is ${conversation.controlMode}`
+    );
+  }
+  if (!aiSettings?.isEnabled || !aiSettings?.autoReplyEnabled) {
+    throw new HumanTakeoverCancelledError(
+      "Cancelled AI send: AI or automatic replies were disabled during generation"
+    );
+  }
+  if (aiSettings.requireHumanApproval) {
+    throw new HumanTakeoverCancelledError(
+      "Cancelled AI send: human approval was enabled during generation"
     );
   }
 
-  // 5. Decrypt Page Access Token
-  const pageAccessToken = decryptToken(
-    instagramAccount.encryptedAccessToken,
-    instagramAccount.tokenIV,
-    instagramAccount.tokenAuthTag
-  );
-
-  // 6. Check for idempotent submission
-  if (idempotencyKey) {
-    const existing = await prisma.message.findFirst({
-      where: {
-        tenantId: context.tenant.id,
-        metadata: {
-          path: ["idempotencyKey"],
-          equals: idempotencyKey,
-        },
-      },
-    });
-    if (existing) {
-      return {
-        message: existing,
-        externalMessageId: existing.externalMessageId || "",
-      };
-    }
-  }
-
-  // 7. Persist message initially with status PENDING
-  const pendingMessage = await prisma.message.create({
-    data: {
-      tenantId: context.tenant.id,
-      conversationId: conversation.id,
-      senderExternalId: instagramAccount.pageId,
-      senderType: MessageSenderType.PAGE,
-      direction: MessageDirection.OUTBOUND,
-      messageType: MessageType.TEXT,
-      content: text.trim(),
-      deliveryStatus: MessageDeliveryStatus.PENDING,
-      metadata: {
-        sentByUserId: userId,
-        ...(idempotencyKey ? { idempotencyKey } : {}),
-      },
+  return dispatchInstagramTextMessage({
+    tenantId,
+    conversationId: conversation.id,
+    participantId: conversation.participantId,
+    instagramAccount: conversation.instagramAccount,
+    text,
+    senderType: MessageSenderType.SYSTEM,
+    idempotencyKey,
+    rethrowTypedError: true,
+    metadata: {
+      isAiGenerated: true,
+      aiJobId,
+      inboundMessageId,
     },
+    onSuccessUpdateConversation: (base) => ({
+      ...base,
+      lastAutoReplyError: null,
+    }),
   });
-
-  // 8. Dispatch to Meta Graph API
-  const client = new MetaGraphApiClient();
-
-  try {
-    const metaResponse = await client.sendTextMessage({
-      pageId: instagramAccount.pageId,
-      accessToken: pageAccessToken,
-      recipientIgsid: conversation.participantId,
-      text: text.trim(),
-    });
-
-    // 9. Update message record on success
-    const updatedMessage = await prisma.message.update({
-      where: { id: pendingMessage.id },
-      data: {
-        deliveryStatus: MessageDeliveryStatus.SENT,
-        externalMessageId: metaResponse.message_id,
-        updatedAt: new Date(),
-      },
-    });
-
-    // 10. Update Conversation snippet & timestamp, and auto-transition to HUMAN_ACTIVE if not already
-    const updateData: Record<string, unknown> = {
-      lastMessageAt: new Date(),
-      status: ConversationStatus.PENDING,
-      unreadCount: 0, // Sending a reply resets internal unread count
-    };
-
-    if (conversation.controlMode !== "HUMAN_ACTIVE") {
-      updateData.controlMode = "HUMAN_ACTIVE";
-      updateData.isAiEnabled = false;
-      if (!conversation.assignedUserId) {
-        updateData.assignedUserId = userId;
-      }
-    }
-
-    await prisma.conversation.update({
-      where: { id: conversation.id },
-      data: updateData,
-    });
-
-    return {
-      message: updatedMessage,
-      externalMessageId: metaResponse.message_id,
-    };
-  } catch (err: unknown) {
-    const errorMsg = (err as Error).message || "Failed to deliver message via Meta Graph API";
-
-    // Mark message FAILED
-    await prisma.message.update({
-      where: { id: pendingMessage.id },
-      data: {
-        deliveryStatus: MessageDeliveryStatus.FAILED,
-        errorMessage: errorMsg,
-        updatedAt: new Date(),
-      },
-    });
-
-    // If token was expired or revoked, transition account status
-    if (err instanceof TokenExpiredOrRevokedError) {
-      await prisma.instagramAccount.update({
-        where: { id: instagramAccount.id },
-        data: {
-          status: InstagramAccountStatus.EXPIRED,
-          updatedAt: new Date(),
-        },
-      });
-    }
-
-    throw new Error(errorMsg);
-  }
 }

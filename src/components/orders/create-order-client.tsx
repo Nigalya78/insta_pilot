@@ -378,12 +378,12 @@ export function CreateOrderClient({
     const activeVars = selectedProduct.variants.filter((v) => v.isActive);
     const variant = activeVars.find((v) => v.id === selectedVariantId) || activeVars[0];
     if (!variant) {
-      alert("Please select an active variant");
+      setActionError("Please select an active variant.");
       return;
     }
 
     if (itemQuantity < 1) {
-      alert("Quantity must be at least 1");
+      setActionError("Quantity must be at least 1.");
       return;
     }
 
@@ -651,7 +651,7 @@ export function CreateOrderClient({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[var(--ip-bg-secondary)] flex flex-col">
       <DashboardHeader
         workspaces={workspaces}
         currentSlug={currentSlug}
@@ -671,24 +671,24 @@ export function CreateOrderClient({
           {/* Header & Breadcrumb */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
-              <div className="flex items-center space-x-2 text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">
+              <div className="flex items-center space-x-2 text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                 <Link
                   href={`/dashboard/orders?workspace=${encodeURIComponent(currentSlug)}`}
-                  className="hover:text-blue-600 transition"
+                  className="hover:text-[#833AB4] transition"
                 >
                   Orders
                 </Link>
                 <span>/</span>
-                <span className="text-slate-800">New Manual Order</span>
+                <span className="text-[var(--ip-text)]">New Manual Order</span>
               </div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-bold text-[var(--ip-text)] tracking-tight">
                 Create Order
               </h1>
             </div>
 
             <Link
               href={`/dashboard/orders?workspace=${encodeURIComponent(currentSlug)}`}
-              className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition self-start sm:self-auto"
+              className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg hover:bg-[var(--ip-bg-secondary)] transition self-start sm:self-auto"
             >
               Cancel
             </Link>
@@ -732,19 +732,19 @@ export function CreateOrderClient({
             {/* Left Column: Form Details (8 cols) */}
             <div className="lg:col-span-7 xl:col-span-8 space-y-8">
               {/* SECTION 1: Customer Selection */}
-              <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
-                <div className="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+              <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs p-6">
+                <div className="flex items-center justify-between mb-4 pb-3 border-b border-[var(--ip-divider)]">
                   <div className="flex items-center space-x-2">
-                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-[#833AB4] text-xs font-bold">
                       1
                     </span>
-                    <h2 className="text-base font-bold text-slate-900">
+                    <h2 className="text-base font-bold text-[var(--ip-text)]">
                       Customer & Delivery Address
                     </h2>
                   </div>
 
                   {/* Mode Toggle */}
-                  <div className="flex items-center p-0.5 rounded-lg bg-slate-100 text-xs font-medium">
+                  <div className="flex items-center p-0.5 rounded-lg bg-[var(--ip-bg-secondary)] text-xs font-medium">
                     <button
                       type="button"
                       onClick={() => {
@@ -754,8 +754,8 @@ export function CreateOrderClient({
                       }}
                       className={`px-3 py-1.5 rounded-md transition ${
                         customerMode === "search"
-                          ? "bg-white text-slate-900 shadow-xs font-semibold"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-[var(--ip-surface)] text-[var(--ip-text)] shadow-xs font-semibold"
+                          : "text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
                       }`}
                     >
                       Existing Customer
@@ -768,8 +768,8 @@ export function CreateOrderClient({
                       }}
                       className={`px-3 py-1.5 rounded-md transition ${
                         customerMode === "new"
-                          ? "bg-white text-slate-900 shadow-xs font-semibold"
-                          : "text-slate-500 hover:text-slate-800"
+                          ? "bg-[var(--ip-surface)] text-[var(--ip-text)] shadow-xs font-semibold"
+                          : "text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
                       }`}
                     >
                       New Customer
@@ -781,7 +781,7 @@ export function CreateOrderClient({
                   <div className="space-y-4">
                     {!selectedCustomer ? (
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                           Search Customer by Name, Phone, or Email
                         </label>
                         <div className="relative">
@@ -796,11 +796,11 @@ export function CreateOrderClient({
                               }
                             }}
                             placeholder="e.g. Priya Sharma, 9876543210, priya@gmail.com..."
-                            className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                            className="w-full px-3.5 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-sm text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                           />
                           {searchingCustomers && (
                             <div className="absolute right-3 top-3">
-                              <svg className="animate-spin h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+                              <svg className="animate-spin h-4 w-4 text-[#833AB4]" fill="none" viewBox="0 0 24 24">
                                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                               </svg>
@@ -810,24 +810,24 @@ export function CreateOrderClient({
 
                         {/* Customer Search Results Dropdown */}
                         {customerSearchResults.length > 0 && (
-                          <div className="mt-2 border border-slate-200 rounded-lg bg-white shadow-md divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                          <div className="mt-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)] shadow-md divide-y divide-[var(--ip-divider)] max-h-60 overflow-y-auto">
                             {customerSearchResults.map((cust) => (
                               <button
                                 key={cust.id}
                                 type="button"
                                 onClick={() => handleSelectCustomer(cust)}
-                                className="w-full text-left px-4 py-3 hover:bg-blue-50/60 transition flex items-center justify-between group"
+                                className="w-full text-left px-4 py-3 hover:bg-[var(--ip-lavender)]/60 transition flex items-center justify-between group"
                               >
                                 <div>
-                                  <div className="text-sm font-semibold text-slate-900 group-hover:text-blue-600">
+                                  <div className="text-sm font-semibold text-[var(--ip-text)] group-hover:text-[#833AB4]">
                                     {cust.name}
                                   </div>
-                                  <div className="text-xs text-slate-500 mt-0.5 flex items-center space-x-3">
-                                    {cust.phone && <span>📞 {cust.phone}</span>}
-                                    {cust.email && <span>✉️ {cust.email}</span>}
+                                  <div className="text-xs text-[var(--ip-text-secondary)] mt-0.5 flex items-center space-x-3">
+                                    {cust.phone && <span>Phone: {cust.phone}</span>}
+                                    {cust.email && <span>Email: {cust.email}</span>}
                                   </div>
                                 </div>
-                                <span className="text-xs font-semibold text-blue-600 opacity-0 group-hover:opacity-100 transition">
+                                <span className="text-xs font-semibold text-[#833AB4] opacity-0 group-hover:opacity-100 transition">
                                   Select &rarr;
                                 </span>
                               </button>
@@ -836,7 +836,7 @@ export function CreateOrderClient({
                         )}
 
                         {customerSearchTerm && !searchingCustomers && customerSearchResults.length === 0 && (
-                          <div className="mt-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
+                          <div className="mt-2 p-3 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] text-xs text-[var(--ip-text-secondary)] text-center">
                             No customers found matching &quot;{customerSearchTerm}&quot;. You can{" "}
                             <button
                               type="button"
@@ -844,7 +844,7 @@ export function CreateOrderClient({
                                 setCustomerMode("new");
                                 setNewCustomerName(customerSearchTerm);
                               }}
-                              className="text-blue-600 font-semibold underline"
+                              className="text-[#833AB4] font-semibold underline"
                             >
                               create a new customer
                             </button>
@@ -855,18 +855,18 @@ export function CreateOrderClient({
                     ) : (
                       /* Selected Customer Card */
                       <div className="space-y-4">
-                        <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/40 flex items-start justify-between">
+                        <div className="p-4 rounded-xl border border-[#833AB4]/25 bg-[var(--ip-lavender)]/40 flex items-start justify-between">
                           <div className="flex items-start space-x-3">
-                            <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm shrink-0">
+                            <div className="w-10 h-10 rounded-full bg-[#833AB4] text-white font-bold flex items-center justify-center text-sm shrink-0">
                               {selectedCustomer.name[0]?.toUpperCase()}
                             </div>
                             <div>
-                              <div className="text-sm font-bold text-slate-900">
+                              <div className="text-sm font-bold text-[var(--ip-text)]">
                                 {selectedCustomer.name}
                               </div>
-                              <div className="text-xs text-slate-600 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                                {selectedCustomer.phone && <span>📞 {selectedCustomer.phone}</span>}
-                                {selectedCustomer.email && <span>✉️ {selectedCustomer.email}</span>}
+                              <div className="text-xs text-[var(--ip-text-secondary)] mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                                {selectedCustomer.phone && <span>Phone: {selectedCustomer.phone}</span>}
+                                {selectedCustomer.email && <span>Email: {selectedCustomer.email}</span>}
                               </div>
                             </div>
                           </div>
@@ -877,7 +877,7 @@ export function CreateOrderClient({
                               setSelectedAddressId("");
                               setShowAddNewAddress(false);
                             }}
-                            className="text-xs text-slate-500 hover:text-rose-600 font-semibold transition"
+                            className="text-xs text-[var(--ip-text-secondary)] hover:text-rose-600 font-semibold transition"
                           >
                             Change Customer
                           </button>
@@ -886,13 +886,13 @@ export function CreateOrderClient({
                         {/* Customer Saved Addresses */}
                         <div className="space-y-3 pt-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold text-slate-700 uppercase tracking-wider">
+                            <span className="text-xs font-bold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                               Delivery Address Book
                             </span>
                             <button
                               type="button"
                               onClick={() => setShowAddNewAddress(!showAddNewAddress)}
-                              className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition"
+                              className="text-xs font-semibold text-[#833AB4] hover:text-blue-800 transition"
                             >
                               {showAddNewAddress ? "Choose from saved" : "+ Add new address"}
                             </button>
@@ -905,8 +905,8 @@ export function CreateOrderClient({
                                   key={addr.id}
                                   className={`block p-3.5 rounded-lg border cursor-pointer transition ${
                                     selectedAddressId === addr.id
-                                      ? "border-blue-500 bg-blue-50/50 ring-1 ring-blue-400"
-                                      : "border-slate-200 bg-slate-50 hover:bg-slate-100/70"
+                                      ? "border-[#833AB4] bg-[var(--ip-lavender)]/50 ring-1 ring-blue-400"
+                                      : "border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-bg-secondary)]/70"
                                   }`}
                                 >
                                   <div className="flex items-start space-x-3">
@@ -920,19 +920,19 @@ export function CreateOrderClient({
                                         setNewFullName(addr.fullName);
                                         setNewPhone(addr.phone);
                                       }}
-                                      className="mt-1 text-blue-600 focus:ring-blue-500"
+                                      className="mt-1 text-[#833AB4] focus:ring-[#833AB4]/20"
                                     />
                                     <div className="flex-1 text-xs">
                                       <div className="flex items-center space-x-2">
-                                        <span className="font-bold text-slate-900">{addr.fullName}</span>
-                                        <span className="text-slate-500">({addr.phone})</span>
+                                        <span className="font-bold text-[var(--ip-text)]">{addr.fullName}</span>
+                                        <span className="text-[var(--ip-text-secondary)]">({addr.phone})</span>
                                         {addr.isDefault && (
-                                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700">
+                                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[var(--ip-border)] text-[var(--ip-text-secondary)]">
                                             Default
                                           </span>
                                         )}
                                       </div>
-                                      <div className="text-slate-600 mt-1">
+                                      <div className="text-[var(--ip-text-secondary)] mt-1">
                                         {addr.addressLine1}
                                         {addr.addressLine2 ? `, ${addr.addressLine2}` : ""},{" "}
                                         {addr.city}, {addr.state} - {addr.pincode}
@@ -946,13 +946,13 @@ export function CreateOrderClient({
 
                           {/* Address Form (when adding new or no saved addresses) */}
                           {(showAddNewAddress || !selectedCustomer.addresses?.length) && (
-                            <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3">
-                              <div className="text-xs font-semibold text-slate-700">
+                            <div className="p-4 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)]/60 space-y-3">
+                              <div className="text-xs font-semibold text-[var(--ip-text-secondary)]">
                                 New Delivery Address Details
                               </div>
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                                 <div>
-                                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                  <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                     Recipient Name *
                                   </label>
                                   <input
@@ -960,11 +960,11 @@ export function CreateOrderClient({
                                     value={newFullName}
                                     onChange={(e) => setNewFullName(e.target.value)}
                                     placeholder="Full Name"
-                                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                  <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                     Contact Phone *
                                   </label>
                                   <input
@@ -972,13 +972,13 @@ export function CreateOrderClient({
                                     value={newPhone}
                                     onChange={(e) => setNewPhone(e.target.value)}
                                     placeholder="10-digit mobile number"
-                                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                   />
                                 </div>
                               </div>
 
                               <div>
-                                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                   Address Line 1 *
                                 </label>
                                 <input
@@ -986,12 +986,12 @@ export function CreateOrderClient({
                                   value={newAddressLine1}
                                   onChange={(e) => setNewAddressLine1(e.target.value)}
                                   placeholder="Flat, House no., Building, Street"
-                                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                  className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                 />
                               </div>
 
                               <div>
-                                <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                   Address Line 2 (Optional)
                                 </label>
                                 <input
@@ -999,13 +999,13 @@ export function CreateOrderClient({
                                   value={newAddressLine2}
                                   onChange={(e) => setNewAddressLine2(e.target.value)}
                                   placeholder="Apartment, Landmark, Area"
-                                  className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                  className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                 />
                               </div>
 
                               <div className="grid grid-cols-3 gap-3">
                                 <div>
-                                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                  <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                     City *
                                   </label>
                                   <input
@@ -1013,11 +1013,11 @@ export function CreateOrderClient({
                                     value={newCity}
                                     onChange={(e) => setNewCity(e.target.value)}
                                     placeholder="City"
-                                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                  <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                     State *
                                   </label>
                                   <input
@@ -1025,11 +1025,11 @@ export function CreateOrderClient({
                                     value={newState}
                                     onChange={(e) => setNewState(e.target.value)}
                                     placeholder="State"
-                                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                   />
                                 </div>
                                 <div>
-                                  <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                                  <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                                     Pincode *
                                   </label>
                                   <input
@@ -1037,7 +1037,7 @@ export function CreateOrderClient({
                                     value={newPincode}
                                     onChange={(e) => setNewPincode(e.target.value)}
                                     placeholder="6-digit PIN"
-                                    className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                                    className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                                   />
                                 </div>
                               </div>
@@ -1052,7 +1052,7 @@ export function CreateOrderClient({
                   <div className="space-y-4">
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                           Customer Name *
                         </label>
                         <input
@@ -1063,11 +1063,11 @@ export function CreateOrderClient({
                             if (!newFullName) setNewFullName(e.target.value);
                           }}
                           placeholder="e.g. Rahul Verma"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                           Phone Number
                         </label>
                         <input
@@ -1078,11 +1078,11 @@ export function CreateOrderClient({
                             if (!newPhone) setNewPhone(e.target.value);
                           }}
                           placeholder="e.g. 9876543210"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                         />
                       </div>
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1">
+                        <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                           Email (Optional)
                         </label>
                         <input
@@ -1090,19 +1090,19 @@ export function CreateOrderClient({
                           value={newCustomerEmail}
                           onChange={(e) => setNewCustomerEmail(e.target.value)}
                           placeholder="rahul@example.com"
-                          className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                         />
                       </div>
                     </div>
 
                     {/* Delivery Address fields for new customer */}
-                    <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/60 space-y-3 mt-4">
-                      <div className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
+                    <div className="p-4 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)]/60 space-y-3 mt-4">
+                      <div className="text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                         Delivery Address
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                             Recipient Name *
                           </label>
                           <input
@@ -1110,11 +1110,11 @@ export function CreateOrderClient({
                             value={newFullName}
                             onChange={(e) => setNewFullName(e.target.value)}
                             placeholder="Full Name"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                             Contact Phone *
                           </label>
                           <input
@@ -1122,13 +1122,13 @@ export function CreateOrderClient({
                             value={newPhone}
                             onChange={(e) => setNewPhone(e.target.value)}
                             placeholder="10-digit mobile"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                           Address Line 1 *
                         </label>
                         <input
@@ -1136,12 +1136,12 @@ export function CreateOrderClient({
                           value={newAddressLine1}
                           onChange={(e) => setNewAddressLine1(e.target.value)}
                           placeholder="House/Flat No., Street, Building"
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                         />
                       </div>
 
                       <div>
-                        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                        <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                           Address Line 2 (Optional)
                         </label>
                         <input
@@ -1149,13 +1149,13 @@ export function CreateOrderClient({
                           value={newAddressLine2}
                           onChange={(e) => setNewAddressLine2(e.target.value)}
                           placeholder="Landmark, Area, Sector"
-                          className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                          className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                         />
                       </div>
 
                       <div className="grid grid-cols-3 gap-3">
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                             City *
                           </label>
                           <input
@@ -1163,11 +1163,11 @@ export function CreateOrderClient({
                             value={newCity}
                             onChange={(e) => setNewCity(e.target.value)}
                             placeholder="City"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                             State *
                           </label>
                           <input
@@ -1175,11 +1175,11 @@ export function CreateOrderClient({
                             value={newState}
                             onChange={(e) => setNewState(e.target.value)}
                             placeholder="State"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                             Pincode *
                           </label>
                           <input
@@ -1187,7 +1187,7 @@ export function CreateOrderClient({
                             value={newPincode}
                             onChange={(e) => setNewPincode(e.target.value)}
                             placeholder="6-digit PIN"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
                       </div>
@@ -1197,12 +1197,12 @@ export function CreateOrderClient({
               </div>
 
               {/* SECTION 2: Product & Variant Selection */}
-              <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
-                <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-slate-100">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+              <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs p-6">
+                <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-[var(--ip-divider)]">
+                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-[#833AB4] text-xs font-bold">
                     2
                   </span>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-bold text-[var(--ip-text)]">
                     Product & Variant Selection
                   </h2>
                 </div>
@@ -1210,7 +1210,7 @@ export function CreateOrderClient({
                 <div className="space-y-4">
                   {/* Search Bar */}
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">
+                    <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                       Search Active Catalogue
                     </label>
                     <div className="relative">
@@ -1219,11 +1219,11 @@ export function CreateOrderClient({
                         value={productSearchTerm}
                         onChange={(e) => setProductSearchTerm(e.target.value)}
                         placeholder="Search product name, SKU, or category..."
-                        className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-lg text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition"
+                        className="w-full px-3.5 py-2.5 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-sm text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20 focus:bg-[var(--ip-surface)] transition"
                       />
                       {searchingProducts && (
                         <div className="absolute right-3 top-3">
-                          <svg className="animate-spin h-4 w-4 text-blue-600" fill="none" viewBox="0 0 24 24">
+                          <svg className="animate-spin h-4 w-4 text-[#833AB4]" fill="none" viewBox="0 0 24 24">
                             <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                             <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z" />
                           </svg>
@@ -1233,9 +1233,9 @@ export function CreateOrderClient({
                   </div>
 
                   {/* Product Cards Grid / Selector */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto p-1 border border-slate-200 rounded-xl bg-slate-50/40">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-72 overflow-y-auto p-1 border border-[var(--ip-border)] rounded-xl bg-[var(--ip-bg-secondary)]/40">
                     {productSearchResults.length === 0 && !searchingProducts && (
-                      <div className="col-span-2 py-6 text-center text-xs text-slate-500">
+                      <div className="col-span-2 py-6 text-center text-xs text-[var(--ip-text-secondary)]">
                         No active products found.
                       </div>
                     )}
@@ -1248,11 +1248,11 @@ export function CreateOrderClient({
                           onClick={() => handleSelectProduct(prod)}
                           className={`p-3 rounded-lg border text-left cursor-pointer transition flex items-start space-x-3 ${
                             isSelected
-                              ? "bg-blue-50/80 border-blue-500 ring-1 ring-blue-400"
-                              : "bg-white border-slate-200 hover:border-slate-300 shadow-2xs"
+                              ? "bg-[var(--ip-lavender)]/80 border-[#833AB4] ring-1 ring-blue-400"
+                              : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)] shadow-2xs"
                           }`}
                         >
-                          <div className="w-12 h-12 rounded-lg bg-slate-100 border border-slate-200 overflow-hidden relative shrink-0">
+                          <div className="w-12 h-12 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] overflow-hidden relative shrink-0">
                             {prod.images?.[0]?.imageUrl ? (
                               <Image
                                 src={prod.images[0].imageUrl}
@@ -1262,19 +1262,19 @@ export function CreateOrderClient({
                                 className="object-cover"
                               />
                             ) : (
-                              <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs">
-                                📦
+                              <div className="w-full h-full flex items-center justify-center text-[var(--ip-text-muted)] text-xs">
+                                
                               </div>
                             )}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <div className="text-xs font-bold text-slate-900 truncate">
+                            <div className="text-xs font-bold text-[var(--ip-text)] truncate">
                               {prod.name}
                             </div>
-                            <div className="text-[11px] text-slate-500 mt-0.5">
+                            <div className="text-[11px] text-[var(--ip-text-secondary)] mt-0.5">
                               {activeVariants.length} active {activeVariants.length === 1 ? "variant" : "variants"}
                             </div>
-                            <div className="text-xs font-semibold text-slate-800 mt-1">
+                            <div className="text-xs font-semibold text-[var(--ip-text)] mt-1">
                               {activeVariants[0] ? formatOrderCurrency(activeVariants[0].price) : "—"}
                             </div>
                           </div>
@@ -1285,19 +1285,19 @@ export function CreateOrderClient({
 
                   {/* Configure Selected Product details before adding to cart */}
                   {selectedProduct && (
-                    <div className="p-4 rounded-xl border border-blue-200 bg-blue-50/30 space-y-4">
+                    <div className="p-4 rounded-xl border border-[#833AB4]/25 bg-[var(--ip-lavender)]/30 space-y-4">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold text-slate-900">
+                        <span className="text-xs font-bold text-[var(--ip-text)]">
                           Selected: {selectedProduct.name}
                         </span>
-                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-100 text-blue-700">
+                        <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded bg-blue-100 text-[#833AB4]">
                           Active Product
                         </span>
                       </div>
 
                       {/* Variant Selector */}
                       <div>
-                        <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                        <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1.5">
                           Select Variant
                         </label>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1315,19 +1315,19 @@ export function CreateOrderClient({
                                   onClick={() => setSelectedVariantId(v.id)}
                                   className={`p-2.5 rounded-lg border text-left transition ${
                                     isChosen
-                                      ? "bg-white border-blue-600 ring-1 ring-blue-500 shadow-xs"
-                                      : "bg-white/60 border-slate-200 hover:border-slate-300"
+                                      ? "bg-[var(--ip-surface)] border-blue-600 ring-1 ring-[#833AB4]/20 shadow-xs"
+                                      : "bg-[var(--ip-surface)]/60 border-[var(--ip-border)] hover:border-[var(--ip-border)]"
                                   }`}
                                 >
                                   <div className="flex items-center justify-between">
-                                    <span className="text-xs font-bold text-slate-900">
+                                    <span className="text-xs font-bold text-[var(--ip-text)]">
                                       {v.variantName}
                                     </span>
-                                    <span className="text-xs font-semibold text-blue-700">
+                                    <span className="text-xs font-semibold text-[#833AB4]">
                                       {formatOrderCurrency(v.price)}
                                     </span>
                                   </div>
-                                  <div className="text-[11px] text-slate-500 mt-1 flex items-center justify-between">
+                                  <div className="text-[11px] text-[var(--ip-text-secondary)] mt-1 flex items-center justify-between">
                                     <span>SKU: {v.sku}</span>
                                     {isMto ? (
                                       <span className="text-purple-600 font-medium">Made to Order</span>
@@ -1350,14 +1350,14 @@ export function CreateOrderClient({
                       {/* Quantity & Discount & Add Button */}
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                             Quantity
                           </label>
                           <div className="flex items-center">
                             <button
                               type="button"
                               onClick={() => setItemQuantity(Math.max(1, itemQuantity - 1))}
-                              className="w-8 h-9 rounded-l-lg border border-r-0 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-bold"
+                              className="w-8 h-9 rounded-l-lg border border-r-0 border-[var(--ip-border)] bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] font-bold"
                             >
                               -
                             </button>
@@ -1366,12 +1366,12 @@ export function CreateOrderClient({
                               min={1}
                               value={itemQuantity}
                               onChange={(e) => setItemQuantity(Math.max(1, parseInt(e.target.value) || 1))}
-                              className="w-full h-9 border border-slate-300 text-center text-xs font-semibold text-slate-900 focus:outline-none"
+                              className="w-full h-9 border border-[var(--ip-border)] text-center text-xs font-semibold text-[var(--ip-text)] focus:outline-none"
                             />
                             <button
                               type="button"
                               onClick={() => setItemQuantity(itemQuantity + 1)}
-                              className="w-8 h-9 rounded-r-lg border border-l-0 border-slate-300 bg-white text-slate-700 hover:bg-slate-50 font-bold"
+                              className="w-8 h-9 rounded-r-lg border border-l-0 border-[var(--ip-border)] bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] font-bold"
                             >
                               +
                             </button>
@@ -1379,7 +1379,7 @@ export function CreateOrderClient({
                         </div>
 
                         <div>
-                          <label className="block text-xs font-semibold text-slate-700 mb-1">
+                          <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                             Line Discount (₹)
                           </label>
                           <input
@@ -1389,7 +1389,7 @@ export function CreateOrderClient({
                             value={itemDiscount || ""}
                             onChange={(e) => setItemDiscount(Math.max(0, parseFloat(e.target.value) || 0))}
                             placeholder="0.00"
-                            className="w-full h-9 px-3 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full h-9 px-3 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
 
@@ -1397,7 +1397,7 @@ export function CreateOrderClient({
                           <button
                             type="button"
                             onClick={handleAddToCart}
-                            className="w-full h-9 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs rounded-lg shadow-sm transition flex items-center justify-center space-x-1.5"
+                            className="w-full h-9 px-4 bg-[#833AB4] hover:bg-[#712F9D] text-white font-semibold text-xs rounded-lg shadow-sm transition flex items-center justify-center space-x-1.5"
                           >
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -1412,12 +1412,12 @@ export function CreateOrderClient({
               </div>
 
               {/* SECTION 3: Order Notes & Initial Payment */}
-              <div className="bg-white rounded-xl border border-slate-200 shadow-xs p-6">
-                <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-slate-100">
-                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-blue-700 text-xs font-bold">
+              <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs p-6">
+                <div className="flex items-center space-x-2 mb-4 pb-3 border-b border-[var(--ip-divider)]">
+                  <span className="flex items-center justify-center w-6 h-6 rounded-full bg-blue-100 text-[#833AB4] text-xs font-bold">
                     3
                   </span>
-                  <h2 className="text-base font-bold text-slate-900">
+                  <h2 className="text-base font-bold text-[var(--ip-text)]">
                     Order Information & Upfront Payment
                   </h2>
                 </div>
@@ -1426,7 +1426,7 @@ export function CreateOrderClient({
                   {/* Notes */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                         Customer Note (Visible to Buyer)
                       </label>
                       <textarea
@@ -1434,11 +1434,11 @@ export function CreateOrderClient({
                         value={customerNote}
                         onChange={(e) => setCustomerNote(e.target.value)}
                         placeholder="e.g. Please deliver after 5 PM / Gift packaging requested"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full px-3 py-2 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-semibold text-slate-700 mb-1">
+                      <label className="block text-xs font-semibold text-[var(--ip-text-secondary)] mb-1">
                         Internal Seller Memo (Private)
                       </label>
                       <textarea
@@ -1446,13 +1446,13 @@ export function CreateOrderClient({
                         value={internalNote}
                         onChange={(e) => setInternalNote(e.target.value)}
                         placeholder="Internal staff notes, supplier tracking, offline agreement details"
-                        className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full px-3 py-2 bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                       />
                     </div>
                   </div>
 
                   {/* Payment Accordion / Checkbox */}
-                  <div className="pt-4 border-t border-slate-100">
+                  <div className="pt-4 border-t border-[var(--ip-divider)]">
                     <label className="flex items-center space-x-3 cursor-pointer">
                       <input
                         type="checkbox"
@@ -1464,24 +1464,24 @@ export function CreateOrderClient({
                             setPaymentAmount(pricingSummary.totalAmount.toFixed(2));
                           }
                         }}
-                        className="w-4 h-4 text-blue-600 rounded border-slate-300 focus:ring-blue-500"
+                        className="w-4 h-4 text-[#833AB4] rounded border-[var(--ip-border)] focus:ring-[#833AB4]/20"
                       />
-                      <span className="text-xs font-bold text-slate-800">
+                      <span className="text-xs font-bold text-[var(--ip-text)]">
                         Record initial payment received upfront (Cash, UPI, Card, etc.)
                       </span>
                     </label>
 
                     {recordInitialPayment && (
-                      <div className="mt-4 p-4 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3">
+                      <div className="mt-4 p-4 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)]/70 space-y-3">
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                           <div>
-                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                               Payment Method *
                             </label>
                             <select
                               value={paymentMethod}
                               onChange={(e) => setPaymentMethod(e.target.value as PaymentMethod)}
-                              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                             >
                               <option value={PaymentMethod.CASH}>Cash</option>
                               <option value={PaymentMethod.UPI}>UPI (GPay / PhonePe / Paytm)</option>
@@ -1493,7 +1493,7 @@ export function CreateOrderClient({
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                               Amount Received (₹) *
                             </label>
                             <input
@@ -1502,12 +1502,12 @@ export function CreateOrderClient({
                               value={paymentAmount}
                               onChange={(e) => setPaymentAmount(e.target.value)}
                               placeholder={pricingSummary.totalAmount.toFixed(2)}
-                              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs font-semibold text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                             />
                           </div>
 
                           <div>
-                            <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                            <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                               Transaction Reference / UTR
                             </label>
                             <input
@@ -1515,13 +1515,13 @@ export function CreateOrderClient({
                               value={transactionReference}
                               onChange={(e) => setTransactionReference(e.target.value)}
                               placeholder="e.g. UPI-1234567890"
-                              className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                              className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                             />
                           </div>
                         </div>
 
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+                          <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] mb-1">
                             Payment Note (Optional)
                           </label>
                           <input
@@ -1529,7 +1529,7 @@ export function CreateOrderClient({
                             value={paymentNote}
                             onChange={(e) => setPaymentNote(e.target.value)}
                             placeholder="e.g. Received via personal QR / Advance 50% deposit"
-                            className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                            className="w-full px-3 py-2 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg text-xs text-[var(--ip-text)] focus:outline-none focus:ring-1 focus:ring-[#833AB4]/20"
                           />
                         </div>
                       </div>
@@ -1541,25 +1541,25 @@ export function CreateOrderClient({
 
             {/* Right Column: Sticky Cart Summary & Actions (5 cols) */}
             <div className="lg:col-span-5 xl:col-span-4">
-              <div className="sticky top-6 bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
-                <div className="p-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+              <div className="sticky top-6 bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs overflow-hidden">
+                <div className="p-4 border-b border-[var(--ip-divider)] flex items-center justify-between bg-[var(--ip-bg-secondary)]/50">
                   <div className="flex items-center space-x-2">
-                    <span className="text-sm font-bold text-slate-900">Order Cart</span>
-                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-blue-700 font-semibold">
+                    <span className="text-sm font-bold text-[var(--ip-text)]">Order Cart</span>
+                    <span className="text-xs px-2 py-0.5 rounded-full bg-blue-100 text-[#833AB4] font-semibold">
                       {cartItems.length} {cartItems.length === 1 ? "item" : "items"}
                     </span>
                   </div>
                   {calculatingPricing && (
-                    <span className="text-[10px] text-blue-600 font-medium animate-pulse">
+                    <span className="text-[10px] text-[#833AB4] font-medium animate-pulse">
                       Calculating...
                     </span>
                   )}
                 </div>
 
                 {/* Items List */}
-                <div className="p-4 divide-y divide-slate-100 max-h-72 overflow-y-auto">
+                <div className="p-4 divide-y divide-[var(--ip-divider)] max-h-72 overflow-y-auto">
                   {cartItems.length === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
+                    <div className="py-8 text-center text-xs text-[var(--ip-text-muted)]">
                       Cart is empty. Select products from the left to begin.
                     </div>
                   ) : (
@@ -1567,7 +1567,7 @@ export function CreateOrderClient({
                       <div key={`${item.variantId}-${idx}`} className="py-3 first:pt-0 last:pb-0">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-start space-x-2.5 min-w-0">
-                            <div className="w-10 h-10 rounded-md bg-slate-100 border border-slate-200 overflow-hidden relative shrink-0">
+                            <div className="w-10 h-10 rounded-md bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] overflow-hidden relative shrink-0">
                               {item.imageUrl ? (
                                 <Image
                                   src={item.imageUrl}
@@ -1577,19 +1577,19 @@ export function CreateOrderClient({
                                   className="object-cover"
                                 />
                               ) : (
-                                <div className="w-full h-full flex items-center justify-center text-slate-400 text-xs">
-                                  📦
+                                <div className="w-full h-full flex items-center justify-center text-[var(--ip-text-muted)] text-xs">
+                                  
                                 </div>
                               )}
                             </div>
                             <div className="min-w-0">
-                              <div className="text-xs font-bold text-slate-900 truncate">
+                              <div className="text-xs font-bold text-[var(--ip-text)] truncate">
                                 {item.productName}
                               </div>
-                              <div className="text-[11px] text-slate-500">
+                              <div className="text-[11px] text-[var(--ip-text-secondary)]">
                                 {item.variantName} • {item.sku}
                               </div>
-                              <div className="text-xs font-semibold text-slate-800 mt-0.5">
+                              <div className="text-xs font-semibold text-[var(--ip-text)] mt-0.5">
                                 {formatOrderCurrency(item.unitPrice)}
                               </div>
                             </div>
@@ -1598,7 +1598,7 @@ export function CreateOrderClient({
                           <button
                             type="button"
                             onClick={() => handleRemoveItem(idx)}
-                            className="text-slate-400 hover:text-rose-600 transition p-1"
+                            className="text-[var(--ip-text-muted)] hover:text-rose-600 transition p-1"
                             title="Remove item"
                           >
                             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -1613,24 +1613,24 @@ export function CreateOrderClient({
                             <button
                               type="button"
                               onClick={() => handleUpdateQuantity(idx, item.quantity - 1)}
-                              className="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center"
+                              className="w-6 h-6 rounded bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-border)] text-[var(--ip-text-secondary)] font-bold text-xs flex items-center justify-center"
                             >
                               -
                             </button>
-                            <span className="text-xs font-semibold px-2 text-slate-800">
+                            <span className="text-xs font-semibold px-2 text-[var(--ip-text)]">
                               {item.quantity}
                             </span>
                             <button
                               type="button"
                               onClick={() => handleUpdateQuantity(idx, item.quantity + 1)}
-                              className="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs flex items-center justify-center"
+                              className="w-6 h-6 rounded bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-border)] text-[var(--ip-text-secondary)] font-bold text-xs flex items-center justify-center"
                             >
                               +
                             </button>
                           </div>
 
                           <div className="text-right">
-                            <div className="text-xs font-bold text-slate-900">
+                            <div className="text-xs font-bold text-[var(--ip-text)]">
                               {formatOrderCurrency(item.lineTotal)}
                             </div>
                             {item.discountAmount > 0 && (
@@ -1644,13 +1644,13 @@ export function CreateOrderClient({
                         {/* Stock Warning Badge */}
                         {item.hasStockWarning && (
                           <div className="mt-1 text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 flex items-center space-x-1">
-                            <span>⚠️</span>
+                            
                             <span>Requested {item.quantity} exceeds available ({item.availableStock})</span>
                           </div>
                         )}
                         {item.isMadeToOrder && (
                           <div className="mt-1 text-[11px] text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200 flex items-center space-x-1">
-                            <span>✨</span>
+                            
                             <span>Made to order (~{item.productionLeadTimeDays} days lead time)</span>
                           </div>
                         )}
@@ -1660,11 +1660,11 @@ export function CreateOrderClient({
                 </div>
 
                 {/* Pricing Breakdown */}
-                <div className="p-4 bg-slate-50 border-t border-slate-200 space-y-3">
-                  <div className="space-y-1.5 text-xs text-slate-600">
+                <div className="p-4 bg-[var(--ip-bg-secondary)] border-t border-[var(--ip-border)] space-y-3">
+                  <div className="space-y-1.5 text-xs text-[var(--ip-text-secondary)]">
                     <div className="flex justify-between">
                       <span>Subtotal</span>
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-semibold text-[var(--ip-text)]">
                         {formatOrderCurrency(pricingSummary.subtotal)}
                       </span>
                     </div>
@@ -1681,7 +1681,7 @@ export function CreateOrderClient({
                           value={orderDiscount || ""}
                           onChange={(e) => setOrderDiscount(Math.max(0, parseFloat(e.target.value) || 0))}
                           placeholder="0.00"
-                          className="w-16 px-1.5 py-0.5 bg-white border border-slate-300 rounded text-right text-xs"
+                          className="w-16 px-1.5 py-0.5 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded text-right text-xs"
                         />
                       </div>
                     </div>
@@ -1697,7 +1697,7 @@ export function CreateOrderClient({
                           value={shippingAmount || ""}
                           onChange={(e) => setShippingAmount(Math.max(0, parseFloat(e.target.value) || 0))}
                           placeholder="0.00"
-                          className="w-16 px-1.5 py-0.5 bg-white border border-slate-300 rounded text-right text-xs"
+                          className="w-16 px-1.5 py-0.5 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded text-right text-xs"
                         />
                       </div>
                     </div>
@@ -1713,16 +1713,16 @@ export function CreateOrderClient({
                           value={taxAmount || ""}
                           onChange={(e) => setTaxAmount(Math.max(0, parseFloat(e.target.value) || 0))}
                           placeholder="0.00"
-                          className="w-16 px-1.5 py-0.5 bg-white border border-slate-300 rounded text-right text-xs"
+                          className="w-16 px-1.5 py-0.5 bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded text-right text-xs"
                         />
                       </div>
                     </div>
                   </div>
 
                   {/* Grand Total */}
-                  <div className="pt-2 border-t border-slate-200 flex justify-between items-baseline">
-                    <span className="text-sm font-bold text-slate-900">Grand Total</span>
-                    <span className="text-xl font-extrabold text-blue-600">
+                  <div className="pt-2 border-t border-[var(--ip-border)] flex justify-between items-baseline">
+                    <span className="text-sm font-bold text-[var(--ip-text)]">Grand Total</span>
+                    <span className="text-xl font-extrabold text-[#833AB4]">
                       {formatOrderCurrency(pricingSummary.totalAmount)}
                     </span>
                   </div>
@@ -1742,7 +1742,7 @@ export function CreateOrderClient({
                     type="button"
                     disabled={cartItems.length === 0 || isPending || submittingOrder}
                     onClick={handleOpenReview}
-                    className="w-full mt-2 py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-lg shadow-sm transition flex items-center justify-center space-x-2"
+                    className="w-full mt-2 py-3 bg-[#833AB4] hover:bg-[#712F9D] disabled:bg-slate-300 text-white font-bold text-sm rounded-lg shadow-sm transition flex items-center justify-center space-x-2"
                   >
                     <span>Review & Confirm Order &rarr;</span>
                   </button>
@@ -1754,22 +1754,22 @@ export function CreateOrderClient({
           {/* TASK 5: Explicit Review & Confirmation Modal */}
           {reviewModalOpen && (
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 overflow-y-auto">
-              <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-slate-200 space-y-6 max-h-[90vh] overflow-y-auto">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+              <div className="bg-[var(--ip-surface)] rounded-2xl max-w-2xl w-full p-6 shadow-xl border border-[var(--ip-border)] space-y-6 max-h-[90vh] overflow-y-auto">
+                <div className="flex items-center justify-between pb-3 border-b border-[var(--ip-divider)]">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">
+                    <h3 className="text-lg font-bold text-[var(--ip-text)]">
                       Review Order Details
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                       Verify all information before creating the order.
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setReviewModalOpen(false)}
-                    className="text-slate-400 hover:text-slate-600 p-1"
+                    className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] p-1"
                   >
-                    ✕
+                    ×
                   </button>
                 </div>
 
@@ -1782,28 +1782,28 @@ export function CreateOrderClient({
 
                 {/* Section A: Customer & Delivery */}
                 <div className="space-y-2 text-xs">
-                  <span className="font-bold uppercase tracking-wider text-slate-500">
+                  <span className="font-bold uppercase tracking-wider text-[var(--ip-text-secondary)]">
                     Recipient & Delivery Address
                   </span>
-                  <div className="p-3 bg-slate-50 rounded-lg border border-slate-200 text-slate-700">
+                  <div className="p-3 bg-[var(--ip-bg-secondary)] rounded-lg border border-[var(--ip-border)] text-[var(--ip-text-secondary)]">
                     {getReviewAddressSummary()}
                   </div>
                 </div>
 
                 {/* Section B: Order Items Summary */}
                 <div className="space-y-2 text-xs">
-                  <span className="font-bold uppercase tracking-wider text-slate-500">
+                  <span className="font-bold uppercase tracking-wider text-[var(--ip-text-secondary)]">
                     Items ({cartItems.length})
                   </span>
-                  <div className="border border-slate-200 rounded-lg overflow-hidden divide-y divide-slate-100">
+                  <div className="border border-[var(--ip-border)] rounded-lg overflow-hidden divide-y divide-[var(--ip-divider)]">
                     {cartItems.map((it, idx) => (
                       <div key={idx} className="p-2.5 flex items-center justify-between">
                         <div>
-                          <span className="font-bold text-slate-900">{it.productName}</span>
-                          <span className="text-slate-500"> ({it.variantName})</span>
-                          <span className="text-slate-400"> × {it.quantity}</span>
+                          <span className="font-bold text-[var(--ip-text)]">{it.productName}</span>
+                          <span className="text-[var(--ip-text-secondary)]"> ({it.variantName})</span>
+                          <span className="text-[var(--ip-text-muted)]"> × {it.quantity}</span>
                         </div>
-                        <span className="font-semibold text-slate-900">
+                        <span className="font-semibold text-[var(--ip-text)]">
                           {formatOrderCurrency(it.lineTotal)}
                         </span>
                       </div>
@@ -1812,8 +1812,8 @@ export function CreateOrderClient({
                 </div>
 
                 {/* Section C: Financials */}
-                <div className="space-y-1.5 text-xs border-t border-slate-100 pt-3">
-                  <div className="flex justify-between text-slate-600">
+                <div className="space-y-1.5 text-xs border-t border-[var(--ip-divider)] pt-3">
+                  <div className="flex justify-between text-[var(--ip-text-secondary)]">
                     <span>Subtotal:</span>
                     <span>{formatOrderCurrency(pricingSummary.subtotal)}</span>
                   </div>
@@ -1824,20 +1824,20 @@ export function CreateOrderClient({
                     </div>
                   )}
                   {pricingSummary.shippingAmount > 0 && (
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-[var(--ip-text-secondary)]">
                       <span>Shipping Fee:</span>
                       <span>+{formatOrderCurrency(pricingSummary.shippingAmount)}</span>
                     </div>
                   )}
                   {pricingSummary.taxAmount > 0 && (
-                    <div className="flex justify-between text-slate-600">
+                    <div className="flex justify-between text-[var(--ip-text-secondary)]">
                       <span>Tax Amount:</span>
                       <span>+{formatOrderCurrency(pricingSummary.taxAmount)}</span>
                     </div>
                   )}
-                  <div className="flex justify-between text-sm font-bold text-slate-900 pt-1 border-t border-slate-200">
+                  <div className="flex justify-between text-sm font-bold text-[var(--ip-text)] pt-1 border-t border-[var(--ip-border)]">
                     <span>Grand Total:</span>
-                    <span className="text-blue-600">
+                    <span className="text-[#833AB4]">
                       {formatOrderCurrency(pricingSummary.totalAmount)}
                     </span>
                   </div>
@@ -1845,11 +1845,11 @@ export function CreateOrderClient({
 
                 {/* Section D: Payment Preview */}
                 {recordInitialPayment && (
-                  <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg text-xs space-y-1">
+                  <div className="p-3 bg-[var(--ip-lavender)] border border-[#833AB4]/25 rounded-lg text-xs space-y-1">
                     <div className="font-bold text-blue-900">
                       Upfront Payment: {paymentMethod}
                     </div>
-                    <div className="text-blue-700">
+                    <div className="text-[#833AB4]">
                       Amount: {formatOrderCurrency(paymentAmount || pricingSummary.totalAmount)}
                       {transactionReference && ` (Ref: ${transactionReference})`}
                     </div>
@@ -1859,7 +1859,7 @@ export function CreateOrderClient({
                 {/* Section E: Inventory Reservation Notice */}
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800 space-y-1">
                   <div className="font-bold flex items-center space-x-1">
-                    <span>📦</span>
+                    <span></span>
                     <span>Inventory Reservation Policy</span>
                   </div>
                   <p className="text-[11px] leading-relaxed text-amber-700">
@@ -1869,12 +1869,12 @@ export function CreateOrderClient({
                 </div>
 
                 {/* Actions: Draft vs Pending Approval */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3 border-t border-slate-100">
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-end gap-3 border-t border-[var(--ip-divider)]">
                   <button
                     type="button"
                     disabled={submittingOrder}
                     onClick={() => setReviewModalOpen(false)}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg border border-[var(--ip-border)] text-xs font-semibold text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] transition"
                   >
                     Back to Edit
                   </button>
@@ -1892,7 +1892,7 @@ export function CreateOrderClient({
                     type="button"
                     disabled={submittingOrder}
                     onClick={() => handleConfirmOrder(OrderStatus.PENDING_APPROVAL)}
-                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-xs transition"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-[#833AB4] hover:bg-[#712F9D] text-white text-xs font-bold shadow-xs transition"
                   >
                     {submittingOrder ? "Creating..." : "Confirm & Create Order"}
                   </button>

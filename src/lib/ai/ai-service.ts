@@ -17,6 +17,7 @@ import {
 } from "./errors";
 import { toolRegistry } from "./tools/registry";
 import { getLanguageEntry } from "./language/language-registry";
+import { estimateGeminiCostUsd, getWorkspaceMonthlyQuotaStatus } from "./quota";
 import { z } from "zod";
 
 export interface GenerateSuggestionOptions {
@@ -25,6 +26,18 @@ export interface GenerateSuggestionOptions {
   conversationId: string;
   providerName?: string;
   model?: string;
+}
+
+export interface GenerateTenantSuggestionOptions {
+  tenantId: string;
+  conversationId: string;
+  actorUserId?: string;
+  actorRole?: TenantRole;
+  providerName?: string;
+  model?: string;
+  inboundMessageId?: string;
+  aiJobId?: string;
+  markAsCompletedReply?: boolean;
 }
 
 /**
@@ -41,7 +54,37 @@ export async function generateConversationSuggestion(
 
   // 1. Authorize workspace access
   const context = await assertTenantAccess(userId, slug);
-  const tenantId = context.tenant.id;
+
+  return generateConversationSuggestionForTenant({
+    tenantId: context.tenant.id,
+    conversationId,
+    actorUserId: userId,
+    actorRole: context.role,
+    providerName,
+    model,
+    markAsCompletedReply: false,
+  });
+}
+
+/**
+ * Tenant-scoped AI orchestration core reused by both manual Inbox suggestions
+ * and the automatic Instagram DM reply worker.
+ */
+export async function generateConversationSuggestionForTenant(
+  options: GenerateTenantSuggestionOptions
+): Promise<AIExecutionResult> {
+  const {
+    tenantId,
+    conversationId,
+    actorUserId = "system-ai-worker",
+    actorRole = TenantRole.AGENT,
+    providerName = "gemini",
+    model,
+    inboundMessageId,
+    aiJobId,
+    markAsCompletedReply = false,
+  } = options;
+
   const startTime = Date.now();
 
   // 2. Build isolated context
@@ -199,10 +242,10 @@ export async function generateConversationSuggestion(
         toolReq.parameters,
         {
           tenantId,
-          userId,
+          userId: actorUserId,
           conversationId,
           customerId: aiContext.customerId,
-          role: context.role,
+          role: actorRole,
         }
       );
 
@@ -251,10 +294,18 @@ export async function generateConversationSuggestion(
     }
 
     // 9. Persist usage log
+    const estimatedCostUsd = estimateGeminiCostUsd(
+      completionResponse.model,
+      completionResponse.usage.promptTokens,
+      completionResponse.usage.completionTokens
+    );
+
     await prisma.aIUsageLog.create({
       data: {
         tenantId,
         conversationId,
+        inboundMessageId: inboundMessageId ?? null,
+        aiJobId: aiJobId ?? null,
         provider: completionResponse.provider,
         model: completionResponse.model,
         status: "SUCCESS",
@@ -263,6 +314,11 @@ export async function generateConversationSuggestion(
         promptTokens: completionResponse.usage.promptTokens,
         completionTokens: completionResponse.usage.completionTokens,
         totalTokens: completionResponse.usage.totalTokens,
+        estimatedCostUsd,
+        isCompletedReply:
+          markAsCompletedReply &&
+          structuredResponse.responseType !== "HUMAN_HANDOFF" &&
+          structuredResponse.responseType !== "NO_REPLY",
         durationMs: completionResponse.durationMs,
         metadata: {
           confidence: structuredResponse.confidence,
@@ -287,9 +343,12 @@ export async function generateConversationSuggestion(
       data: {
         tenantId,
         conversationId,
+        inboundMessageId: inboundMessageId ?? null,
+        aiJobId: aiJobId ?? null,
         provider: providerName,
         model: selectedModel,
         status: "FAILED",
+        isCompletedReply: false,
         durationMs,
         errorMessage: errorMessage.slice(0, 1000),
       },
@@ -360,6 +419,9 @@ export async function updateWorkspaceAISettings(
       ...(validData.customInstructions !== undefined && { customInstructions: validData.customInstructions }),
       ...(validData.autoReplyEnabled !== undefined && { autoReplyEnabled: validData.autoReplyEnabled }),
       ...(validData.requireHumanApproval !== undefined && { requireHumanApproval: validData.requireHumanApproval }),
+      ...(validData.planTier !== undefined && { planTier: validData.planTier }),
+      ...(validData.monthlyReplyLimit !== undefined && { monthlyReplyLimit: validData.monthlyReplyLimit }),
+      ...(validData.debounceMs !== undefined && { debounceMs: validData.debounceMs }),
       ...(validData.allowedResponseTypes !== undefined && { allowedResponseTypes: validData.allowedResponseTypes }),
     },
     create: {
@@ -372,6 +434,9 @@ export async function updateWorkspaceAISettings(
       customInstructions: validData.customInstructions ?? null,
       autoReplyEnabled: validData.autoReplyEnabled ?? false,
       requireHumanApproval: validData.requireHumanApproval ?? true,
+      planTier: validData.planTier ?? "STARTER",
+      monthlyReplyLimit: validData.monthlyReplyLimit ?? null,
+      debounceMs: validData.debounceMs ?? 2500,
       allowedResponseTypes: validData.allowedResponseTypes ?? [
         "TEXT_REPLY",
         "CLARIFICATION",
@@ -396,40 +461,60 @@ export async function getWorkspaceAIUsage(
   const context = await assertTenantAccess(userId, slug);
   const tenantId = context.tenant.id;
 
-  const logs = await prisma.aIUsageLog.findMany({
-    where: { tenantId },
-    orderBy: { createdAt: "desc" },
-    take: Math.min(limit, 50),
-    include: {
-      conversation: {
-        select: {
-          id: true,
-          participantUsername: true,
-          participantName: true,
+  const [logs, totals, quota, failedJobs] = await Promise.all([
+    prisma.aIUsageLog.findMany({
+      where: { tenantId },
+      orderBy: { createdAt: "desc" },
+      take: Math.min(limit, 50),
+      include: {
+        conversation: {
+          select: {
+            id: true,
+            participantUsername: true,
+            participantName: true,
+          },
         },
       },
-    },
-  });
-
-  const totals = await prisma.aIUsageLog.aggregate({
-    where: { tenantId },
-    _sum: {
-      promptTokens: true,
-      completionTokens: true,
-      totalTokens: true,
-    },
-    _count: {
-      id: true,
-    },
-  });
+    }),
+    prisma.aIUsageLog.aggregate({
+      where: { tenantId },
+      _sum: {
+        promptTokens: true,
+        completionTokens: true,
+        totalTokens: true,
+        estimatedCostUsd: true,
+      },
+      _count: {
+        id: true,
+      },
+    }),
+    getWorkspaceMonthlyQuotaStatus(tenantId),
+    prisma.aIAutoReplyJob.findMany({
+      where: { tenantId, status: { in: ["FAILED", "QUOTA_EXCEEDED"] } },
+      orderBy: { updatedAt: "desc" },
+      take: 10,
+      select: {
+        id: true,
+        conversationId: true,
+        status: true,
+        errorCategory: true,
+        lastError: true,
+        attempts: true,
+        updatedAt: true,
+      },
+    }),
+  ]);
 
   return {
     logs,
+    quota,
+    failedJobs,
     summary: {
       totalRequests: totals._count.id,
       totalPromptTokens: totals._sum.promptTokens || 0,
       totalCompletionTokens: totals._sum.completionTokens || 0,
       totalTokens: totals._sum.totalTokens || 0,
+      estimatedCostUsd: totals._sum.estimatedCostUsd || 0,
     },
   };
 }

@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { prisma } from "@/lib/prisma";
 import { BusinessCategory, TenantRole } from "@prisma/client";
 import { assertTenantAccess, TenantAccessDeniedError } from "./context";
@@ -89,6 +90,36 @@ export async function createTenantWorkspace(
     };
   });
 }
+
+/**
+ * Lightweight workspace options for navigation shell / switcher (no count subqueries).
+ * Memoized per server request via React.cache.
+ */
+export const getUserWorkspaceOptions = cache(async (userId: string) => {
+  const memberships = await prisma.tenantMembership.findMany({
+    where: { userId },
+    select: {
+      role: true,
+      tenant: {
+        select: {
+          id: true,
+          name: true,
+          slug: true,
+          category: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "asc" },
+  });
+
+  return memberships.map((m) => ({
+    id: m.tenant.id,
+    name: m.tenant.name,
+    slug: m.tenant.slug,
+    category: m.tenant.category,
+    role: m.role,
+  }));
+});
 
 /**
  * Retrieves all business workspaces accessible by the authenticated user.

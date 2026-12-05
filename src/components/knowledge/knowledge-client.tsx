@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback, useTransition } from "react";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 interface KnowledgeDocItem {
   id: string;
@@ -38,6 +39,8 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
   const [testQuery, setTestQuery] = useState("");
   const [testResults, setTestResults] = useState<TestQueryResult[]>([]);
   const [isQuerying, setIsQuerying] = useState(false);
+  const [confirmDeleteDocId, setConfirmDeleteDocId] = useState<string | null>(null);
+  const [deletingDoc, setDeletingDoc] = useState(false);
 
   const [, startTransition] = useTransition();
 
@@ -128,20 +131,25 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
     }
   };
 
-  const handleDelete = async (docId: string) => {
-    if (!confirm("Are you sure you want to delete this knowledge document? All associated embeddings will be removed.")) {
-      return;
-    }
+  const handleDelete = (docId: string) => {
+    setConfirmDeleteDocId(docId);
+  };
 
+  const confirmDeleteDoc = async () => {
+    if (!confirmDeleteDocId) return;
+    setDeletingDoc(true);
     try {
-      const res = await fetch(`/api/workspaces/${slug}/knowledge/${docId}`, {
+      const res = await fetch(`/api/workspaces/${slug}/knowledge/${confirmDeleteDocId}`, {
         method: "DELETE",
       });
       if (res.ok) {
-        setDocs((prev) => prev.filter((d) => d.id !== docId));
+        setDocs((prev) => prev.filter((d) => d.id !== confirmDeleteDocId));
+        setConfirmDeleteDocId(null);
       }
     } catch (err) {
       console.error("Failed to delete document:", err);
+    } finally {
+      setDeletingDoc(false);
     }
   };
 
@@ -175,16 +183,16 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
       {/* Header */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--ip-text)] dark:text-[var(--ip-text)]">
             Knowledge Base & RAG
           </h1>
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-[var(--ip-text-secondary)]">
             Store-specific policies, FAQs, size guides, and care instructions used by InstaPilot AI.
           </p>
         </div>
         <button
           onClick={() => setShowAddModal(true)}
-          className="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded-lg bg-[#833AB4] px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-[#712F9D]"
         >
           <span>+ Add Knowledge</span>
         </button>
@@ -192,19 +200,19 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
 
       {/* Overview Cards */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500">Total Documents</p>
-          <p className="mt-1 text-2xl font-bold text-slate-900 dark:text-slate-100">{docs.length}</p>
+        <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 shadow-sm dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]">
+          <p className="text-xs font-medium text-[var(--ip-text-secondary)]">Total Documents</p>
+          <p className="mt-1 text-2xl font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">{docs.length}</p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500">Indexed Chunks</p>
-          <p className="mt-1 text-2xl font-bold text-indigo-600">
+        <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 shadow-sm dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]">
+          <p className="text-xs font-medium text-[var(--ip-text-secondary)]">Indexed Chunks</p>
+          <p className="mt-1 text-2xl font-bold text-[#833AB4]">
             {docs.reduce((sum, d) => sum + (d.chunkCount || 0), 0)}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-          <p className="text-xs font-medium text-slate-500">Embedding Model</p>
-          <p className="mt-1 text-base font-semibold text-slate-800 dark:text-slate-200">
+        <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 shadow-sm dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]">
+          <p className="text-xs font-medium text-[var(--ip-text-secondary)]">Embedding Model</p>
+          <p className="mt-1 text-base font-semibold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
             text-embedding-004 (768d)
           </p>
         </div>
@@ -214,29 +222,29 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         {/* Left / Center: Document List */}
         <div className="lg:col-span-2 space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <div className="border-b border-slate-200 px-4 py-3 dark:border-slate-800">
-              <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)] shadow-sm dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]">
+            <div className="border-b border-[var(--ip-border)] px-4 py-3 dark:border-[var(--ip-border)]">
+              <h2 className="text-sm font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                 Knowledge Documents
               </h2>
             </div>
 
             {loading ? (
-              <div className="p-8 text-center text-sm text-slate-400">Loading documents...</div>
+              <div className="p-8 text-center text-sm text-[var(--ip-text-muted)]">Loading documents...</div>
             ) : docs.length === 0 ? (
-              <div className="p-8 text-center text-sm text-slate-400">
+              <div className="p-8 text-center text-sm text-[var(--ip-text-muted)]">
                 No knowledge documents added yet. Add FAQs, size guides, or delivery rules above.
               </div>
             ) : (
-              <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              <div className="divide-y divide-[var(--ip-divider)] dark:divide-[var(--ip-divider)]">
                 {docs.map((doc) => (
                   <div key={doc.id} className="flex items-center justify-between p-4">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-semibold text-sm text-slate-900 dark:text-slate-100">
+                        <span className="font-semibold text-sm text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                           {doc.title}
                         </span>
-                        <span className="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                        <span className="rounded bg-[var(--ip-bg-secondary)] px-2 py-0.5 text-[10px] font-medium text-[var(--ip-text-secondary)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text-secondary)]">
                           {doc.documentType}
                         </span>
                         <span
@@ -251,7 +259,7 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
                           {doc.status}
                         </span>
                       </div>
-                      <p className="text-xs text-slate-400">
+                      <p className="text-xs text-[var(--ip-text-muted)]">
                         {doc.chunkCount} {doc.chunkCount === 1 ? "chunk" : "chunks"} indexed •{" "}
                         {new Date(doc.createdAt).toLocaleDateString()}
                       </p>
@@ -263,7 +271,7 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={() => handleReprocess(doc.id)}
-                        className="rounded border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                        className="rounded border border-[var(--ip-border)] px-2.5 py-1 text-xs font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] dark:border-[var(--ip-border)] dark:text-[var(--ip-text-secondary)]"
                       >
                         Reprocess
                       </button>
@@ -283,11 +291,11 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
 
         {/* Right: RAG Semantic Test Query Console */}
         <div className="space-y-4">
-          <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="text-sm font-bold text-slate-900 dark:text-slate-100">
+          <div className="rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)] p-4 shadow-sm dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]">
+            <h2 className="text-sm font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
               Semantic Search Tester
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[var(--ip-text-secondary)]">
               Test how the AI retrieves knowledge for customer inquiries.
             </p>
 
@@ -297,12 +305,12 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
                 placeholder="e.g., What is your return window?"
                 value={testQuery}
                 onChange={(e) => setTestQuery(e.target.value)}
-                className="w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                className="w-full rounded-lg border border-[var(--ip-border)] p-2 text-xs text-[var(--ip-text)] focus:border-[#833AB4] focus:outline-none dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
               />
               <button
                 type="submit"
                 disabled={isQuerying || !testQuery.trim()}
-                className="w-full rounded-lg bg-indigo-600 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                className="w-full rounded-lg bg-[#833AB4] py-1.5 text-xs font-semibold text-white hover:bg-[#712F9D] disabled:opacity-50"
               >
                 {isQuerying ? "Searching..." : "Test Retrieval"}
               </button>
@@ -310,24 +318,24 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
 
             {testResults.length > 0 && (
               <div className="mt-4 space-y-2">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--ip-text-muted)]">
                   Matches ({testResults.length})
                 </p>
                 <div className="space-y-2">
                   {testResults.map((r, i) => (
                     <div
                       key={i}
-                      className="rounded-lg border border-slate-100 bg-slate-50 p-2.5 text-xs dark:border-slate-800 dark:bg-slate-800/50"
+                      className="rounded-lg border border-[var(--ip-divider)] bg-[var(--ip-bg-secondary)] p-2.5 text-xs dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)]/50"
                     >
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-slate-800 dark:text-slate-200">
+                        <span className="font-semibold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
                           {r.documentTitle}
                         </span>
-                        <span className="text-[10px] font-bold text-indigo-600">
+                        <span className="text-[10px] font-bold text-[#833AB4]">
                           {(r.similarity * 100).toFixed(1)}% match
                         </span>
                       </div>
-                      <p className="mt-1 text-slate-600 dark:text-slate-300 whitespace-pre-wrap">
+                      <p className="mt-1 text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)] whitespace-pre-wrap">
                         {r.content}
                       </p>
                     </div>
@@ -342,23 +350,23 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
       {/* Add Document Modal */}
       {showAddModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900">
-            <h3 className="text-lg font-bold text-slate-900 dark:text-slate-100">
+          <div className="w-full max-w-lg rounded-2xl bg-[var(--ip-surface)] p-6 shadow-xl dark:bg-[var(--ip-bg-secondary)]">
+            <h3 className="text-lg font-bold text-[var(--ip-text)] dark:text-[var(--ip-text)]">
               Add Knowledge Document
             </h3>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
               Input store facts, FAQs, or policies. Text will be chunked and embedded automatically.
             </p>
 
             {submitError && (
               <div className="mt-3 rounded bg-rose-50 p-2 text-xs text-rose-600 dark:bg-rose-950/40 dark:text-rose-400">
-                ⚠️ {submitError}
+                {submitError}
               </div>
             )}
 
             <form onSubmit={handleCreateDocument} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                   Document Title
                 </label>
                 <input
@@ -366,18 +374,18 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
                   placeholder="e.g., 7-Day Return & Exchange Policy"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[var(--ip-border)] p-2 text-xs text-[var(--ip-text)] focus:border-[#833AB4] focus:outline-none dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                   Document Type
                 </label>
                 <select
                   value={newType}
                   onChange={(e) => setNewType(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[var(--ip-border)] p-2 text-xs text-[var(--ip-text)] focus:border-[#833AB4] focus:outline-none dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
                 >
                   <option value="FAQ">FAQ (Questions & Answers)</option>
                   <option value="POLICY">Store Policy (Returns, Shipping, etc.)</option>
@@ -389,7 +397,7 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300">
+                <label className="block text-xs font-medium text-[var(--ip-text-secondary)] dark:text-[var(--ip-text-secondary)]">
                   Content (Markdown or Plain Text)
                 </label>
                 <textarea
@@ -397,7 +405,7 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
                   placeholder="Paste FAQ questions, sizing chart details, or policy text..."
                   value={newContent}
                   onChange={(e) => setNewContent(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-slate-200 p-2 text-xs text-slate-900 focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                  className="mt-1 w-full rounded-lg border border-[var(--ip-border)] p-2 text-xs text-[var(--ip-text)] focus:border-[#833AB4] focus:outline-none dark:border-[var(--ip-border)] dark:bg-[var(--ip-bg-secondary)] dark:text-[var(--ip-text)]"
                 />
               </div>
 
@@ -405,14 +413,14 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="rounded-lg border border-slate-200 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300"
+                  className="rounded-lg border border-[var(--ip-border)] px-4 py-2 text-xs font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] dark:border-[var(--ip-border)] dark:text-[var(--ip-text-secondary)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="rounded-lg bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
+                  className="rounded-lg bg-[#833AB4] px-4 py-2 text-xs font-semibold text-white hover:bg-[#712F9D] disabled:opacity-50"
                 >
                   {isSubmitting ? "Indexing..." : "Save & Index"}
                 </button>
@@ -421,6 +429,17 @@ export function KnowledgeClient({ slug }: { slug: string; role?: string }) {
           </div>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmDeleteDocId)}
+        title="Delete Knowledge Document"
+        description="Are you sure you want to delete this knowledge document? All associated vector embeddings will be permanently removed."
+        note="Your AI assistant will immediately stop referencing this document when answering customer DMs."
+        confirmLabel="Delete Document"
+        loading={deletingDoc}
+        onConfirm={confirmDeleteDoc}
+        onClose={() => setConfirmDeleteDocId(null)}
+      />
     </div>
   );
 }

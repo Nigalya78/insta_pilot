@@ -318,13 +318,13 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
 
       {/* Progress Bar & Header */}
       <div className="mb-6 sm:mb-8">
-        <div className="flex items-center justify-between text-xs font-semibold text-slate-500 uppercase tracking-wider mb-2">
+        <div className="flex items-center justify-between text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-2">
           <span>Step {currentStep} of 6: {STEP_TITLES[currentStep - 1]}</span>
           <span>{Math.round((currentStep / 6) * 100)}% Complete</span>
         </div>
-        <div className="w-full bg-slate-200 h-2 rounded-full overflow-hidden">
+        <div className="w-full bg-[var(--ip-border)] h-2 rounded-full overflow-hidden">
           <div
-            className="bg-blue-600 h-full transition-all duration-300 ease-out"
+            className="bg-[#833AB4] h-full transition-all duration-300 ease-out"
             style={{ width: `${(currentStep / 6) * 100}%` }}
           />
         </div>
@@ -338,13 +338,13 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
               onClick={() => idx + 1 < currentStep && setCurrentStep(idx + 1)}
               className={`text-left p-2 rounded-lg text-xs font-medium border transition ${
                 currentStep === idx + 1
-                  ? "bg-blue-50 border-blue-500 text-blue-700 font-semibold"
+                  ? "bg-[var(--ip-lavender)] border-[#833AB4] text-[#833AB4] font-semibold"
                   : idx + 1 < currentStep
-                  ? "bg-white border-slate-200 text-slate-700 hover:border-slate-300 cursor-pointer"
-                  : "bg-slate-50 border-slate-100 text-slate-400 cursor-not-allowed"
+                  ? "bg-[var(--ip-surface)] border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:border-[var(--ip-border)] cursor-pointer"
+                  : "bg-[var(--ip-bg-secondary)] border-[var(--ip-divider)] text-[var(--ip-text-muted)] cursor-not-allowed"
               }`}
             >
-              <div className="text-[10px] text-slate-400">0{idx + 1}</div>
+              <div className="text-[10px] text-[var(--ip-text-muted)]">0{idx + 1}</div>
               <div className="truncate">{title}</div>
             </button>
           ))}
@@ -352,47 +352,47 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
       </div>
 
       {/* Main Card */}
-      <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-5 sm:p-10">
+      <div className="bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-2xl shadow-sm p-5 sm:p-10">
         {error && (
           <div className="mb-6 p-4 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-sm flex items-center justify-between">
             <span>{error}</span>
-            <button onClick={() => setError(null)} className="text-rose-500 hover:text-rose-700">✕</button>
+            <button onClick={() => setError(null)} className="text-rose-500 hover:text-rose-700">×</button>
           </div>
         )}
 
         {/* Step 1: Welcome */}
         {currentStep === 1 && (
           <div className="text-center py-4 sm:py-6 space-y-6">
-            <div className="inline-flex p-3 sm:p-4 rounded-2xl bg-blue-50 text-blue-600 mb-2">
+            <div className="inline-flex p-3 sm:p-4 rounded-2xl bg-[var(--ip-lavender)] text-[#833AB4] mb-2">
               <svg className="w-10 h-10 sm:w-12 sm:h-12" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+            <h2 className="text-2xl sm:text-3xl font-extrabold text-[var(--ip-text)] tracking-tight">
               Welcome to InstaPilot
             </h2>
-            <p className="text-slate-600 max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
+            <p className="text-[var(--ip-text-secondary)] max-w-xl mx-auto text-sm sm:text-base leading-relaxed">
               Your AI-powered sales assistant for Instagram. Automate customer product enquiries, verify inventory availability, take orders, and track deliveries with isolated business contexts.
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-left max-w-2xl mx-auto pt-2">
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">Category Specialized</h4>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">Pre-tuned for Clothing, Jewellery, Food, Beauty, and crafts.</p>
+              <div className="p-3.5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)]">
+                <h4 className="font-semibold text-[var(--ip-text)] text-xs sm:text-sm">Category Specialized</h4>
+                <p className="text-[11px] sm:text-xs text-[var(--ip-text-secondary)] mt-1">Pre-tuned for Clothing, Jewellery, Food, Beauty, and crafts.</p>
               </div>
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">Deterministic Guardrails</h4>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">AI never mutates stock or pricing without validated domain services.</p>
+              <div className="p-3.5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)]">
+                <h4 className="font-semibold text-[var(--ip-text)] text-xs sm:text-sm">Deterministic Guardrails</h4>
+                <p className="text-[11px] sm:text-xs text-[var(--ip-text-secondary)] mt-1">AI never mutates stock or pricing without validated domain services.</p>
               </div>
-              <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50">
-                <h4 className="font-semibold text-slate-900 text-xs sm:text-sm">Strict Multi-Tenancy</h4>
-                <p className="text-[11px] sm:text-xs text-slate-500 mt-1">Your catalogs and customer chats are strictly isolated.</p>
+              <div className="p-3.5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)]">
+                <h4 className="font-semibold text-[var(--ip-text)] text-xs sm:text-sm">Strict Multi-Tenancy</h4>
+                <p className="text-[11px] sm:text-xs text-[var(--ip-text-secondary)] mt-1">Your catalogs and customer chats are strictly isolated.</p>
               </div>
             </div>
             <div className="pt-4 sm:pt-6">
               <button
                 type="button"
                 onClick={handleNext}
-                className="w-full sm:w-auto px-8 py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-xl shadow-sm transition"
+                className="w-full sm:w-auto px-8 py-3.5 bg-[#833AB4] hover:bg-[#712F9D] text-white font-medium rounded-xl shadow-sm transition"
               >
                 Get Started →
               </button>
@@ -404,8 +404,8 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
         {currentStep === 2 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900">Choose Business Category</h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--ip-text)]">Choose Business Category</h3>
+              <p className="text-xs sm:text-sm text-[var(--ip-text-secondary)] mt-1">
                 Select your primary business category to optimize AI prompts and product attribute fields.
               </p>
             </div>
@@ -419,21 +419,21 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
                     onClick={() => setFormData({ ...formData, category: card.type })}
                     className={`p-4 sm:p-5 rounded-xl border-2 transition cursor-pointer flex items-start space-x-3 sm:space-x-4 ${
                       isSelected
-                        ? "border-blue-600 bg-blue-50/50 shadow-sm"
-                        : "border-slate-200 hover:border-slate-300 bg-white"
+                        ? "border-blue-600 bg-[var(--ip-lavender)]/50 shadow-sm"
+                        : "border-[var(--ip-border)] hover:border-[var(--ip-border)] bg-[var(--ip-surface)]"
                     }`}
                   >
-                    <div className={`p-2 sm:p-2.5 rounded-xl shrink-0 ${isSelected ? "bg-blue-600 text-white" : "bg-slate-100 text-slate-600"}`}>
+                    <div className={`p-2 sm:p-2.5 rounded-xl shrink-0 ${isSelected ? "bg-[#833AB4] text-white" : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"}`}>
                       {card.icon}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <h4 className="font-semibold text-slate-900 text-sm sm:text-base truncate">{card.title}</h4>
+                        <h4 className="font-semibold text-[var(--ip-text)] text-sm sm:text-base truncate">{card.title}</h4>
                         {isSelected && (
-                          <span className="text-[10px] sm:text-xs bg-blue-600 text-white px-2 py-0.5 rounded-full font-medium shrink-0 ml-2">Selected</span>
+                          <span className="text-[10px] sm:text-xs bg-[#833AB4] text-white px-2 py-0.5 rounded-full font-medium shrink-0 ml-2">Selected</span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 mt-1 leading-relaxed line-clamp-2">{card.desc}</p>
+                      <p className="text-xs text-[var(--ip-text-secondary)] mt-1 leading-relaxed line-clamp-2">{card.desc}</p>
                     </div>
                   </div>
                 );
@@ -446,120 +446,120 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
         {currentStep === 3 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900">Business Details</h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--ip-text)]">Business Details</h3>
+              <p className="text-xs sm:text-sm text-[var(--ip-text-secondary)] mt-1">
                 Enter your business details so the AI assistant can introduce your brand to customers.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
               <div className="sm:col-span-2">
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Business Name *</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Business Name *</label>
                 <input
                   type="text"
                   required
                   value={formData.businessName}
                   onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
                   placeholder="e.g. Royal Silk Handlooms"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Short Business Description (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Short Business Description (Optional)</label>
                 <textarea
                   rows={2}
                   value={formData.businessDescription}
                   onChange={(e) => setFormData({ ...formData, businessDescription: e.target.value })}
                   placeholder="What makes your products special? (e.g. Authentic hand-woven sarees straight from artisans)"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Business Email (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Business Email (Optional)</label>
                 <input
                   type="email"
                   value={formData.businessEmail}
                   onChange={(e) => setFormData({ ...formData, businessEmail: e.target.value })}
                   placeholder="orders@royalsilk.in"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">WhatsApp / Phone (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">WhatsApp / Phone (Optional)</label>
                 <input
                   type="tel"
                   value={formData.businessPhone}
                   onChange={(e) => setFormData({ ...formData, businessPhone: e.target.value })}
                   placeholder="+91 98765 43210"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Website or Store Link (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Website or Store Link (Optional)</label>
                 <input
                   type="url"
                   value={formData.website}
                   onChange={(e) => setFormData({ ...formData, website: e.target.value })}
                   placeholder="https://www.royalsilk.in"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div className="sm:col-span-2">
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Store Address (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Store Address (Optional)</label>
                 <input
                   type="text"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                   placeholder="Shop No. 12, Handloom Complex, Main Road"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">City (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">City (Optional)</label>
                 <input
                   type="text"
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   placeholder="Kanchipuram"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">State (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">State (Optional)</label>
                 <input
                   type="text"
                   value={formData.state}
                   onChange={(e) => setFormData({ ...formData, state: e.target.value })}
                   placeholder="Tamil Nadu"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Country</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Country</label>
                 <input
                   type="text"
                   value={formData.country}
                   onChange={(e) => setFormData({ ...formData, country: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-slate-50"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none bg-[var(--ip-bg-secondary)]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Pincode (Optional)</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Pincode (Optional)</label>
                 <input
                   type="text"
                   value={formData.pincode}
                   onChange={(e) => setFormData({ ...formData, pincode: e.target.value })}
                   placeholder="631501"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -570,19 +570,19 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
         {currentStep === 4 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900">Store Preferences</h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--ip-text)]">Store Preferences</h3>
+              <p className="text-xs sm:text-sm text-[var(--ip-text-secondary)] mt-1">
                 Configure your store currency, operating timezone, and default conversation language.
               </p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Store Currency</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Store Currency</label>
                 <select
                   value={formData.currency}
                   onChange={(e) => setFormData({ ...formData, currency: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none bg-[var(--ip-surface)]"
                 >
                   <option value="INR">INR (₹) - Indian Rupee</option>
                   <option value="USD">USD ($) - US Dollar</option>
@@ -593,11 +593,11 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Timezone</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Timezone</label>
                 <select
                   value={formData.timezone}
                   onChange={(e) => setFormData({ ...formData, timezone: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none bg-[var(--ip-surface)]"
                 >
                   <option value="Asia/Kolkata">Asia/Kolkata (IST - UTC+5:30)</option>
                   <option value="Asia/Dubai">Asia/Dubai (GST - UTC+4:00)</option>
@@ -608,11 +608,11 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Default Language</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Default Language</label>
                 <select
                   value={formData.defaultLanguage}
                   onChange={(e) => setFormData({ ...formData, defaultLanguage: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none bg-[var(--ip-surface)]"
                 >
                   <option value="en">English</option>
                   <option value="hi">Hindi (हिंदी)</option>
@@ -629,15 +629,15 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
         {currentStep === 5 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900">Business Policies</h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--ip-text)]">Business Policies</h3>
+              <p className="text-xs sm:text-sm text-[var(--ip-text-secondary)] mt-1">
                 Clear policies allow your AI sales assistant to answer shipping, returns, and payment queries accurately.
               </p>
             </div>
 
             <div className="space-y-4">
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Shipping Policy</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Shipping Policy</label>
                 <textarea
                   rows={2}
                   value={formData.policies.shipping}
@@ -647,12 +647,12 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
                       policies: { ...formData.policies, shipping: e.target.value },
                     })
                   }
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Return Policy</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Return Policy</label>
                 <textarea
                   rows={2}
                   value={formData.policies.return}
@@ -662,12 +662,12 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
                       policies: { ...formData.policies, return: e.target.value },
                     })
                   }
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Exchange Policy</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Exchange Policy</label>
                 <textarea
                   rows={2}
                   value={formData.policies.exchange}
@@ -677,12 +677,12 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
                       policies: { ...formData.policies, exchange: e.target.value },
                     })
                   }
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Cancellation Policy</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Cancellation Policy</label>
                 <textarea
                   rows={2}
                   value={formData.policies.cancellation}
@@ -692,12 +692,12 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
                       policies: { ...formData.policies, cancellation: e.target.value },
                     })
                   }
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs sm:text-sm font-medium text-slate-700">Payment Policy & Instructions</label>
+                <label className="block text-xs sm:text-sm font-medium text-[var(--ip-text-secondary)]">Payment Policy & Instructions</label>
                 <textarea
                   rows={2}
                   value={formData.policies.payment}
@@ -707,7 +707,7 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
                       policies: { ...formData.policies, payment: e.target.value },
                     })
                   }
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
             </div>
@@ -718,59 +718,59 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
         {currentStep === 6 && (
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl sm:text-2xl font-bold text-slate-900">Review & Complete Onboarding</h3>
-              <p className="text-xs sm:text-sm text-slate-500 mt-1">
+              <h3 className="text-xl sm:text-2xl font-bold text-[var(--ip-text)]">Review & Complete Onboarding</h3>
+              <p className="text-xs sm:text-sm text-[var(--ip-text-secondary)] mt-1">
                 Review your business workspace configuration. You can edit any details by clicking Edit.
               </p>
             </div>
 
             <div className="space-y-3 sm:space-y-4">
               {/* Category & Basics */}
-              <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="p-3.5 sm:p-4 bg-[var(--ip-bg-secondary)] rounded-xl border border-[var(--ip-border)]">
                 <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wide">Category & Brand</h4>
-                  <button onClick={() => setCurrentStep(2)} className="text-xs text-blue-600 hover:underline">Edit</button>
+                  <h4 className="text-xs sm:text-sm font-bold text-[var(--ip-text)] uppercase tracking-wide">Category & Brand</h4>
+                  <button onClick={() => setCurrentStep(2)} className="text-xs text-[#833AB4] hover:underline">Edit</button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-slate-500">Business Name:</span>{" "}
-                    <strong className="text-slate-900">{formData.businessName}</strong>
+                    <span className="text-[var(--ip-text-secondary)]">Business Name:</span>{" "}
+                    <strong className="text-[var(--ip-text)]">{formData.businessName}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-500">Category:</span>{" "}
-                    <strong className="text-slate-900">{formData.category}</strong>
+                    <span className="text-[var(--ip-text-secondary)]">Category:</span>{" "}
+                    <strong className="text-[var(--ip-text)]">{formData.category}</strong>
                   </div>
                   {formData.businessDescription && (
                     <div className="sm:col-span-2">
-                      <span className="text-slate-500">Description:</span>{" "}
-                      <span className="text-slate-800">{formData.businessDescription}</span>
+                      <span className="text-[var(--ip-text-secondary)]">Description:</span>{" "}
+                      <span className="text-[var(--ip-text)]">{formData.businessDescription}</span>
                     </div>
                   )}
                 </div>
               </div>
 
               {/* Contact & Address */}
-              <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="p-3.5 sm:p-4 bg-[var(--ip-bg-secondary)] rounded-xl border border-[var(--ip-border)]">
                 <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wide">Contact & Address</h4>
-                  <button onClick={() => setCurrentStep(3)} className="text-xs text-blue-600 hover:underline">Edit</button>
+                  <h4 className="text-xs sm:text-sm font-bold text-[var(--ip-text)] uppercase tracking-wide">Contact & Address</h4>
+                  <button onClick={() => setCurrentStep(3)} className="text-xs text-[#833AB4] hover:underline">Edit</button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                   <div>
-                    <span className="text-slate-500">Email:</span>{" "}
-                    <span className="text-slate-800">{formData.businessEmail || "—"}</span>
+                    <span className="text-[var(--ip-text-secondary)]">Email:</span>{" "}
+                    <span className="text-[var(--ip-text)]">{formData.businessEmail || "—"}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500">Phone:</span>{" "}
-                    <span className="text-slate-800">{formData.businessPhone || "—"}</span>
+                    <span className="text-[var(--ip-text-secondary)]">Phone:</span>{" "}
+                    <span className="text-[var(--ip-text)]">{formData.businessPhone || "—"}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500">Website:</span>{" "}
-                    <span className="text-slate-800">{formData.website || "—"}</span>
+                    <span className="text-[var(--ip-text-secondary)]">Website:</span>{" "}
+                    <span className="text-[var(--ip-text)]">{formData.website || "—"}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500">Location:</span>{" "}
-                    <span className="text-slate-800">
+                    <span className="text-[var(--ip-text-secondary)]">Location:</span>{" "}
+                    <span className="text-[var(--ip-text)]">
                       {[formData.city, formData.state, formData.country, formData.pincode].filter(Boolean).join(", ") || "—"}
                     </span>
                   </div>
@@ -778,37 +778,37 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
               </div>
 
               {/* Preferences */}
-              <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="p-3.5 sm:p-4 bg-[var(--ip-bg-secondary)] rounded-xl border border-[var(--ip-border)]">
                 <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wide">Preferences</h4>
-                  <button onClick={() => setCurrentStep(4)} className="text-xs text-blue-600 hover:underline">Edit</button>
+                  <h4 className="text-xs sm:text-sm font-bold text-[var(--ip-text)] uppercase tracking-wide">Preferences</h4>
+                  <button onClick={() => setCurrentStep(4)} className="text-xs text-[#833AB4] hover:underline">Edit</button>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
                   <div>
-                    <span className="text-slate-500">Currency:</span>{" "}
-                    <strong className="text-slate-900">{formData.currency}</strong>
+                    <span className="text-[var(--ip-text-secondary)]">Currency:</span>{" "}
+                    <strong className="text-[var(--ip-text)]">{formData.currency}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-500">Timezone:</span>{" "}
-                    <strong className="text-slate-900">{formData.timezone}</strong>
+                    <span className="text-[var(--ip-text-secondary)]">Timezone:</span>{" "}
+                    <strong className="text-[var(--ip-text)]">{formData.timezone}</strong>
                   </div>
                   <div>
-                    <span className="text-slate-500">Language:</span>{" "}
-                    <strong className="text-slate-900">{formData.defaultLanguage}</strong>
+                    <span className="text-[var(--ip-text-secondary)]">Language:</span>{" "}
+                    <strong className="text-[var(--ip-text)]">{formData.defaultLanguage}</strong>
                   </div>
                 </div>
               </div>
 
               {/* Policies */}
-              <div className="p-3.5 sm:p-4 bg-slate-50 rounded-xl border border-slate-200">
+              <div className="p-3.5 sm:p-4 bg-[var(--ip-bg-secondary)] rounded-xl border border-[var(--ip-border)]">
                 <div className="flex justify-between items-center mb-2">
-                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 uppercase tracking-wide">Configured Policies</h4>
-                  <button onClick={() => setCurrentStep(5)} className="text-xs text-blue-600 hover:underline">Edit</button>
+                  <h4 className="text-xs sm:text-sm font-bold text-[var(--ip-text)] uppercase tracking-wide">Configured Policies</h4>
+                  <button onClick={() => setCurrentStep(5)} className="text-xs text-[#833AB4] hover:underline">Edit</button>
                 </div>
                 <div className="space-y-1 text-xs">
-                  <div><span className="font-semibold text-slate-700">Shipping:</span> <span className="text-slate-600">{formData.policies.shipping}</span></div>
-                  <div><span className="font-semibold text-slate-700">Return:</span> <span className="text-slate-600">{formData.policies.return}</span></div>
-                  <div><span className="font-semibold text-slate-700">Payment:</span> <span className="text-slate-600">{formData.policies.payment}</span></div>
+                  <div><span className="font-semibold text-[var(--ip-text-secondary)]">Shipping:</span> <span className="text-[var(--ip-text-secondary)]">{formData.policies.shipping}</span></div>
+                  <div><span className="font-semibold text-[var(--ip-text-secondary)]">Return:</span> <span className="text-[var(--ip-text-secondary)]">{formData.policies.return}</span></div>
+                  <div><span className="font-semibold text-[var(--ip-text-secondary)]">Payment:</span> <span className="text-[var(--ip-text-secondary)]">{formData.policies.payment}</span></div>
                 </div>
               </div>
             </div>
@@ -816,13 +816,13 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
         )}
 
         {/* Navigation Buttons */}
-        <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col-reverse sm:flex-row justify-between items-center gap-3">
+        <div className="mt-8 pt-6 border-t border-[var(--ip-border)] flex flex-col-reverse sm:flex-row justify-between items-center gap-3">
           {currentStep > 1 ? (
             <button
               type="button"
               onClick={handlePrevious}
               disabled={loading}
-              className="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-xl text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+              className="w-full sm:w-auto px-5 py-2.5 border border-[var(--ip-border)] rounded-xl text-sm font-medium text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] transition"
             >
               ← Back
             </button>
@@ -834,7 +834,7 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
             <button
               type="button"
               onClick={handleNext}
-              className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-medium shadow-sm transition"
+              className="w-full sm:w-auto px-6 py-2.5 bg-[#833AB4] hover:bg-[#712F9D] text-white rounded-xl text-sm font-medium shadow-sm transition"
             >
               Next Step →
             </button>
@@ -847,7 +847,7 @@ export function OnboardingWizard({ existingWorkspace }: OnboardingWizardProps) {
               disabled={loading}
               className="w-full sm:w-auto px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-sm font-semibold shadow-md transition disabled:opacity-50"
             >
-              {loading ? "Saving Setup..." : "✓ Complete Setup & Go to Dashboard"}
+              {loading ? "Saving Setup..." : "Complete Setup & Go to Dashboard"}
             </button>
           )}
         </div>

@@ -24,7 +24,7 @@ export function WorkspaceSwitcher({
 
   return (
     <div className="flex items-center space-x-2">
-      <label htmlFor="workspace-select" className="text-xs font-medium text-slate-500">
+      <label htmlFor="workspace-select" className="text-xs font-medium text-[var(--ip-text-secondary)]">
         Workspace:
       </label>
       <select
@@ -37,7 +37,7 @@ export function WorkspaceSwitcher({
             router.push("/dashboard");
           }
         }}
-        className="px-2.5 py-1.5 text-xs font-medium bg-slate-50 border border-slate-300 rounded-lg text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+        className="px-2.5 py-1.5 text-xs font-medium bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded-lg text-[var(--ip-text)] focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
       >
         <option value="">Select Workspace...</option>
         {workspaces.map((w) => (

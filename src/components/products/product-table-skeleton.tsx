@@ -1,9 +1,9 @@
 export function ProductTableSkeleton() {
   return (
-    <div className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-xs">
+    <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] overflow-hidden shadow-xs">
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm text-slate-500">
-          <thead className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600 uppercase tracking-wider">
+        <table className="w-full text-left text-sm text-[var(--ip-text-secondary)]">
+          <thead className="bg-[var(--ip-bg-secondary)] border-b border-[var(--ip-border)] text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
             <tr>
               <th className="py-3.5 px-4 w-14">Image</th>
               <th className="py-3.5 px-4">Product</th>
@@ -16,39 +16,39 @@ export function ProductTableSkeleton() {
               <th className="py-3.5 px-4 text-right">Actions</th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-[var(--ip-divider)]">
             {Array.from({ length: 5 }).map((_, idx) => (
               <tr key={idx} className="animate-pulse">
                 <td className="py-4 px-4">
-                  <div className="w-10 h-10 rounded-lg bg-slate-200" />
+                  <div className="w-10 h-10 rounded-lg bg-[var(--ip-border)]" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-4 w-40 bg-slate-200 rounded mb-1.5" />
-                  <div className="h-3 w-24 bg-slate-100 rounded" />
+                  <div className="h-4 w-40 bg-[var(--ip-border)] rounded mb-1.5" />
+                  <div className="h-3 w-24 bg-[var(--ip-bg-secondary)] rounded" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-5 w-20 bg-slate-200 rounded-full" />
+                  <div className="h-5 w-20 bg-[var(--ip-border)] rounded-full" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-5 w-16 bg-slate-200 rounded-full" />
+                  <div className="h-5 w-16 bg-[var(--ip-border)] rounded-full" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-4 w-12 bg-slate-200 rounded" />
+                  <div className="h-4 w-12 bg-[var(--ip-border)] rounded" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-4 w-24 bg-slate-200 rounded" />
+                  <div className="h-4 w-24 bg-[var(--ip-border)] rounded" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-5 w-16 bg-slate-200 rounded-full" />
+                  <div className="h-5 w-16 bg-[var(--ip-border)] rounded-full" />
                 </td>
                 <td className="py-4 px-4">
-                  <div className="h-4 w-20 bg-slate-200 rounded" />
+                  <div className="h-4 w-20 bg-[var(--ip-border)] rounded" />
                 </td>
                 <td className="py-4 px-4 text-right">
                   <div className="inline-flex space-x-2">
-                    <div className="w-7 h-7 bg-slate-200 rounded-lg" />
-                    <div className="w-7 h-7 bg-slate-200 rounded-lg" />
-                    <div className="w-7 h-7 bg-slate-200 rounded-lg" />
+                    <div className="w-7 h-7 bg-[var(--ip-border)] rounded-lg" />
+                    <div className="w-7 h-7 bg-[var(--ip-border)] rounded-lg" />
+                    <div className="w-7 h-7 bg-[var(--ip-border)] rounded-lg" />
                   </div>
                 </td>
               </tr>

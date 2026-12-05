@@ -83,21 +83,21 @@ export function BookCourierModal({
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
-        <div className="px-6 py-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
+      <div className="bg-[var(--ip-surface)] rounded-xl shadow-2xl max-w-lg w-full overflow-hidden border border-[var(--ip-border)]">
+        <div className="px-6 py-4 border-b border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] flex items-center justify-between">
           <div>
-            <h3 className="text-base font-bold text-slate-900">
+            <h3 className="text-base font-bold text-[var(--ip-text)]">
               Book Courier Shipment
             </h3>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-[var(--ip-text-secondary)]">
               {shipmentNumber} • Order {orderNumber} • {weightGrams}g to {recipientPincode}
             </p>
           </div>
           <button
             onClick={onClose}
-            className="text-slate-400 hover:text-slate-600 transition"
+            className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] transition"
           >
-            ✕
+            ×
           </button>
         </div>
 
@@ -110,7 +110,7 @@ export function BookCourierModal({
 
           {/* Provider Selection */}
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Select Courier Integration
             </label>
             <div className="grid grid-cols-2 gap-3">
@@ -120,11 +120,11 @@ export function BookCourierModal({
                 className={`p-3 text-left border rounded-lg transition ${
                   providerType === CourierProviderType.MANUAL
                     ? "border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/20"
-                    : "border-slate-200 hover:border-slate-300"
+                    : "border-[var(--ip-border)] hover:border-[var(--ip-border)]"
                 }`}
               >
-                <div className="font-bold text-sm text-slate-800">Manual / Self Ship</div>
-                <div className="text-xs text-slate-500 mt-0.5">
+                <div className="font-bold text-sm text-[var(--ip-text)]">Manual / Self Ship</div>
+                <div className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Local couriers, direct dispatch, or manual AWB tracking.
                 </div>
               </button>
@@ -135,11 +135,11 @@ export function BookCourierModal({
                 className={`p-3 text-left border rounded-lg transition ${
                   providerType === CourierProviderType.SHIPROCKET
                     ? "border-blue-600 bg-blue-50/50 ring-2 ring-blue-600/20"
-                    : "border-slate-200 hover:border-slate-300"
+                    : "border-[var(--ip-border)] hover:border-[var(--ip-border)]"
                 }`}
               >
-                <div className="font-bold text-sm text-slate-800">Shiprocket</div>
-                <div className="text-xs text-slate-500 mt-0.5">
+                <div className="font-bold text-sm text-[var(--ip-text)]">Shiprocket</div>
+                <div className="text-xs text-[var(--ip-text-secondary)] mt-0.5">
                   Automated AWB, label generation & pickup scheduling.
                 </div>
               </button>
@@ -147,9 +147,9 @@ export function BookCourierModal({
           </div>
 
           {providerType === CourierProviderType.SHIPROCKET ? (
-            <div className="space-y-3 bg-slate-50 p-3.5 rounded-lg border border-slate-200">
+            <div className="space-y-3 bg-[var(--ip-bg-secondary)] p-3.5 rounded-lg border border-[var(--ip-border)]">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
                   Preferred Carrier Partner
                 </label>
                 <select
@@ -158,7 +158,7 @@ export function BookCourierModal({
                     setCourierName(e.target.value);
                     setCourierCode(e.target.value);
                   }}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm bg-[var(--ip-surface)]"
                 >
                   <option value="Delhivery Surface">Delhivery Surface (Est. ₹65 • 2-3 Days)</option>
                   <option value="Blue Dart Air">Blue Dart Air (Est. ₹110 • 1-2 Days)</option>
@@ -168,13 +168,13 @@ export function BookCourierModal({
               </div>
 
               <div className="text-xs text-blue-700 bg-blue-50 p-2.5 rounded border border-blue-200">
-                🚀 Instant booking will generate a compliant AWB tracking code and shipping label link.
+                Instant booking will generate a compliant AWB tracking code and shipping label link.
               </div>
             </div>
           ) : (
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
                   Courier / Carrier Name *
                 </label>
                 <input
@@ -182,13 +182,13 @@ export function BookCourierModal({
                   placeholder="e.g. Delhivery, DTDC, India Post, Local Rider"
                   value={courierName}
                   onChange={(e) => setCourierName(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                   required
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
                   Tracking Number (AWB)
                 </label>
                 <input
@@ -196,12 +196,12 @@ export function BookCourierModal({
                   placeholder="Leave blank to auto-generate manual code"
                   value={manualTrackingNumber}
                   onChange={(e) => setManualTrackingNumber(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm font-mono"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-mono"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+                <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
                   Online Tracking URL (Optional)
                 </label>
                 <input
@@ -209,14 +209,14 @@ export function BookCourierModal({
                   placeholder="https://track.courier.com/..."
                   value={manualTrackingUrl}
                   onChange={(e) => setManualTrackingUrl(e.target.value)}
-                  className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+                  className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
                 />
               </div>
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Shipping Charge (₹)
             </label>
             <input
@@ -224,12 +224,12 @@ export function BookCourierModal({
               step="0.01"
               value={shippingCharge}
               onChange={(e) => setShippingCharge(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase mb-1">
+            <label className="block text-xs font-bold text-[var(--ip-text-secondary)] uppercase mb-1">
               Dispatch Instructions / Notes
             </label>
             <input
@@ -237,22 +237,22 @@ export function BookCourierModal({
               placeholder="e.g. Fragile package, handle with care"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"
+              className="w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm"
             />
           </div>
 
-          <div className="pt-3 border-t border-slate-200 flex justify-end space-x-2">
+          <div className="pt-3 border-t border-[var(--ip-border)] flex justify-end space-x-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 text-sm text-slate-600 hover:text-slate-800"
+              className="px-4 py-2 text-sm text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)]"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2 bg-blue-600 text-white rounded-lg text-sm font-semibold hover:bg-blue-700 transition"
+              className="px-5 py-2 bg-[#833AB4] text-white rounded-lg text-sm font-semibold hover:bg-[#712F9D] transition"
             >
               {loading ? "Booking..." : "Confirm & Book Shipment"}
             </button>

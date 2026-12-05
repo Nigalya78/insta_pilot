@@ -175,22 +175,22 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
   return (
     <div className="space-y-6">
       {/* Top Breadcrumb & Navigation */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-slate-200">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[var(--ip-border)]">
         <div>
-          <nav className="flex items-center space-x-2 text-xs text-slate-500 mb-1">
+          <nav className="flex items-center space-x-2 text-xs text-[var(--ip-text-secondary)] mb-1">
             <Link
               href={`/dashboard/products?workspace=${encodeURIComponent(workspaceSlug)}`}
-              className="hover:text-blue-600 transition"
+              className="hover:text-[#833AB4] transition"
             >
               Products
             </Link>
             <span>/</span>
-            <span className="text-slate-900 font-medium">CSV Import</span>
+            <span className="text-[var(--ip-text)] font-medium">CSV Import</span>
           </nav>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="text-2xl font-bold tracking-tight text-[var(--ip-text)]">
             Import Products via CSV
           </h1>
-          <p className="text-sm text-slate-500 mt-0.5">
+          <p className="text-sm text-[var(--ip-text-secondary)] mt-0.5">
             Bulk upload products, variants, pricing, and category attributes into your workspace catalogue.
           </p>
         </div>
@@ -200,10 +200,10 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
           <a
             href={`/api/workspaces/${encodeURIComponent(workspaceSlug)}/products/import/template`}
             download="instapilot-product-import-template.csv"
-            className="inline-flex items-center px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-xs transition"
+            className="inline-flex items-center px-4 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] shadow-xs transition"
           >
             <svg
-              className="w-4 h-4 mr-2 text-slate-500"
+              className="w-4 h-4 mr-2 text-[var(--ip-text-secondary)]"
               fill="none"
               stroke="currentColor"
               viewBox="0 0 24 24"
@@ -249,13 +249,13 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
       )}
 
       {/* Workflow Step Tracker */}
-      <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
+      <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] p-4 shadow-xs">
         <div className="grid grid-cols-3 sm:grid-cols-4 gap-2 text-center text-xs">
           <div
             className={`py-2 px-3 rounded-lg font-medium transition ${
               step === "upload"
                 ? "bg-blue-50 text-blue-700 border border-blue-200"
-                : "bg-slate-50 text-slate-500"
+                : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
             }`}
           >
             1. Upload File
@@ -266,7 +266,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                 ? "bg-blue-50 text-blue-700 border border-blue-200 animate-pulse"
                 : step === "preview" || step === "importing" || step === "completed"
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-slate-50 text-slate-500"
+                : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
             }`}
           >
             2. Validate
@@ -277,7 +277,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                 ? "bg-blue-50 text-blue-700 border border-blue-200"
                 : step === "importing" || step === "completed"
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                : "bg-slate-50 text-slate-500"
+                : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
             }`}
           >
             3. Preview & Review
@@ -288,7 +288,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                 ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
                 : step === "importing"
                 ? "bg-blue-50 text-blue-700 border border-blue-200 animate-pulse"
-                : "bg-slate-50 text-slate-500"
+                : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
             }`}
           >
             4. Import
@@ -298,7 +298,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
 
       {/* STEP 1: Upload CSV Area */}
       {step === "upload" && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 shadow-xs">
+        <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-8 shadow-xs">
           <div
             onDragEnter={handleDrag}
             onDragLeave={handleDrag}
@@ -306,11 +306,11 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
             onDrop={handleDrop}
             className={`border-2 border-dashed rounded-xl p-10 text-center transition flex flex-col items-center justify-center ${
               dragActive
-                ? "border-blue-500 bg-blue-50/50"
-                : "border-slate-300 hover:border-slate-400 bg-slate-50/50"
+                ? "border-[#833AB4] bg-blue-50/50"
+                : "border-[var(--ip-border)] hover:border-slate-400 bg-[var(--ip-bg-secondary)]/50"
             }`}
           >
-            <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center text-blue-600 mb-4 shadow-xs">
+            <div className="w-14 h-14 rounded-full bg-blue-50 flex items-center justify-center text-[#833AB4] mb-4 shadow-xs">
               <svg
                 className="w-7 h-7"
                 fill="none"
@@ -326,10 +326,10 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
               </svg>
             </div>
 
-            <h3 className="text-base font-semibold text-slate-900">
+            <h3 className="text-base font-semibold text-[var(--ip-text)]">
               Drag & drop your CSV file here
             </h3>
-            <p className="text-xs text-slate-500 mt-1 max-w-sm">
+            <p className="text-xs text-[var(--ip-text-secondary)] mt-1 max-w-sm">
               Supports .csv files up to 5MB. Make sure your file follows the standard format.
             </p>
 
@@ -337,7 +337,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-xs transition"
+                className="px-5 py-2.5 bg-[#833AB4] hover:bg-[#712F9D] text-white rounded-lg text-sm font-semibold shadow-xs transition"
               >
                 Browse CSV File
               </button>
@@ -352,42 +352,42 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
           </div>
 
           {/* Supported Format Guide */}
-          <div className="mt-8 border-t border-slate-100 pt-6">
-            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-3">
+          <div className="mt-8 border-t border-[var(--ip-divider)] pt-6">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-[var(--ip-text-secondary)] mb-3">
               Supported CSV Headers
             </h4>
             <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 text-xs">
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Product name *</span>
-                <span className="text-slate-500 text-[11px]">Required. Name of item</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Product name *</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Required. Name of item</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Category *</span>
-                <span className="text-slate-500 text-[11px]">Clothing, Jewellery, Food, Beauty...</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Category *</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Clothing, Jewellery, Food, Beauty...</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">SKU *</span>
-                <span className="text-slate-500 text-[11px]">Unique code per variant</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">SKU *</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Unique code per variant</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Price *</span>
-                <span className="text-slate-500 text-[11px]">Non-negative price</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Price *</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Non-negative price</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Variant name</span>
-                <span className="text-slate-500 text-[11px]">e.g. Blue / S, 500g</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Variant name</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">e.g. Blue / S, 500g</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Compare-at price</span>
-                <span className="text-slate-500 text-[11px]">Original strike-out price</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Compare-at price</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Original strike-out price</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Cost price</span>
-                <span className="text-slate-500 text-[11px]">Unit cost price</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Cost price</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Unit cost price</span>
               </div>
-              <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200">
-                <span className="font-semibold text-slate-900 block">Variant options</span>
-                <span className="text-slate-500 text-[11px]">Size: M, Colour: Blue</span>
+              <div className="p-2.5 rounded-lg bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+                <span className="font-semibold text-[var(--ip-text)] block">Variant options</span>
+                <span className="text-[var(--ip-text-secondary)] text-[11px]">Size: M, Colour: Blue</span>
               </div>
             </div>
           </div>
@@ -396,12 +396,12 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
 
       {/* STEP 2: Validating Loader */}
       {step === "validating" && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs flex flex-col items-center">
+        <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-12 text-center shadow-xs flex flex-col items-center">
           <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
-          <h3 className="text-lg font-bold text-slate-900">
+          <h3 className="text-lg font-bold text-[var(--ip-text)]">
             Validating CSV File...
           </h3>
-          <p className="text-sm text-slate-500 mt-1 max-w-sm">
+          <p className="text-sm text-[var(--ip-text-secondary)] mt-1 max-w-sm">
             Checking columns, data types, price formats, and checking for duplicate SKUs.
           </p>
         </div>
@@ -412,16 +412,16 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
         <div className="space-y-6">
           {/* Summary Stat Cards */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div className="bg-white rounded-xl border border-slate-200 p-4 shadow-xs">
-              <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] p-4 shadow-xs">
+              <span className="text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider block">
                 Total Rows
               </span>
-              <span className="text-2xl font-extrabold text-slate-900 mt-1 block">
+              <span className="text-2xl font-extrabold text-[var(--ip-text)] mt-1 block">
                 {preview.totalRows}
               </span>
             </div>
 
-            <div className="bg-white rounded-xl border border-emerald-200 bg-emerald-50/30 p-4 shadow-xs">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-emerald-200 bg-emerald-50/30 p-4 shadow-xs">
               <span className="text-xs font-semibold text-emerald-700 uppercase tracking-wider block">
                 Valid Records
               </span>
@@ -431,29 +431,29 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
             </div>
 
             <div
-              className={`bg-white rounded-xl border p-4 shadow-xs ${
+              className={`bg-[var(--ip-surface)] rounded-xl border p-4 shadow-xs ${
                 preview.invalidCount > 0
                   ? "border-rose-200 bg-rose-50/30"
-                  : "border-slate-200"
+                  : "border-[var(--ip-border)]"
               }`}
             >
               <span
                 className={`text-xs font-semibold uppercase tracking-wider block ${
-                  preview.invalidCount > 0 ? "text-rose-700" : "text-slate-500"
+                  preview.invalidCount > 0 ? "text-rose-700" : "text-[var(--ip-text-secondary)]"
                 }`}
               >
                 Errors / Duplicates
               </span>
               <span
                 className={`text-2xl font-extrabold mt-1 block ${
-                  preview.invalidCount > 0 ? "text-rose-700" : "text-slate-900"
+                  preview.invalidCount > 0 ? "text-rose-700" : "text-[var(--ip-text)]"
                 }`}
               >
                 {preview.invalidCount}
               </span>
             </div>
 
-            <div className="bg-white rounded-xl border border-blue-200 bg-blue-50/30 p-4 shadow-xs">
+            <div className="bg-[var(--ip-surface)] rounded-xl border border-blue-200 bg-blue-50/30 p-4 shadow-xs">
               <span className="text-xs font-semibold text-blue-700 uppercase tracking-wider block">
                 Products to Create
               </span>
@@ -491,8 +491,8 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
           )}
 
           {/* Table Container with Filter Tabs */}
-          <div className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-xs">
-            <div className="px-6 py-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] overflow-hidden shadow-xs">
+            <div className="px-6 py-4 border-b border-[var(--ip-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div className="flex items-center space-x-2">
                 <button
                   type="button"
@@ -500,7 +500,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                     tabFilter === "all"
                       ? "bg-slate-900 text-white"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-border)]"
                   }`}
                 >
                   All Rows ({preview.totalRows})
@@ -529,15 +529,15 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                 </button>
               </div>
 
-              <div className="flex items-center space-x-3 text-xs text-slate-500">
-                <span>File: <strong className="text-slate-800">{file?.name}</strong></span>
+              <div className="flex items-center space-x-3 text-xs text-[var(--ip-text-secondary)]">
+                <span>File: <strong className="text-[var(--ip-text)]">{file?.name}</strong></span>
               </div>
             </div>
 
             {/* Preview Table */}
             <div className="overflow-x-auto max-h-[480px]">
-              <table className="min-w-full divide-y divide-slate-200 text-left text-xs">
-                <thead className="bg-slate-50 sticky top-0 z-10 text-slate-600 font-semibold uppercase tracking-wider">
+              <table className="min-w-full divide-y divide-[var(--ip-divider)] text-left text-xs">
+                <thead className="bg-[var(--ip-bg-secondary)] sticky top-0 z-10 text-[var(--ip-text-secondary)] font-semibold uppercase tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Row</th>
                     <th className="py-3 px-4">Status</th>
@@ -550,10 +550,10 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                     <th className="py-3 px-4">Issues / Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-[var(--ip-divider)]">
                   {displayedRows.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-8 text-center text-slate-400">
+                      <td colSpan={9} className="py-8 text-center text-[var(--ip-text-muted)]">
                         No rows matching current filter.
                       </td>
                     </tr>
@@ -563,11 +563,11 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                         key={r.rowNumber}
                         className={
                           r.isValid
-                            ? "hover:bg-slate-50/80 transition"
+                            ? "hover:bg-[var(--ip-bg-secondary)]/80 transition"
                             : "bg-rose-50/40 hover:bg-rose-50 transition"
                         }
                       >
-                        <td className="py-3 px-4 font-mono text-slate-400 font-medium">
+                        <td className="py-3 px-4 font-mono text-[var(--ip-text-muted)] font-medium">
                           #{r.rowNumber}
                         </td>
                         <td className="py-3 px-4">
@@ -603,24 +603,24 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-4 font-medium text-slate-900 max-w-xs truncate">
+                        <td className="py-3 px-4 font-medium text-[var(--ip-text)] max-w-xs truncate">
                           {r.data?.productName || r.raw.productName || "—"}
                         </td>
                         <td className="py-3 px-4">
-                          <span className="px-2 py-0.5 rounded bg-slate-100 font-mono text-slate-700 text-[11px]">
+                          <span className="px-2 py-0.5 rounded bg-[var(--ip-bg-secondary)] font-mono text-[var(--ip-text-secondary)] text-[11px]">
                             {r.data?.category || r.raw.category || "—"}
                           </span>
                         </td>
-                        <td className="py-3 px-4 font-mono font-medium text-slate-800">
+                        <td className="py-3 px-4 font-mono font-medium text-[var(--ip-text)]">
                           {r.data?.sku || r.raw.sku || "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-600">
+                        <td className="py-3 px-4 text-[var(--ip-text-secondary)]">
                           {r.data?.variantName || r.raw.variantName || "Default"}
                         </td>
-                        <td className="py-3 px-4 font-semibold text-slate-900">
+                        <td className="py-3 px-4 font-semibold text-[var(--ip-text)]">
                           {r.data?.price ? `₹${r.data.price}` : r.raw.price || "—"}
                         </td>
-                        <td className="py-3 px-4 text-slate-500 max-w-xs truncate">
+                        <td className="py-3 px-4 text-[var(--ip-text-secondary)] max-w-xs truncate">
                           {r.data?.variantOptions &&
                           Object.keys(r.data.variantOptions).length > 0
                             ? Object.entries(r.data.variantOptions)
@@ -636,7 +636,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                               ))}
                             </ul>
                           ) : (
-                            <span className="text-slate-400 text-[11px]">Ready</span>
+                            <span className="text-[var(--ip-text-muted)] text-[11px]">Ready</span>
                           )}
                         </td>
                       </tr>
@@ -647,24 +647,24 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
             </div>
 
             {/* Bottom Actions Bar */}
-            <div className="p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="p-4 bg-[var(--ip-bg-secondary)] border-t border-[var(--ip-border)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="flex items-center space-x-4">
                 <button
                   type="button"
                   onClick={handleReset}
-                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 shadow-xs transition"
+                  className="px-4 py-2 text-xs font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg hover:bg-[var(--ip-bg-secondary)] shadow-xs transition"
                 >
                   Cancel & Re-upload
                 </button>
 
-                <div className="flex items-center space-x-2 text-xs text-slate-600">
+                <div className="flex items-center space-x-2 text-xs text-[var(--ip-text-secondary)]">
                   <span>Import product status:</span>
                   <select
                     value={defaultStatus}
                     onChange={(e) =>
                       setDefaultStatus(e.target.value as "ACTIVE" | "DRAFT")
                     }
-                    className="border border-slate-300 rounded-md px-2 py-1 bg-white text-slate-800 font-medium focus:ring-2 focus:ring-blue-500 outline-none"
+                    className="border border-[var(--ip-border)] rounded-md px-2 py-1 bg-[var(--ip-surface)] text-[var(--ip-text)] font-medium focus:ring-2 focus:ring-[#833AB4]/20 outline-none"
                   >
                     <option value="ACTIVE">Active (Live in catalogue)</option>
                     <option value="DRAFT">Draft (Unpublished)</option>
@@ -679,8 +679,8 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                   onClick={() => setShowConfirmModal(true)}
                   className={`px-5 py-2.5 rounded-lg text-sm font-semibold shadow-xs transition flex items-center ${
                     preview.canImport
-                      ? "bg-blue-600 hover:bg-blue-700 text-white"
-                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                      ? "bg-[#833AB4] hover:bg-[#712F9D] text-white"
+                      : "bg-[var(--ip-border)] text-[var(--ip-text-muted)] cursor-not-allowed"
                   }`}
                 >
                   <span>
@@ -710,8 +710,8 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
       {/* STEP 5: Confirmation Modal */}
       {showConfirmModal && preview && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl border border-slate-200 max-w-lg w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-            <div className="w-12 h-12 rounded-full bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+          <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] max-w-lg w-full p-6 shadow-xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="w-12 h-12 rounded-full bg-blue-50 text-[#833AB4] flex items-center justify-center mb-4">
               <svg
                 className="w-6 h-6"
                 fill="none"
@@ -727,20 +727,20 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
               </svg>
             </div>
 
-            <h3 className="text-lg font-bold text-slate-900">
+            <h3 className="text-lg font-bold text-[var(--ip-text)]">
               Confirm Product Import
             </h3>
-            <p className="text-sm text-slate-600 mt-2">
+            <p className="text-sm text-[var(--ip-text-secondary)] mt-2">
               You are about to import{" "}
-              <strong className="text-slate-900 font-semibold">
+              <strong className="text-[var(--ip-text)] font-semibold">
                 {preview.validCount} valid record{preview.validCount === 1 ? "" : "s"}
               </strong>{" "}
               into{" "}
-              <strong className="text-slate-900 font-semibold">
+              <strong className="text-[var(--ip-text)] font-semibold">
                 {preview.productsCount} unique product{preview.productsCount === 1 ? "" : "s"}
               </strong>{" "}
               with status set to{" "}
-              <span className="font-semibold text-blue-600">{defaultStatus}</span>.
+              <span className="font-semibold text-[#833AB4]">{defaultStatus}</span>.
             </p>
 
             {preview.invalidCount > 0 && (
@@ -754,14 +754,14 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
               <button
                 type="button"
                 onClick={() => setShowConfirmModal(false)}
-                className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 hover:bg-slate-50 transition"
+                className="px-4 py-2 border border-[var(--ip-border)] rounded-lg text-sm font-semibold text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)] transition"
               >
                 Go Back
               </button>
               <button
                 type="button"
                 onClick={handleExecuteImport}
-                className="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-xs transition"
+                className="px-5 py-2 bg-[#833AB4] hover:bg-[#712F9D] text-white rounded-lg text-sm font-semibold shadow-xs transition"
               >
                 Start Import
               </button>
@@ -772,12 +772,12 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
 
       {/* STEP 6: Importing Progress Loader */}
       {step === "importing" && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-12 text-center shadow-xs flex flex-col items-center">
+        <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-12 text-center shadow-xs flex flex-col items-center">
           <div className="w-14 h-14 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mb-4" />
-          <h3 className="text-lg font-bold text-slate-900">
+          <h3 className="text-lg font-bold text-[var(--ip-text)]">
             Importing Products into Database...
           </h3>
-          <p className="text-sm text-slate-500 mt-1 max-w-sm">
+          <p className="text-sm text-[var(--ip-text-secondary)] mt-1 max-w-sm">
             Saving products, generating SEO slugs, creating variant records, and enforcing workspace tenant boundaries.
           </p>
         </div>
@@ -785,7 +785,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
 
       {/* STEP 6: Completed Success Screen */}
       {step === "completed" && importResult && (
-        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center shadow-xs max-w-2xl mx-auto">
+        <div className="bg-[var(--ip-surface)] rounded-2xl border border-[var(--ip-border)] p-8 text-center shadow-xs max-w-2xl mx-auto">
           <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
             <svg
               className="w-8 h-8"
@@ -802,38 +802,38 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
             </svg>
           </div>
 
-          <h2 className="text-2xl font-extrabold text-slate-900">
+          <h2 className="text-2xl font-extrabold text-[var(--ip-text)]">
             Import Complete!
           </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-[var(--ip-text-secondary)] mt-1">
             Your products and variants have been safely processed and saved.
           </p>
 
           {/* Import Stats */}
           <div className="grid grid-cols-3 gap-3 my-6 text-left">
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">
+            <div className="p-4 rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+              <span className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase">
                 Products Created
               </span>
-              <span className="text-2xl font-bold text-slate-900 block mt-1">
+              <span className="text-2xl font-bold text-[var(--ip-text)] block mt-1">
                 {importResult.importedProducts}
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">
+            <div className="p-4 rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+              <span className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase">
                 Variants Created
               </span>
-              <span className="text-2xl font-bold text-slate-900 block mt-1">
+              <span className="text-2xl font-bold text-[var(--ip-text)] block mt-1">
                 {importResult.importedVariants}
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200">
-              <span className="text-[11px] font-semibold text-slate-500 uppercase">
+            <div className="p-4 rounded-xl bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)]">
+              <span className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase">
                 Failed Rows
               </span>
               <span
                 className={`text-2xl font-bold block mt-1 ${
-                  importResult.failedRows > 0 ? "text-rose-600" : "text-slate-900"
+                  importResult.failedRows > 0 ? "text-rose-600" : "text-[var(--ip-text)]"
                 }`}
               >
                 {importResult.failedRows}
@@ -856,7 +856,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
             <button
               type="button"
               onClick={handleReset}
-              className="w-full sm:w-auto px-5 py-2.5 border border-slate-300 rounded-lg text-sm font-semibold text-slate-700 bg-white hover:bg-slate-50 shadow-xs transition"
+              className="w-full sm:w-auto px-5 py-2.5 border border-[var(--ip-border)] rounded-lg text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] shadow-xs transition"
             >
               Import Another CSV
             </button>
@@ -869,7 +869,7 @@ export function CsvImporter({ workspaceSlug }: CsvImporterProps) {
                   );
                 });
               }}
-              className="w-full sm:w-auto px-6 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-semibold shadow-xs transition"
+              className="w-full sm:w-auto px-6 py-2.5 bg-[#833AB4] hover:bg-[#712F9D] text-white rounded-lg text-sm font-semibold shadow-xs transition"
             >
               View in Product Catalogue →
             </button>

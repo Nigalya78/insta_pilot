@@ -138,7 +138,7 @@ export function ShipmentListClient({
   };
 
   return (
-    <div className="flex h-screen bg-slate-50 font-sans">
+    <div className="flex h-screen bg-[var(--ip-bg-secondary)] font-sans">
       <DashboardSidebar
         currentWorkspace={currentWorkspace}
         user={user}
@@ -156,28 +156,28 @@ export function ShipmentListClient({
 
         <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8">
           {/* Page Title & Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-slate-200 gap-4">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-[var(--ip-border)] gap-4">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-bold text-[var(--ip-text)] tracking-tight">
                 Logistics & Shipments
               </h1>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-[var(--ip-text-secondary)] mt-1">
                 Manage delivery charges, courier booking, tracking numbers, and fulfillment.
               </p>
             </div>
             <div className="flex items-center space-x-3">
               <button
                 onClick={() => setConfigModalOpen(true)}
-                className="px-3.5 py-2 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg shadow-2xs hover:bg-slate-50 transition flex items-center space-x-2"
+                className="px-3.5 py-2 text-sm font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded-lg shadow-2xs hover:bg-[var(--ip-bg-secondary)] transition flex items-center space-x-2"
               >
-                <span>⚙️</span>
+                
                 <span>Shipping Rules</span>
               </button>
               <button
                 onClick={() => setCreateModalOpen(true)}
-                className="px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg shadow-2xs hover:bg-blue-700 transition flex items-center space-x-2"
+                className="px-4 py-2 text-sm font-semibold text-white bg-[#833AB4] rounded-lg shadow-2xs hover:bg-[#712F9D] transition flex items-center space-x-2"
               >
-                <span>📦</span>
+                
                 <span>Create Shipment</span>
               </button>
             </div>
@@ -185,49 +185,49 @@ export function ShipmentListClient({
 
           {/* KPI Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 my-6">
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
+            <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-2xs">
+              <span className="text-xs font-semibold uppercase text-[var(--ip-text-secondary)] tracking-wider">
                 Ready to Book
               </span>
               <div className="text-2xl font-bold text-amber-600 mt-1">
                 {pendingBookingCount}
               </div>
-              <p className="text-xs text-slate-400 mt-1">Awaiting carrier dispatch</p>
+              <p className="text-xs text-[var(--ip-text-muted)] mt-1">Awaiting carrier dispatch</p>
             </div>
 
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
+            <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-2xs">
+              <span className="text-xs font-semibold uppercase text-[var(--ip-text-secondary)] tracking-wider">
                 In Transit
               </span>
-              <div className="text-2xl font-bold text-blue-600 mt-1">
+              <div className="text-2xl font-bold text-[#833AB4] mt-1">
                 {inTransitCount}
               </div>
-              <p className="text-xs text-slate-400 mt-1">Out with couriers</p>
+              <p className="text-xs text-[var(--ip-text-muted)] mt-1">Out with couriers</p>
             </div>
 
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
+            <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-2xs">
+              <span className="text-xs font-semibold uppercase text-[var(--ip-text-secondary)] tracking-wider">
                 Delivered
               </span>
               <div className="text-2xl font-bold text-green-600 mt-1">
                 {deliveredCount}
               </div>
-              <p className="text-xs text-slate-400 mt-1">Successfully fulfilled</p>
+              <p className="text-xs text-[var(--ip-text-muted)] mt-1">Successfully fulfilled</p>
             </div>
 
-            <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
-              <span className="text-xs font-semibold uppercase text-slate-500 tracking-wider">
+            <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-2xs">
+              <span className="text-xs font-semibold uppercase text-[var(--ip-text-secondary)] tracking-wider">
                 Exceptions & Failed
               </span>
               <div className="text-2xl font-bold text-red-600 mt-1">
                 {exceptionCount}
               </div>
-              <p className="text-xs text-slate-400 mt-1">Requires seller attention</p>
+              <p className="text-xs text-[var(--ip-text-muted)] mt-1">Requires seller attention</p>
             </div>
           </div>
 
           {/* Filters & Search */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-4">
+          <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-2xs space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               {/* Status Tabs */}
               <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
@@ -244,8 +244,8 @@ export function ShipmentListClient({
                     onClick={() => setStatusTab(tab.value)}
                     className={`px-3 py-1.5 rounded-lg transition ${
                       statusTab === tab.value
-                        ? "bg-blue-600 text-white"
-                        : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                        ? "bg-[#833AB4] text-white"
+                        : "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-border)]"
                     }`}
                   >
                     {tab.label}
@@ -260,14 +260,14 @@ export function ShipmentListClient({
                   placeholder="Search AWB, shipment #..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
-                  className="w-full px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-hidden focus:ring-2 focus:ring-blue-500"
+                  className="w-full px-3 py-1.5 text-sm border border-[var(--ip-border)] rounded-lg focus:outline-hidden focus:ring-2 focus:ring-[#833AB4]/20"
                 />
               </div>
             </div>
 
             {/* Shipments Table */}
             {loading ? (
-              <div className="py-12 text-center text-slate-400 text-sm">
+              <div className="py-12 text-center text-[var(--ip-text-muted)] text-sm">
                 Loading shipments...
               </div>
             ) : error ? (
@@ -276,11 +276,11 @@ export function ShipmentListClient({
               </div>
             ) : shipments.length === 0 ? (
               <div className="py-12 text-center">
-                <div className="w-12 h-12 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto text-xl mb-3">
-                  📦
+                <div className="w-12 h-12 rounded-full bg-[var(--ip-bg-secondary)] text-[var(--ip-text-muted)] flex items-center justify-center mx-auto text-xl mb-3">
+                  
                 </div>
-                <h4 className="text-sm font-semibold text-slate-800">No shipments found</h4>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                <h4 className="text-sm font-semibold text-[var(--ip-text)]">No shipments found</h4>
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-1 max-w-sm mx-auto">
                   {statusTab === "ALL"
                     ? "Click 'Create Shipment' to prepare your first order for courier dispatch."
                     : "No shipments match the selected filter."}
@@ -290,7 +290,7 @@ export function ShipmentListClient({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase tracking-wider bg-slate-50/50">
+                    <tr className="border-b border-[var(--ip-border)] text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider bg-[var(--ip-bg-secondary)]/50">
                       <th className="py-3 px-4">Shipment #</th>
                       <th className="py-3 px-4">Order #</th>
                       <th className="py-3 px-4">Carrier & Tracking</th>
@@ -300,22 +300,22 @@ export function ShipmentListClient({
                       <th className="py-3 px-4 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 text-slate-700">
+                  <tbody className="divide-y divide-[var(--ip-divider)] text-[var(--ip-text-secondary)]">
                     {shipments.map((s) => (
-                      <tr key={s.id} className="hover:bg-slate-50/70 transition">
-                        <td className="py-3 px-4 font-bold text-slate-900">
+                      <tr key={s.id} className="hover:bg-[var(--ip-bg-secondary)]/70 transition">
+                        <td className="py-3 px-4 font-bold text-[var(--ip-text)]">
                           {s.shipmentNumber}
                         </td>
-                        <td className="py-3 px-4 text-blue-600 font-medium">
+                        <td className="py-3 px-4 text-[#833AB4] font-medium">
                           {s.order?.orderNumber || "—"}
                         </td>
                         <td className="py-3 px-4">
                           <div>
-                            <span className="font-semibold text-slate-800 block text-xs">
+                            <span className="font-semibold text-[var(--ip-text)] block text-xs">
                               {s.providerCourierName || s.providerType}
                             </span>
                             {s.trackingNumber ? (
-                              <span className="font-mono text-xs text-slate-500">
+                              <span className="font-mono text-xs text-[var(--ip-text-secondary)]">
                                 AWB: {s.trackingNumber}
                               </span>
                             ) : (
@@ -327,17 +327,17 @@ export function ShipmentListClient({
                         </td>
                         <td className="py-3 px-4">
                           <div>
-                            <span className="font-medium text-slate-800 block">
+                            <span className="font-medium text-[var(--ip-text)] block">
                               {s.deliveryAddressSnapshot?.fullName || s.order?.customer?.name || "Customer"}
                             </span>
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-[var(--ip-text-muted)]">
                               {s.deliveryAddressSnapshot?.city}, {s.deliveryAddressSnapshot?.pincode}
                             </span>
                           </div>
                         </td>
-                        <td className="py-3 px-4 text-xs text-slate-600">
+                        <td className="py-3 px-4 text-xs text-[var(--ip-text-secondary)]">
                           <span>{s.weightGrams}g</span>
-                          <span className="text-slate-400 block">
+                          <span className="text-[var(--ip-text-muted)] block">
                             {s.lengthCm}×{s.widthCm}×{s.heightCm} cm
                           </span>
                         </td>
@@ -351,7 +351,7 @@ export function ShipmentListClient({
                                 : s.status === "BOOKED"
                                 ? "bg-indigo-100 text-indigo-800"
                                 : s.status === "CANCELLED"
-                                ? "bg-slate-100 text-slate-700"
+                                ? "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
                                 : "bg-amber-100 text-amber-800"
                             }`}
                           >
@@ -362,14 +362,14 @@ export function ShipmentListClient({
                           {["PENDING_BOOKING", "BOOKING_FAILED", "DRAFT"].includes(s.status) && (
                             <button
                               onClick={() => setBookingShipment(s)}
-                              className="px-2.5 py-1 text-xs font-semibold text-white bg-blue-600 rounded hover:bg-blue-700 transition"
+                              className="px-2.5 py-1 text-xs font-semibold text-white bg-[#833AB4] rounded hover:bg-[#712F9D] transition"
                             >
                               Book Courier
                             </button>
                           )}
                           <button
                             onClick={() => setSelectedShipment(s as unknown as ShipmentDetail)}
-                            className="px-2.5 py-1 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded hover:bg-slate-50 transition"
+                            className="px-2.5 py-1 text-xs font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] border border-[var(--ip-border)] rounded hover:bg-[var(--ip-bg-secondary)] transition"
                           >
                             Details
                           </button>

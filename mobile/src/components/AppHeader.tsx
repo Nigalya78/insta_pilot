@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, Pressable } from "react-native";
 import { ArrowLeft } from "lucide-react-native";
 import { router } from "expo-router";
 import { Colors, Spacing, Typography, BorderRadius } from "../theme";
+import { useThemeColors } from "../theme/use-theme";
 import { useWorkspaceStore } from "../stores/workspace-store";
 
 interface AppHeaderProps {
@@ -21,25 +22,33 @@ export function AppHeader({
   showWorkspaceBadge = false,
 }: AppHeaderProps) {
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
+  const theme = useThemeColors();
 
   return (
-    <View style={styles.container}>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.card, borderBottomColor: theme.border },
+      ]}
+    >
       <View style={styles.leftRow}>
         {showBack && (
           <Pressable
             onPress={() => router.back()}
             style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}
             hitSlop={8}
+            accessibilityLabel="Go back"
+            accessibilityRole="button"
           >
-            <ArrowLeft size={22} color={Colors.slate[800]} />
+            <ArrowLeft size={22} color={theme.text} />
           </Pressable>
         )}
         <View style={styles.titleContainer}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, { color: theme.text }]} numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
-            <Text style={styles.subtitle} numberOfLines={1}>
+            <Text style={[styles.subtitle, { color: theme.textMuted }]} numberOfLines={1}>
               {subtitle}
             </Text>
           ) : showWorkspaceBadge && activeWorkspace ? (

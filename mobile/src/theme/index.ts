@@ -4,16 +4,23 @@
  */
 
 export const Colors = {
+  brand: {
+    purple: "#833AB4",
+    pink: "#C13584",
+    magenta: "#E1306C",
+    orange: "#F77737",
+    lavender: "#F5EEFA",
+  },
   primary: {
-    50: "#eef2ff",
-    100: "#e0e7ff",
-    200: "#c7d2fe",
-    300: "#a5b4fc",
-    500: "#6366f1",
-    600: "#4f46e5", // Primary brand color
-    700: "#4338ca",
-    800: "#3730a3",
-    900: "#312e81",
+    50: "#F5EEFA",
+    100: "#EBDCF6",
+    200: "#D8B4FE",
+    300: "#C084FC",
+    500: "#9B4DCA",
+    600: "#833AB4", // Primary Instagram-inspired brand purple
+    700: "#712F9D",
+    800: "#5B2480",
+    900: "#461B63",
   },
   indigo: {
     50: "#eef2ff",
@@ -63,11 +70,11 @@ export const Colors = {
     900: "#0f172a",
     950: "#020617",
   },
-  background: "#f8fafc",
-  card: "#ffffff",
-  text: "#0f172a",
-  textMuted: "#64748b",
-  border: "#e2e8f0",
+  background: "#FAF8FC",
+  card: "#FFFFFF",
+  text: "#20212A",
+  textMuted: "#77717F",
+  border: "#EEEAF1",
 };
 
 export const Spacing = {

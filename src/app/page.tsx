@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/auth";
+import { InstaPilotLogo } from "@/components/ui/design-system";
 
 export const instant = false;
 
@@ -7,36 +8,35 @@ export default async function Home() {
   const session = await auth();
 
   return (
-    <div className="min-h-screen bg-slate-900 text-white flex flex-col justify-between">
-      {/* Navigation */}
-      <nav className="max-w-7xl mx-auto w-full px-6 py-6 flex items-center justify-between border-b border-slate-800">
-        <div className="flex items-center space-x-3">
-          <span className="text-2xl font-extrabold tracking-tight bg-gradient-to-r from-blue-400 to-indigo-400 bg-clip-text text-transparent">
-            InstaPilot
-          </span>
-          <span className="text-xs px-2.5 py-0.5 rounded-full bg-blue-900/60 text-blue-300 border border-blue-700/50">
-            AI Sales Assistant
+    <div className="min-h-screen bg-[var(--ip-bg)] text-[var(--ip-text)] flex flex-col justify-between">
+      {/* Top Bar */}
+      <nav className="max-w-6xl mx-auto w-full px-6 py-4 flex items-center justify-between border-b border-[var(--ip-divider)]">
+        <div className="flex items-center gap-3">
+          <InstaPilotLogo size="md" />
+          <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--ip-lavender)] text-[#833AB4]">
+            AI Commerce Copilot
           </span>
         </div>
-        <div className="flex items-center space-x-4 text-sm font-medium">
+
+        <div className="flex items-center gap-3 text-sm font-medium">
           {session?.user ? (
             <Link
               href="/dashboard"
-              className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 transition text-white"
+              className="px-4 py-2 rounded-lg bg-[#833AB4] hover:bg-[#712F9D] text-white transition-colors shadow-xs"
             >
-              Go to Dashboard
+              Open Dashboard
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="text-slate-300 hover:text-white transition px-3 py-2"
+                className="text-[var(--ip-text-secondary)] hover:text-[var(--ip-text)] px-3 py-2 rounded-lg hover:bg-[var(--ip-bg-secondary)] transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 transition text-white"
+                className="px-4 py-2 rounded-lg bg-[#833AB4] hover:bg-[#712F9D] text-white transition-colors shadow-xs"
               >
                 Get Started
               </Link>
@@ -45,37 +45,44 @@ export default async function Home() {
         </div>
       </nav>
 
-      {/* Hero Section */}
-      <main className="max-w-4xl mx-auto px-6 py-20 text-center">
-        <h1 className="text-4xl sm:text-6xl font-extrabold tracking-tight text-white leading-tight">
-          Automate Instagram Direct Sales with{" "}
-          <span className="bg-gradient-to-r from-blue-400 to-indigo-300 bg-clip-text text-transparent">
-            Context-Aware AI
-          </span>
+      {/* Hero */}
+      <main className="max-w-5xl mx-auto px-6 py-20 text-center">
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[var(--ip-border)] bg-[var(--ip-bg-secondary)] text-xs font-medium text-[var(--ip-text-secondary)] mb-6">
+          <span className="w-2 h-2 rounded-full ip-brand-gradient" />
+          Built for Instagram-first retail brands
+        </div>
+
+        <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight text-[var(--ip-text)] leading-[1.15]">
+          Turn Instagram DMs into{" "}
+          <span className="ip-brand-gradient-text font-bold">
+            verified orders
+          </span>{" "}
+          automatically
         </h1>
-        <p className="mt-6 text-lg sm:text-xl text-slate-400 max-w-2xl mx-auto leading-relaxed">
-          InstaPilot empowers businesses across Clothing, Jewellery, Food, and Beauty to answer product enquiries, verify stock, and manage orders 24/7.
+
+        <p className="mt-5 text-base sm:text-lg text-[var(--ip-text-secondary)] max-w-2xl mx-auto leading-relaxed">
+          InstaPilot unifies your Instagram inbox, multilingual Gemini AI assistant, live inventory, orders, and shipments in one clean, multi-tenant workspace.
         </p>
 
-        <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+        <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
           {session?.user ? (
             <Link
               href="/dashboard"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-white shadow-lg shadow-blue-500/25 transition"
+              className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#833AB4] hover:bg-[#712F9D] font-medium text-white shadow-xs transition-colors"
             >
-              Open Workspace Dashboard →
+              Go to Workspace Dashboard →
             </Link>
           ) : (
             <>
               <Link
                 href="/register"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-blue-600 hover:bg-blue-500 font-semibold text-white shadow-lg shadow-blue-500/25 transition"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#833AB4] hover:bg-[#712F9D] font-medium text-white shadow-xs transition-colors"
               >
                 Create Free Account
               </Link>
               <Link
                 href="/login"
-                className="w-full sm:w-auto px-8 py-3.5 rounded-xl border border-slate-700 hover:border-slate-600 hover:bg-slate-800/50 font-semibold text-slate-300 transition"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)] font-medium text-[var(--ip-text)] transition-colors"
               >
                 Sign In to Account
               </Link>
@@ -83,38 +90,36 @@ export default async function Home() {
           )}
         </div>
 
-        {/* Feature Grid */}
-        <div className="mt-20 grid grid-cols-1 sm:grid-cols-3 gap-6 text-left">
-          <div className="p-6 rounded-xl border border-slate-800 bg-slate-900/50 backdrop-blur">
-            <h3 className="text-base font-semibold text-white">
+        <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-5 text-left">
+          <div className="p-5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)]">
+            <h3 className="text-sm font-semibold text-[var(--ip-text)]">
+              Context-Aware AI Inbox
+            </h3>
+            <p className="mt-1.5 text-xs text-[var(--ip-text-secondary)] leading-relaxed">
+              Detects 22 Indian languages + English, checks live stock, and hands off seamlessly to human agents.
+            </p>
+          </div>
+          <div className="p-5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)]">
+            <h3 className="text-sm font-semibold text-[var(--ip-text)]">
+              Real-Time Inventory &amp; Orders
+            </h3>
+            <p className="mt-1.5 text-xs text-[var(--ip-text-secondary)] leading-relaxed">
+              Variant-level stock reservations, server-side pricing, manual payments, and Shiprocket fulfillment.
+            </p>
+          </div>
+          <div className="p-5 rounded-xl border border-[var(--ip-border)] bg-[var(--ip-surface)]">
+            <h3 className="text-sm font-semibold text-[var(--ip-text)]">
               Strict Multi-Tenancy
             </h3>
-            <p className="mt-2 text-sm text-slate-400">
-              Each business workspace has isolated catalogs, orders, and conversation contexts.
-            </p>
-          </div>
-          <div className="p-6 rounded-xl border border-slate-800 bg-slate-900/50 backdrop-blur">
-            <h3 className="text-base font-semibold text-white">
-              Argon2id Security
-            </h3>
-            <p className="mt-2 text-sm text-slate-400">
-              Enterprise-grade password hashing with state-of-the-art Argon2id cryptographic parameters.
-            </p>
-          </div>
-          <div className="p-6 rounded-xl border border-slate-800 bg-slate-900/50 backdrop-blur">
-            <h3 className="text-base font-semibold text-white">
-              Deterministic AI Tools
-            </h3>
-            <p className="mt-2 text-sm text-slate-400">
-              AI proposes validated tool calls; domain services execute all inventory and order mutations.
+            <p className="mt-1.5 text-xs text-[var(--ip-text-secondary)] leading-relaxed">
+              Isolated workspaces with OWNER, ADMIN, AGENT, and VIEWER roles and encrypted Meta tokens.
             </p>
           </div>
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
-        &copy; {new Date().getFullYear()} InstaPilot. Multi-tenant Instagram AI Sales Assistant.
+      <footer className="border-t border-[var(--ip-divider)] py-6 text-center text-xs text-[var(--ip-text-muted)]">
+        InstaPilot Commerce Platform
       </footer>
     </div>
   );

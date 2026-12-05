@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronRight, Store, Plus, LogOut, X } from "lucide-react-native";
 import { Colors, Spacing, Typography, BorderRadius } from "../../src/theme";
 import { useAuthStore } from "../../src/stores/auth-store";
@@ -35,6 +36,7 @@ export default function SelectWorkspaceScreen() {
 
   const activeWorkspace = useWorkspaceStore((s) => s.activeWorkspace);
   const setActiveWorkspace = useWorkspaceStore((s) => s.setActiveWorkspace);
+  const queryClient = useQueryClient();
 
   const [createModalVisible, setCreateModalVisible] = useState(false);
   const [storeName, setStoreName] = useState("");
@@ -43,6 +45,9 @@ export default function SelectWorkspaceScreen() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSelectWorkspace = async (w: WorkspaceSummary) => {
+    if (activeWorkspace?.slug !== w.slug) {
+      queryClient.clear();
+    }
     await setActiveWorkspace(w);
     router.replace("/(tabs)/home");
   };
@@ -164,9 +169,9 @@ export default function SelectWorkspaceScreen() {
                             <Text style={styles.roleText}>{item.role}</Text>
                           </View>
                           {item.instagramConnected ? (
-                            <Text style={styles.igConnected}>✓ @{item.instagramUsername}</Text>
+                            <Text style={styles.igConnected}>@{item.instagramUsername}</Text>
                           ) : (
-                            <Text style={styles.igDisconnected}>⚠️ No IG connected</Text>
+                            <Text style={styles.igDisconnected}>No IG connected</Text>
                           )}
                         </View>
                       </View>
@@ -214,7 +219,7 @@ export default function SelectWorkspaceScreen() {
 
             {errorMsg && (
               <View style={styles.modalError}>
-                <Text style={styles.modalErrorText}>⚠️ {errorMsg}</Text>
+                <Text style={styles.modalErrorText}>{errorMsg}</Text>
               </View>
             )}
 

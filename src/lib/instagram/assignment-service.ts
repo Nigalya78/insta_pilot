@@ -174,6 +174,21 @@ export async function updateConversationControlMode(options: ControlModeOptions)
       },
     });
 
+    if (controlMode !== ConversationControlMode.AI_ACTIVE) {
+      await tx.aIAutoReplyJob.updateMany({
+        where: {
+          tenantId: context.tenant.id,
+          conversationId,
+          status: "PENDING",
+        },
+        data: {
+          status: "CANCELLED",
+          lastError: `Cancelled due to control mode change to ${controlMode}`,
+          completedAt: new Date(),
+        },
+      });
+    }
+
     // Record Activity
     await tx.conversationActivity.create({
       data: {
@@ -253,6 +268,19 @@ export async function takeoverConversation(options: HumanTakeoverOptions) {
       },
       include: {
         assignedUser: { select: { id: true, name: true, email: true } },
+      },
+    });
+
+    await tx.aIAutoReplyJob.updateMany({
+      where: {
+        tenantId: context.tenant.id,
+        conversationId,
+        status: "PENDING",
+      },
+      data: {
+        status: "CANCELLED",
+        lastError: "Cancelled due to human agent takeover",
+        completedAt: new Date(),
       },
     });
 

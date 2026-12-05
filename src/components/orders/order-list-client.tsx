@@ -225,7 +225,7 @@ export function OrderListClient({
     Boolean(dateTo);
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-[var(--ip-bg-secondary)] flex flex-col">
       <DashboardHeader
         workspaces={workspaces}
         currentSlug={currentSlug}
@@ -245,16 +245,16 @@ export function OrderListClient({
           {/* Header & Page Title */}
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
             <div>
-              <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
+              <h1 className="text-2xl font-bold text-[var(--ip-text)] tracking-tight">
                 Order Management
               </h1>
-              <p className="text-sm text-slate-500 mt-1">
+              <p className="text-sm text-[var(--ip-text-secondary)] mt-1">
                 Monitor customer orders, verify payments, approve workflows and coordinate fulfillment.
               </p>
             </div>
             <Link
               href={`/dashboard/orders/new?workspace=${encodeURIComponent(currentSlug)}`}
-              className="inline-flex items-center justify-center px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-lg shadow-sm transition space-x-2 shrink-0 self-start sm:self-auto"
+              className="inline-flex items-center justify-center px-4 py-2.5 bg-[#833AB4] hover:bg-[#712F9D] text-white text-sm font-semibold rounded-lg shadow-sm transition space-x-2 shrink-0 self-start sm:self-auto"
             >
               <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -273,17 +273,17 @@ export function OrderListClient({
               }}
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === ""
-                  ? "bg-blue-50/50 border-blue-400 ring-2 ring-blue-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  ? "bg-[var(--ip-lavender)]/50 border-blue-400 ring-2 ring-blue-100"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
-              <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider">
                 Total Orders
               </div>
-              <div className="text-xl font-bold text-slate-900 mt-1.5">
+              <div className="text-xl font-bold text-[var(--ip-text)] mt-1.5">
                 {summaryLoading ? "..." : summary?.totalOrders ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">All time</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">All time</div>
             </div>
 
             {/* Pending Approval */}
@@ -299,7 +299,7 @@ export function OrderListClient({
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.PENDING_APPROVAL
                   ? "bg-amber-50 border-amber-400 ring-2 ring-amber-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
               <div className="text-[11px] font-semibold text-amber-600 uppercase tracking-wider">
@@ -308,7 +308,7 @@ export function OrderListClient({
               <div className="text-xl font-bold text-amber-700 mt-1.5">
                 {summaryLoading ? "..." : summary?.pendingApprovalCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Needs review</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">Needs review</div>
             </div>
 
             {/* Approved */}
@@ -321,19 +321,19 @@ export function OrderListClient({
               }}
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.APPROVED
-                  ? "bg-blue-50 border-blue-400 ring-2 ring-blue-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  ? "bg-[var(--ip-lavender)] border-blue-400 ring-2 ring-blue-100"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
-              <div className="text-[11px] font-semibold text-blue-600 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-[#833AB4] uppercase tracking-wider">
                 Approved
               </div>
-              <div className="text-xl font-bold text-blue-700 mt-1.5">
+              <div className="text-xl font-bold text-[#833AB4] mt-1.5">
                 {summaryLoading
                   ? "..."
                   : summary?.byStatus?.APPROVED ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Stock held</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">Stock held</div>
             </div>
 
             {/* Processing */}
@@ -348,17 +348,17 @@ export function OrderListClient({
               }}
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.PROCESSING
-                  ? "bg-indigo-50 border-indigo-400 ring-2 ring-indigo-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  ? "bg-[var(--ip-lavender)] border-indigo-400 ring-2 ring-indigo-100"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
-              <div className="text-[11px] font-semibold text-indigo-600 uppercase tracking-wider">
+              <div className="text-[11px] font-semibold text-[#833AB4] uppercase tracking-wider">
                 Processing
               </div>
-              <div className="text-xl font-bold text-indigo-700 mt-1.5">
+              <div className="text-xl font-bold text-[#833AB4] mt-1.5">
                 {summaryLoading ? "..." : summary?.processingCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">In packing</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">In packing</div>
             </div>
 
             {/* Ready to Ship */}
@@ -374,7 +374,7 @@ export function OrderListClient({
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.READY_TO_SHIP
                   ? "bg-purple-50 border-purple-400 ring-2 ring-purple-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
               <div className="text-[11px] font-semibold text-purple-600 uppercase tracking-wider">
@@ -383,7 +383,7 @@ export function OrderListClient({
               <div className="text-xl font-bold text-purple-700 mt-1.5">
                 {summaryLoading ? "..." : summary?.readyToShipCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Packed</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">Packed</div>
             </div>
 
             {/* Shipped */}
@@ -397,7 +397,7 @@ export function OrderListClient({
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.SHIPPED
                   ? "bg-cyan-50 border-cyan-400 ring-2 ring-cyan-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
               <div className="text-[11px] font-semibold text-cyan-600 uppercase tracking-wider">
@@ -406,7 +406,7 @@ export function OrderListClient({
               <div className="text-xl font-bold text-cyan-700 mt-1.5">
                 {summaryLoading ? "..." : summary?.shippedCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">In transit</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">In transit</div>
             </div>
 
             {/* Delivered */}
@@ -422,7 +422,7 @@ export function OrderListClient({
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.DELIVERED
                   ? "bg-emerald-50 border-emerald-400 ring-2 ring-emerald-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
               <div className="text-[11px] font-semibold text-emerald-600 uppercase tracking-wider">
@@ -431,7 +431,7 @@ export function OrderListClient({
               <div className="text-xl font-bold text-emerald-700 mt-1.5">
                 {summaryLoading ? "..." : summary?.deliveredCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Completed</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">Completed</div>
             </div>
 
             {/* Cancelled */}
@@ -447,7 +447,7 @@ export function OrderListClient({
               className={`p-4 rounded-xl border cursor-pointer transition ${
                 statusFilter === OrderStatus.CANCELLED
                   ? "bg-rose-50 border-rose-400 ring-2 ring-rose-100"
-                  : "bg-white border-slate-200 hover:border-slate-300"
+                  : "bg-[var(--ip-surface)] border-[var(--ip-border)] hover:border-[var(--ip-border)]"
               } shadow-xs`}
             >
               <div className="text-[11px] font-semibold text-rose-600 uppercase tracking-wider">
@@ -456,16 +456,16 @@ export function OrderListClient({
               <div className="text-xl font-bold text-rose-700 mt-1.5">
                 {summaryLoading ? "..." : summary?.cancelledCount ?? 0}
               </div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Stock freed</div>
+              <div className="text-[11px] text-[var(--ip-text-muted)] mt-0.5">Stock freed</div>
             </div>
           </div>
 
           {/* TASK 3: Search and Filter Control Bar */}
-          <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-xs mb-6 space-y-3">
+          <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-xs mb-6 space-y-3">
             {/* Top row: search & reset */}
             <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
               <div className="relative flex-1">
-                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-[var(--ip-text-muted)]">
                   <svg
                     className="w-4 h-4"
                     fill="none"
@@ -488,14 +488,14 @@ export function OrderListClient({
                     setSearch(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  className="w-full pl-9 pr-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[#833AB4]/20"
                 />
               </div>
 
               {hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="px-3 py-2 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-lg transition"
+                  className="px-3 py-2 text-xs font-semibold text-[var(--ip-text-secondary)] bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-border)] rounded-lg transition"
                 >
                   Clear Filters
                 </button>
@@ -503,10 +503,10 @@ export function OrderListClient({
             </div>
 
             {/* Bottom row: dropdown filters & sorting */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1 border-t border-slate-100">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 pt-1 border-t border-[var(--ip-divider)]">
               {/* Order Status Filter */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                   Status
                 </label>
                 <select
@@ -515,7 +515,7 @@ export function OrderListClient({
                     setStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg bg-white"
+                  className="w-full text-xs py-1.5 px-2.5 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)]"
                 >
                   <option value="">All Statuses</option>
                   <option value={OrderStatus.DRAFT}>Draft</option>
@@ -532,7 +532,7 @@ export function OrderListClient({
 
               {/* Payment Status Filter */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                   Payment
                 </label>
                 <select
@@ -541,7 +541,7 @@ export function OrderListClient({
                     setPaymentStatusFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg bg-white"
+                  className="w-full text-xs py-1.5 px-2.5 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)]"
                 >
                   <option value="">All Payments</option>
                   <option value={PaymentStatus.UNPAID}>Unpaid</option>
@@ -555,7 +555,7 @@ export function OrderListClient({
 
               {/* Source Filter */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                   Source
                 </label>
                 <select
@@ -564,7 +564,7 @@ export function OrderListClient({
                     setSourceFilter(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full text-xs py-1.5 px-2.5 border border-slate-300 rounded-lg bg-white"
+                  className="w-full text-xs py-1.5 px-2.5 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)]"
                 >
                   <option value="">All Sources</option>
                   <option value={OrderSource.MANUAL}>Manual</option>
@@ -575,7 +575,7 @@ export function OrderListClient({
 
               {/* Date From */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                   From Date
                 </label>
                 <input
@@ -585,13 +585,13 @@ export function OrderListClient({
                     setDateFrom(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full text-xs py-1.5 px-2 border border-slate-300 rounded-lg bg-white"
+                  className="w-full text-xs py-1.5 px-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)]"
                 />
               </div>
 
               {/* Date To */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                   To Date
                 </label>
                 <input
@@ -601,20 +601,20 @@ export function OrderListClient({
                     setDateTo(e.target.value);
                     setPage(1);
                   }}
-                  className="w-full text-xs py-1.5 px-2 border border-slate-300 rounded-lg bg-white"
+                  className="w-full text-xs py-1.5 px-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)]"
                 />
               </div>
 
               {/* Sort By */}
               <div>
-                <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1">
+                <label className="block text-[11px] font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider mb-1">
                   Sort
                 </label>
                 <div className="flex gap-1">
                   <select
                     value={sortBy}
                     onChange={(e) => setSortBy(e.target.value)}
-                    className="w-full text-xs py-1.5 px-2 border border-slate-300 rounded-lg bg-white"
+                    className="w-full text-xs py-1.5 px-2 border border-[var(--ip-border)] rounded-lg bg-[var(--ip-surface)]"
                   >
                     <option value="createdAt">Date Created</option>
                     <option value="totalAmount">Total Amount</option>
@@ -625,7 +625,7 @@ export function OrderListClient({
                       setSortOrder((prev) => (prev === "asc" ? "desc" : "asc"))
                     }
                     title="Toggle Sort Direction"
-                    className="px-2 py-1 border border-slate-300 rounded-lg text-xs bg-slate-50 hover:bg-slate-100"
+                    className="px-2 py-1 border border-[var(--ip-border)] rounded-lg text-xs bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                   >
                     {sortOrder === "asc" ? "↑" : "↓"}
                   </button>
@@ -635,12 +635,12 @@ export function OrderListClient({
           </div>
 
           {/* TASK 2: Responsive Order Table */}
-          <div className="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+          <div className="bg-[var(--ip-surface)] rounded-xl border border-[var(--ip-border)] shadow-xs overflow-hidden">
             {loading ? (
               <div className="p-8">
                 <div className="space-y-4 animate-pulse">
                   {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="h-12 bg-slate-100 rounded-lg" />
+                    <div key={i} className="h-12 bg-[var(--ip-bg-secondary)] rounded-lg" />
                   ))}
                 </div>
               </div>
@@ -649,14 +649,14 @@ export function OrderListClient({
                 <div className="text-sm font-medium text-red-600">{error}</div>
                 <button
                   onClick={() => setPage(1)}
-                  className="mt-3 inline-flex items-center px-3 py-1.5 border border-slate-300 rounded-md text-xs text-slate-700 bg-white hover:bg-slate-50"
+                  className="mt-3 inline-flex items-center px-3 py-1.5 border border-[var(--ip-border)] rounded-md text-xs text-[var(--ip-text-secondary)] bg-[var(--ip-surface)] hover:bg-[var(--ip-bg-secondary)]"
                 >
                   Retry
                 </button>
               </div>
             ) : orders.length === 0 ? (
               <div className="py-16 px-4 text-center">
-                <div className="mx-auto w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                <div className="mx-auto w-12 h-12 rounded-full bg-[var(--ip-bg-secondary)] flex items-center justify-center text-[var(--ip-text-muted)] mb-3">
                   <svg
                     className="w-6 h-6"
                     fill="none"
@@ -671,10 +671,10 @@ export function OrderListClient({
                     />
                   </svg>
                 </div>
-                <h3 className="text-sm font-semibold text-slate-800">
+                <h3 className="text-sm font-semibold text-[var(--ip-text)]">
                   No orders found
                 </h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                <p className="text-xs text-[var(--ip-text-secondary)] mt-1 max-w-sm mx-auto">
                   {hasActiveFilters
                     ? "No orders match your selected search or filter criteria. Try clearing filters."
                     : "Orders received via checkout, WhatsApp or Instagram Direct will appear here."}
@@ -682,7 +682,7 @@ export function OrderListClient({
                 {hasActiveFilters && (
                   <button
                     onClick={clearFilters}
-                    className="mt-3 inline-flex items-center px-3 py-1.5 text-xs text-blue-600 bg-blue-50 hover:bg-blue-100 rounded-md font-medium"
+                    className="mt-3 inline-flex items-center px-3 py-1.5 text-xs text-[#833AB4] bg-[var(--ip-lavender)] hover:bg-blue-100 rounded-md font-medium"
                   >
                     Clear all filters
                   </button>
@@ -690,66 +690,66 @@ export function OrderListClient({
               </div>
             ) : (
               <div className="overflow-x-auto">
-                <table className="min-w-full divide-y divide-slate-200">
-                  <thead className="bg-slate-50">
+                <table className="min-w-full divide-y divide-[var(--ip-divider)]">
+                  <thead className="bg-[var(--ip-bg-secondary)]">
                     <tr>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Order Number
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Customer
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Date
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Items
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Total Amount
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Payment
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Status
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-left text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-left text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Source
                       </th>
                       <th
                         scope="col"
-                        className="px-6 py-3.5 text-right text-xs font-semibold text-slate-600 uppercase tracking-wider"
+                        className="px-6 py-3.5 text-right text-xs font-semibold text-[var(--ip-text-secondary)] uppercase tracking-wider"
                       >
                         Actions
                       </th>
                     </tr>
                   </thead>
-                  <tbody className="bg-white divide-y divide-slate-200">
+                  <tbody className="bg-[var(--ip-surface)] divide-y divide-[var(--ip-divider)]">
                     {orders.map((o) => {
                       const itemCount = o.items
                         ? o.items.reduce((sum, item) => sum + item.quantity, 0)
@@ -758,7 +758,7 @@ export function OrderListClient({
                       return (
                         <tr
                           key={o.id}
-                          className="hover:bg-slate-50/80 transition-colors cursor-pointer"
+                          className="hover:bg-[var(--ip-bg-secondary)]/80 transition-colors cursor-pointer"
                           onClick={() =>
                             router.push(
                               `/dashboard/orders/${o.id}?workspace=${encodeURIComponent(
@@ -768,22 +768,22 @@ export function OrderListClient({
                           }
                         >
                           {/* Order Number */}
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-blue-600">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-semibold text-[#833AB4]">
                             {o.orderNumber}
                           </td>
 
                           {/* Customer */}
                           <td className="px-6 py-4 whitespace-nowrap text-sm">
-                            <div className="font-medium text-slate-900">
+                            <div className="font-medium text-[var(--ip-text)]">
                               {o.customer?.name || "Direct Customer"}
                             </div>
-                            <div className="text-xs text-slate-500">
+                            <div className="text-xs text-[var(--ip-text-secondary)]">
                               {o.customer?.phone || o.customer?.email || "—"}
                             </div>
                           </td>
 
                           {/* Date */}
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-500">
+                          <td className="px-6 py-4 whitespace-nowrap text-xs text-[var(--ip-text-secondary)]">
                             <div>
                               {new Date(o.createdAt).toLocaleDateString("en-IN", {
                                 day: "numeric",
@@ -791,7 +791,7 @@ export function OrderListClient({
                                 year: "numeric",
                               })}
                             </div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-[var(--ip-text-muted)]">
                               {new Date(o.createdAt).toLocaleTimeString("en-IN", {
                                 hour: "2-digit",
                                 minute: "2-digit",
@@ -800,14 +800,14 @@ export function OrderListClient({
                           </td>
 
                           {/* Number of Items */}
-                          <td className="px-6 py-4 whitespace-nowrap text-xs text-slate-600">
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-medium">
+                          <td className="px-6 py-4 whitespace-nowrap text-xs text-[var(--ip-text-secondary)]">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)] font-medium">
                               {itemCount} {itemCount === 1 ? "item" : "items"}
                             </span>
                           </td>
 
                           {/* Total Amount */}
-                          <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-slate-900">
+                          <td className="px-6 py-4 whitespace-nowrap text-sm font-bold text-[var(--ip-text)]">
                             {formatOrderCurrency(o.totalAmount, o.currency)}
                           </td>
 
@@ -820,7 +820,7 @@ export function OrderListClient({
                                   : o.paymentStatus === PaymentStatus.PENDING
                                   ? "bg-amber-100 text-amber-800"
                                   : o.paymentStatus === PaymentStatus.UNPAID
-                                  ? "bg-slate-100 text-slate-700"
+                                  ? "bg-[var(--ip-bg-secondary)] text-[var(--ip-text-secondary)]"
                                   : o.paymentStatus === PaymentStatus.FAILED
                                   ? "bg-red-100 text-red-800"
                                   : "bg-purple-100 text-purple-800"
@@ -856,19 +856,19 @@ export function OrderListClient({
 
                           {/* Source */}
                           <td className="px-6 py-4 whitespace-nowrap text-xs">
-                            <span className="inline-flex items-center text-slate-600 font-medium">
+                            <span className="inline-flex items-center text-[var(--ip-text-secondary)] font-medium">
                               {o.source === OrderSource.INSTAGRAM ? (
                                 <span className="text-pink-600 flex items-center">
                                   <span className="w-2 h-2 rounded-full bg-pink-500 mr-1.5" />
                                   Instagram
                                 </span>
                               ) : o.source === OrderSource.WEBSITE ? (
-                                <span className="text-indigo-600 flex items-center">
+                                <span className="text-[#833AB4] flex items-center">
                                   <span className="w-2 h-2 rounded-full bg-indigo-500 mr-1.5" />
                                   Website
                                 </span>
                               ) : (
-                                <span className="text-slate-600 flex items-center">
+                                <span className="text-[var(--ip-text-secondary)] flex items-center">
                                   <span className="w-2 h-2 rounded-full bg-slate-400 mr-1.5" />
                                   Manual
                                 </span>
@@ -882,8 +882,8 @@ export function OrderListClient({
                               href={`/dashboard/orders/${o.id}?workspace=${encodeURIComponent(
                                 currentSlug
                               )}`}
-                              onClick={(e) => e.stopPropagation()}
-                              className="text-blue-600 hover:text-blue-900 inline-flex items-center"
+                              onClick={(e: React.MouseEvent) => e.stopPropagation()}
+                              className="text-[#833AB4] hover:text-blue-900 inline-flex items-center"
                             >
                               Details
                               <svg
@@ -911,7 +911,7 @@ export function OrderListClient({
 
             {/* Pagination Controls */}
             {totalPages > 1 && (
-              <div className="px-6 py-3.5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+              <div className="px-6 py-3.5 border-t border-[var(--ip-border)] flex items-center justify-between text-xs text-[var(--ip-text-secondary)]">
                 <div>
                   Showing {(page - 1) * limit + 1} to{" "}
                   {Math.min(page * limit, totalCount)} of {totalCount} orders
@@ -920,14 +920,14 @@ export function OrderListClient({
                   <button
                     disabled={page <= 1}
                     onClick={() => setPage((p) => Math.max(1, p - 1))}
-                    className="px-3 py-1.5 border border-slate-300 rounded-md disabled:opacity-50 hover:bg-slate-50 transition"
+                    className="px-3 py-1.5 border border-[var(--ip-border)] rounded-md disabled:opacity-50 hover:bg-[var(--ip-bg-secondary)] transition"
                   >
                     Previous
                   </button>
                   <button
                     disabled={page >= totalPages}
                     onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                    className="px-3 py-1.5 border border-slate-300 rounded-md disabled:opacity-50 hover:bg-slate-50 transition"
+                    className="px-3 py-1.5 border border-[var(--ip-border)] rounded-md disabled:opacity-50 hover:bg-[var(--ip-bg-secondary)] transition"
                   >
                     Next
                   </button>

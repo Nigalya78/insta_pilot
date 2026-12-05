@@ -1,8 +1,6 @@
 import { Suspense } from "react";
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
-import { getUserWorkspaces } from "@/lib/tenant/service";
 import { InventoryDashboardClient } from "@/components/inventory/inventory-dashboard-client";
+import { requireDashboardShellContext } from "@/lib/tenant/shell-context";
 
 export const instant = false;
 
@@ -11,59 +9,16 @@ export default async function InventoryDashboardPage({
 }: {
   searchParams: Promise<{ workspace?: string }>;
 }) {
-  const session = await auth();
-
-  if (!session?.user?.id) {
-    redirect("/login");
-  }
-
-  const { workspace: querySlug } = await searchParams;
-  const workspaces = await getUserWorkspaces(session.user.id);
-
-  // Determine initial active slug
-  const activeSlug =
-    querySlug && workspaces.some((w) => w.slug === querySlug)
-      ? querySlug
-      : workspaces[0]?.slug ?? "";
+  const { workspace } = await searchParams;
+  const { user, workspaces, currentWorkspace } = await requireDashboardShellContext(workspace);
 
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-          <div className="flex items-center space-x-3 text-slate-500 text-sm">
-            <svg
-              className="animate-spin h-5 w-5 text-blue-600"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                className="opacity-25"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                strokeWidth="4"
-              />
-              <path
-                className="opacity-75"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8v8H4z"
-              />
-            </svg>
-            <span>Loading inventory management...</span>
-          </div>
-        </div>
-      }
-    >
+    <Suspense fallback={<div className="min-h-screen bg-[var(--ip-bg-secondary)] flex items-center justify-center text-sm text-[var(--ip-text-muted)]">Loading inventory...</div>}>
       <InventoryDashboardClient
         workspaces={workspaces}
-        currentSlug={activeSlug}
-        user={{
-          name: session.user.name,
-          email: session.user.email,
-        }}
+        currentSlug={currentWorkspace.slug}
+        user={user}
       />
     </Suspense>
   );
 }
-

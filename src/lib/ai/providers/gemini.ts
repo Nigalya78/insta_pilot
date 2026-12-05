@@ -8,6 +8,22 @@ import {
   AITimeoutError,
 } from "../errors";
 
+export function isValidConfiguredGeminiKey(apiKey?: string | null): boolean {
+  if (!apiKey) return false;
+  const trimmed = apiKey.trim();
+  if (!trimmed) return false;
+  const lowered = trimmed.toLowerCase();
+  if (
+    lowered === "your-gemini-api-key" ||
+    lowered.includes("your-") ||
+    lowered.includes("placeholder") ||
+    lowered === "changeme"
+  ) {
+    return false;
+  }
+  return true;
+}
+
 export class GeminiProvider implements AIProvider {
   public readonly name = "gemini";
 
@@ -26,9 +42,9 @@ export class GeminiProvider implements AIProvider {
   public async generateStructuredResponse(
     request: AICompletionRequest
   ): Promise<AICompletionResponse> {
-    if (!this.apiKey) {
+    if (!isValidConfiguredGeminiKey(this.apiKey)) {
       throw new AIConfigurationError(
-        "GEMINI_API_KEY is not configured in environment variables"
+        "GEMINI_API_KEY is missing or still set to a placeholder value"
       );
     }
 

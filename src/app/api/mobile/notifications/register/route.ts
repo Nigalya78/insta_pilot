@@ -87,3 +87,40 @@ export async function POST(req: Request) {
     );
   }
 }
+
+export async function DELETE(req: Request) {
+  try {
+    const userPayload = await resolveUserFromRequest(req);
+    if (!userPayload) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    let deviceToken: string | undefined;
+    try {
+      const body = await req.json();
+      if (body && typeof body.deviceToken === "string" && body.deviceToken.trim()) {
+        deviceToken = body.deviceToken.trim();
+      }
+    } catch {
+      // Optional JSON body
+    }
+
+    const result = await prisma.mobileDeviceToken.deleteMany({
+      where: {
+        userId: userPayload.id,
+        ...(deviceToken ? { deviceToken } : {}),
+      },
+    });
+
+    return NextResponse.json({
+      success: true,
+      removedCount: result.count,
+    });
+  } catch (error) {
+    console.error("Mobile device unregistration error:", error);
+    return NextResponse.json(
+      { error: "Failed to unregister mobile device token" },
+      { status: 500 }
+    );
+  }
+}

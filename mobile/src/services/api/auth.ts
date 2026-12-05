@@ -44,6 +44,7 @@ export const authApi = {
   getMe: () =>
     apiClient<MeResponse>("/api/mobile/auth/me", {
       method: "GET",
+      timeoutMs: 5000,
     }),
 };
 

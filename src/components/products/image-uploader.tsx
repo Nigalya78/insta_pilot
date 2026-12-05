@@ -348,8 +348,8 @@ export function ImageUploader({
         onClick={() => fileInputRef.current?.click()}
         className={`border-2 border-dashed rounded-2xl p-6 sm:p-8 text-center cursor-pointer transition ${
           isDragging
-            ? "border-blue-500 bg-blue-50/50"
-            : "border-slate-300 hover:border-blue-400 bg-slate-50/50 hover:bg-slate-50"
+            ? "border-[#833AB4] bg-blue-50/50"
+            : "border-[var(--ip-border)] hover:border-blue-400 bg-[var(--ip-bg-secondary)]/50 hover:bg-[var(--ip-bg-secondary)]"
         }`}
       >
         <input
@@ -363,25 +363,25 @@ export function ImageUploader({
           className="hidden"
         />
 
-        <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-600 mx-auto flex items-center justify-center mb-3">
+        <div className="w-12 h-12 rounded-xl bg-blue-100 text-[#833AB4] mx-auto flex items-center justify-center mb-3">
           <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
         </div>
 
-        <h4 className="text-sm font-bold text-slate-800">
+        <h4 className="text-sm font-bold text-[var(--ip-text)]">
           Upload Product Images to Cloudflare R2
         </h4>
-        <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
-          Drag and drop your images here, or <span className="text-blue-600 font-semibold underline">browse files</span>. Supported formats: JPEG, PNG, WebP (up to 5MB each).
+        <p className="text-xs text-[var(--ip-text-secondary)] mt-1 max-w-sm mx-auto">
+          Drag and drop your images here, or <span className="text-[#833AB4] font-semibold underline">browse files</span>. Supported formats: JPEG, PNG, WebP (up to 5MB each).
         </p>
       </div>
 
       {/* Pending Uploads Previews (Before uploading to R2) */}
       {pendingUploads.length > 0 && (
-        <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs space-y-3">
+        <div className="bg-[var(--ip-surface)] p-4 rounded-xl border border-[var(--ip-border)] shadow-2xs space-y-3">
           <div className="flex items-center justify-between">
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--ip-text-secondary)]">
               Pending Uploads ({pendingUploads.length})
             </h5>
             {productId ? (
@@ -389,7 +389,7 @@ export function ImageUploader({
                 type="button"
                 onClick={handleUploadAllPending}
                 disabled={isProcessing}
-                className="px-3.5 py-1.5 bg-blue-600 text-white text-xs font-semibold rounded-lg hover:bg-blue-700 disabled:opacity-50 transition"
+                className="px-3.5 py-1.5 bg-[#833AB4] text-white text-xs font-semibold rounded-lg hover:bg-[#712F9D] disabled:opacity-50 transition"
               >
                 {isProcessing ? "Uploading..." : "Upload to Cloudflare R2"}
               </button>
@@ -404,7 +404,7 @@ export function ImageUploader({
             {pendingUploads.map((item) => (
               <div
                 key={item.id}
-                className="relative group rounded-xl border border-slate-200 overflow-hidden bg-slate-50"
+                className="relative group rounded-xl border border-[var(--ip-border)] overflow-hidden bg-[var(--ip-bg-secondary)]"
               >
                 <div className="aspect-square overflow-hidden flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -415,9 +415,9 @@ export function ImageUploader({
                   />
                 </div>
 
-                <div className="p-2 text-[10px] space-y-1 bg-white">
-                  <p className="font-semibold text-slate-800 truncate">{item.file.name}</p>
-                  <p className="text-slate-400">{(item.file.size / 1024).toFixed(0)} KB</p>
+                <div className="p-2 text-[10px] space-y-1 bg-[var(--ip-surface)]">
+                  <p className="font-semibold text-[var(--ip-text)] truncate">{item.file.name}</p>
+                  <p className="text-[var(--ip-text-muted)]">{(item.file.size / 1024).toFixed(0)} KB</p>
 
                   {/* Optional Variant Link for Pending */}
                   {variants.length > 0 && (
@@ -429,7 +429,7 @@ export function ImageUploader({
                           prev.map((p) => (p.id === item.id ? { ...p, variantId: vId } : p))
                         );
                       }}
-                      className="w-full text-[10px] bg-slate-50 border border-slate-200 rounded px-1 py-0.5"
+                      className="w-full text-[10px] bg-[var(--ip-bg-secondary)] border border-[var(--ip-border)] rounded px-1 py-0.5"
                     >
                       <option value="">All Variants</option>
                       {variants.map((v) => (
@@ -461,10 +461,10 @@ export function ImageUploader({
       {existingImages.length > 0 && (
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <h5 className="text-xs font-bold uppercase tracking-wider text-slate-700">
+            <h5 className="text-xs font-bold uppercase tracking-wider text-[var(--ip-text-secondary)]">
               Active Product Images ({existingImages.length})
             </h5>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-[11px] text-[var(--ip-text-muted)]">
               Use arrows to reorder • First image is featured
             </span>
           </div>
@@ -473,12 +473,12 @@ export function ImageUploader({
             {existingImages.map((img, idx) => (
               <div
                 key={img.id}
-                className={`relative rounded-xl border bg-white overflow-hidden shadow-2xs transition ${
-                  img.isPrimary ? "ring-2 ring-blue-500 border-blue-500" : "border-slate-200"
+                className={`relative rounded-xl border bg-[var(--ip-surface)] overflow-hidden shadow-2xs transition ${
+                  img.isPrimary ? "ring-2 ring-[#833AB4]/20 border-[#833AB4]" : "border-[var(--ip-border)]"
                 }`}
               >
                 {/* Image Display */}
-                <div className="aspect-square bg-slate-100 relative overflow-hidden flex items-center justify-center">
+                <div className="aspect-square bg-[var(--ip-bg-secondary)] relative overflow-hidden flex items-center justify-center">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={img.imageUrl}
@@ -488,14 +488,14 @@ export function ImageUploader({
 
                   {/* Primary Badge */}
                   {img.isPrimary && (
-                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white shadow-xs">
-                      ★ Primary
+                    <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#833AB4] text-white shadow-xs">
+                      Primary
                     </span>
                   )}
                 </div>
 
                 {/* Image Controls */}
-                <div className="p-2.5 bg-white space-y-2 text-xs">
+                <div className="p-2.5 bg-[var(--ip-surface)] space-y-2 text-xs">
                   {/* Action Buttons: Set Primary, Replace, Delete */}
                   <div className="flex items-center justify-between pt-1">
                     {!img.isPrimary ? (
@@ -503,12 +503,12 @@ export function ImageUploader({
                         type="button"
                         onClick={() => handleSetPrimary(img.id)}
                         disabled={isProcessing}
-                        className="text-[10px] font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                        className="text-[10px] font-semibold text-[#833AB4] hover:text-[#712F9D] disabled:opacity-50"
                       >
                         Set as Primary
                       </button>
                     ) : (
-                      <span className="text-[10px] font-semibold text-slate-400">
+                      <span className="text-[10px] font-semibold text-[var(--ip-text-muted)]">
                         Default Cover
                       </span>
                     )}
@@ -519,7 +519,7 @@ export function ImageUploader({
                         type="button"
                         onClick={() => triggerReplace(img.id)}
                         disabled={isProcessing}
-                        className="p-1 text-slate-400 hover:text-slate-700 rounded transition"
+                        className="p-1 text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)] rounded transition"
                         title="Replace image"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -532,7 +532,7 @@ export function ImageUploader({
                         type="button"
                         onClick={() => handleDeleteImage(img.id)}
                         disabled={isProcessing}
-                        className="p-1 text-slate-400 hover:text-rose-600 rounded transition"
+                        className="p-1 text-[var(--ip-text-muted)] hover:text-rose-600 rounded transition"
                         title="Delete from R2"
                       >
                         <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -543,8 +543,8 @@ export function ImageUploader({
                   </div>
 
                   {/* Reorder Arrows */}
-                  <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                    <span className="text-[10px] text-slate-400 font-mono">
+                  <div className="flex items-center justify-between pt-1 border-t border-[var(--ip-divider)]">
+                    <span className="text-[10px] text-[var(--ip-text-muted)] font-mono">
                       Order: #{idx + 1}
                     </span>
                     <div className="flex items-center space-x-1">
@@ -552,10 +552,10 @@ export function ImageUploader({
                         type="button"
                         onClick={() => handleShiftOrder(idx, "left")}
                         disabled={idx === 0 || isProcessing}
-                        className="p-1 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-1 rounded bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-border)] disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Move left"
                       >
-                        <svg className="w-3 h-3 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[var(--ip-text-secondary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                         </svg>
                       </button>
@@ -563,10 +563,10 @@ export function ImageUploader({
                         type="button"
                         onClick={() => handleShiftOrder(idx, "right")}
                         disabled={idx === existingImages.length - 1 || isProcessing}
-                        className="p-1 rounded bg-slate-100 hover:bg-slate-200 disabled:opacity-30 disabled:cursor-not-allowed"
+                        className="p-1 rounded bg-[var(--ip-bg-secondary)] hover:bg-[var(--ip-border)] disabled:opacity-30 disabled:cursor-not-allowed"
                         title="Move right"
                       >
-                        <svg className="w-3 h-3 text-slate-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <svg className="w-3 h-3 text-[var(--ip-text-secondary)]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                         </svg>
                       </button>

@@ -35,11 +35,11 @@ export function ProductPagination({
   }
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 text-sm text-slate-600">
+    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 text-sm text-[var(--ip-text-secondary)]">
       <div>
-        Showing <span className="font-semibold text-slate-900">{start}</span> to{" "}
-        <span className="font-semibold text-slate-900">{end}</span> of{" "}
-        <span className="font-semibold text-slate-900">{total}</span> products
+        Showing <span className="font-semibold text-[var(--ip-text)]">{start}</span> to{" "}
+        <span className="font-semibold text-[var(--ip-text)]">{end}</span> of{" "}
+        <span className="font-semibold text-[var(--ip-text)]">{total}</span> products
       </div>
 
       <div className="inline-flex items-center space-x-1.5">
@@ -47,7 +47,7 @@ export function ProductPagination({
         <button
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition text-xs flex items-center"
+          className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] font-medium hover:bg-[var(--ip-bg-secondary)] disabled:opacity-40 disabled:cursor-not-allowed transition text-xs flex items-center"
         >
           <svg className="w-3.5 h-3.5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -62,8 +62,8 @@ export function ProductPagination({
             onClick={() => onPageChange(p)}
             className={`w-8 h-8 rounded-lg text-xs font-semibold transition ${
               p === page
-                ? "bg-blue-600 text-white shadow-xs"
-                : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50"
+                ? "bg-[#833AB4] text-white shadow-xs"
+                : "bg-[var(--ip-surface)] border border-[var(--ip-border)] text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
             }`}
           >
             {p}
@@ -74,7 +74,7 @@ export function ProductPagination({
         <button
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
-          className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-slate-700 font-medium hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition text-xs flex items-center"
+          className="px-3 py-1.5 rounded-lg border border-[var(--ip-border)] bg-[var(--ip-surface)] text-[var(--ip-text-secondary)] font-medium hover:bg-[var(--ip-bg-secondary)] disabled:opacity-40 disabled:cursor-not-allowed transition text-xs flex items-center"
         >
           Next
           <svg className="w-3.5 h-3.5 ml-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">

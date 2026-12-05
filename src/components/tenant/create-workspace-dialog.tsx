@@ -53,23 +53,23 @@ export function CreateWorkspaceDialog() {
     <>
       <button
         onClick={() => setIsOpen(true)}
-        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm"
+        className="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-[#833AB4] hover:bg-[#712F9D] transition shadow-sm"
       >
         + New Business Workspace
       </button>
 
       {isOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+          <div className="bg-[var(--ip-surface)] rounded-xl max-w-md w-full p-6 shadow-xl border border-[var(--ip-border)]">
             <div className="flex justify-between items-center mb-4">
-              <h3 className="text-lg font-bold text-slate-900">
+              <h3 className="text-lg font-bold text-[var(--ip-text)]">
                 Create Business Workspace
               </h3>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-slate-400 hover:text-slate-600"
+                className="text-[var(--ip-text-muted)] hover:text-[var(--ip-text-secondary)]"
               >
-                ✕
+                ×
               </button>
             </div>
 
@@ -81,7 +81,7 @@ export function CreateWorkspaceDialog() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-[var(--ip-text-secondary)]">
                   Business Name
                 </label>
                 <input
@@ -90,12 +90,12 @@ export function CreateWorkspaceDialog() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="e.g. Royal Silk Boutique"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-[var(--ip-text-secondary)]">
                   Workspace Slug (Optional)
                 </label>
                 <input
@@ -103,21 +103,21 @@ export function CreateWorkspaceDialog() {
                   value={slug}
                   onChange={(e) => setSlug(e.target.value.toLowerCase())}
                   placeholder="e.g. royal-silk"
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none"
                 />
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-[var(--ip-text-secondary)]">
                   Letters, numbers, and hyphens. Auto-generated from name if left empty.
                 </p>
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700">
+                <label className="block text-sm font-medium text-[var(--ip-text-secondary)]">
                   Business Category
                 </label>
                 <select
                   value={category}
                   onChange={(e) => setCategory(e.target.value as BusinessCategory)}
-                  className="mt-1 block w-full px-3 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-500 focus:outline-none bg-white"
+                  className="mt-1 block w-full px-3 py-2 border border-[var(--ip-border)] rounded-lg text-sm focus:ring-2 focus:ring-[#833AB4]/20 focus:outline-none bg-[var(--ip-surface)]"
                 >
                   <option value={BusinessCategory.CLOTHING}>Clothing & Apparel</option>
                   <option value={BusinessCategory.JEWELLERY}>Jewellery & Accessories</option>
@@ -131,14 +131,14 @@ export function CreateWorkspaceDialog() {
                 <button
                   type="button"
                   onClick={() => setIsOpen(false)}
-                  className="px-4 py-2 border border-slate-300 text-sm font-medium rounded-lg text-slate-700 hover:bg-slate-50"
+                  className="px-4 py-2 border border-[var(--ip-border)] text-sm font-medium rounded-lg text-[var(--ip-text-secondary)] hover:bg-[var(--ip-bg-secondary)]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={loading}
-                  className="px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
+                  className="px-4 py-2 border border-transparent text-sm font-medium rounded-lg text-white bg-[#833AB4] hover:bg-[#712F9D] disabled:opacity-50"
                 >
                   {loading ? "Creating..." : "Create Workspace"}
                 </button>

@@ -21,13 +21,13 @@ export function ArchiveDialog({
     <div className="fixed inset-0 z-50 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-slate-900/60 backdrop-blur-xs transition-opacity"
+        className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
         onClick={!isArchiving ? onClose : undefined}
       />
 
       <div className="flex min-h-full items-center justify-center p-4 text-center sm:p-0">
-        <div className="relative transform overflow-hidden rounded-2xl bg-white text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-slate-200">
-          <div className="bg-white p-6 sm:p-7">
+        <div className="relative transform overflow-hidden rounded-2xl bg-[var(--ip-surface)] text-left shadow-xl transition-all sm:my-8 sm:w-full sm:max-w-lg border border-[var(--ip-border)]">
+          <div className="bg-[var(--ip-surface)] p-6 sm:p-7">
             <div className="sm:flex sm:items-start">
               <div className="mx-auto flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-rose-100 sm:mx-0 sm:h-10 sm:w-10 text-rose-600">
                 <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -36,18 +36,18 @@ export function ArchiveDialog({
               </div>
 
               <div className="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left">
-                <h3 className="text-lg font-semibold leading-6 text-slate-900">
+                <h3 className="text-lg font-semibold leading-6 text-[var(--ip-text)]">
                   Archive Product
                 </h3>
-                <div className="mt-2 text-sm text-slate-500 space-y-2">
+                <div className="mt-2 text-sm text-[var(--ip-text-secondary)] space-y-2">
                   <p>
                     Are you sure you want to archive{" "}
-                    <strong className="text-slate-800 font-semibold">
+                    <strong className="text-[var(--ip-text)] font-semibold">
                       &quot;{productName}&quot;
                     </strong>
                     ?
                   </p>
-                  <p className="text-xs text-slate-500 bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-800">
+                  <p className="text-xs bg-amber-50 p-2.5 rounded-lg border border-amber-200 text-amber-800 dark:bg-amber-950/40 dark:border-amber-800/60 dark:text-amber-300">
                     Archived products will no longer be visible to buyers on your Instagram store or active catalogue. You can restore or review them anytime by filtering for archived items.
                   </p>
                 </div>
@@ -55,7 +55,7 @@ export function ArchiveDialog({
             </div>
           </div>
 
-          <div className="bg-slate-50 px-6 py-4 sm:flex sm:flex-row-reverse sm:px-6 gap-2 border-t border-slate-100">
+          <div className="bg-[var(--ip-bg-secondary)] px-6 py-4 sm:flex sm:flex-row-reverse sm:px-6 gap-2 border-t border-[var(--ip-divider)]">
             <button
               type="button"
               disabled={isArchiving}
@@ -78,7 +78,7 @@ export function ArchiveDialog({
               type="button"
               disabled={isArchiving}
               onClick={onClose}
-              className="mt-3 inline-flex w-full justify-center rounded-lg bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-xs ring-1 ring-inset ring-slate-300 hover:bg-slate-50 sm:mt-0 sm:w-auto transition"
+              className="mt-3 inline-flex w-full justify-center rounded-lg bg-[var(--ip-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--ip-text-secondary)] shadow-xs ring-1 ring-inset ring-slate-300 hover:bg-[var(--ip-bg-secondary)] sm:mt-0 sm:w-auto transition"
             >
               Cancel
             </button>
